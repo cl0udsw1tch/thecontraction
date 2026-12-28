@@ -7,7 +7,7 @@ from typing import Self
 import historical_data
 from errors import UnknownVendorError, VendorNotImplementedError
 from object_store.interface import ObjectStore
-from plugins import VendorKey, VendorOption, discover
+from plugin_framework import VendorKey, VendorOption, discover
 
 from .interface import ChainSource, HistoricalSourceContext, HistoricalSourcePlugin, HistorySource
 from .types import DataKind

@@ -25,7 +25,7 @@ from errors import VendorNotImplementedError
 from historical_data.interface import ChainSource
 from historical_data.manager import HistoricalSources
 from historical_data.types import ChainRequest
-from plugins import VendorKey
+from plugin_framework import VendorKey
 from strategies.registry import StrategyRegistry
 from trading_engine.modules.brokers.manager import Brokers
 from trading_loop import TradingLoop, Venue

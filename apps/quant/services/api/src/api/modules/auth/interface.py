@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from api.modules.users.models import UserId
-from plugins import Plugin
+from plugin_framework import Plugin
 
 
 class Authenticator(Protocol):

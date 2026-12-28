@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from historical_data.manager import HistoricalSources
 from market_types.json_types import JsonObject, JsonValue
 from market_types.market import OptionContract
-from plugins import VendorKey
+from plugin_framework import VendorKey
 from strategies.analysis import Analysis, BayesianStrategy
 from strategies.registry import StrategyRegistry
 from strategies.serialization import to_json

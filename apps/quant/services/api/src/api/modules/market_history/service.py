@@ -7,7 +7,7 @@ from typing import Final
 from historical_data.manager import HistoricalSources
 from historical_data.types import ContractListing, Coverage, PriceBar
 from market_types.market import ContractObservation, OptionContract
-from plugins import VendorKey
+from plugin_framework import VendorKey
 
 from .errors import InvalidMarketRequestError
 

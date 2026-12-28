@@ -11,7 +11,7 @@ dependencies = [
     "quant-historical-data",
     "quant-market-types",
     "quant-object-store",
-    "quant-plugins",
+    "quant-plugin-framework",
     "quant-strategies",
     "quant-trained-models",
     "alembic>=1.20",
@@ -40,7 +40,7 @@ quant-errors = { workspace = true }
 quant-historical-data = { workspace = true }
 quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 quant-strategies = { workspace = true }
 quant-trained-models = { workspace = true }
 

@@ -6,7 +6,7 @@ from typing import Self
 
 import live_data
 from errors import UnknownVendorError, VendorNotImplementedError
-from plugins import VendorKey, VendorOption, discover
+from plugin_framework import VendorKey, VendorOption, discover
 
 from .interface import ChainStream, LiveSourceContext, LiveSourcePlugin
 

@@ -15,7 +15,7 @@ from typing import Protocol
 
 from market_types.market import ChainSnapshot, ContractObservation, OptionContract
 from object_store.interface import ObjectStore
-from plugins import Plugin
+from plugin_framework import Plugin
 
 from .types import ChainRequest, ContractListing, Coverage, DataKind, PriceBar
 

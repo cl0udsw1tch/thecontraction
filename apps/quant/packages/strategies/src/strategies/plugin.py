@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import strategies as package
-from plugins import Plugin, discover
+from plugin_framework import Plugin, discover
 
 from .interface import Strategy
 

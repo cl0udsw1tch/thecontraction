@@ -12,7 +12,7 @@ from typing import Protocol
 
 from duckdb import DuckDBPyConnection
 
-from plugins import Plugin
+from plugin_framework import Plugin
 
 
 class ObjectStore(Protocol):

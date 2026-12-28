@@ -15,7 +15,7 @@ from deployment_jobs.models import (
 from deployment_jobs.repository import DeploymentRepository
 from errors import InvalidRequestError
 from historical_data.manager import HistoricalSources
-from plugins import VendorKey
+from plugin_framework import VendorKey
 from strategies.registry import StrategyRegistry
 from strategies.serialization import to_json
 

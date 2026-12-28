@@ -6,7 +6,7 @@ from typing import Final
 
 from database.interface import TransactionScope
 from object_store.interface import ObjectStore
-from plugins import PluginNotFoundError
+from plugin_framework import PluginNotFoundError
 
 from .errors import InvalidModelError, ModelFileMismatchError, ModelNotFoundError
 from .formats.interface import ModelFormatPlugin

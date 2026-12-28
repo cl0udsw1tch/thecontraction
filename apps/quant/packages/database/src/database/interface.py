@@ -12,7 +12,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
-from plugins import Plugin
+from plugin_framework import Plugin
 
 
 class Transaction(Protocol):

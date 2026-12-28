@@ -7,7 +7,7 @@ dependencies = [
     "quant-errors",
     "quant-inference",
     "quant-market-types",
-    "quant-plugins",
+    "quant-plugin-framework",
     "quant-pricing",
     "numpy>=2.3",
     "pydantic>=2.14",
@@ -18,7 +18,7 @@ dependencies = [
 quant-errors = { workspace = true }
 quant-inference = { workspace = true }
 quant-market-types = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 quant-pricing = { workspace = true }
 
 [build-system]

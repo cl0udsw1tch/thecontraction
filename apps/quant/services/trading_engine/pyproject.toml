@@ -9,7 +9,7 @@ dependencies = [
     "quant-errors",
     "quant-historical-data",
     "quant-object-store",
-    "quant-plugins",
+    "quant-plugin-framework",
     "quant-strategies",
     "quant-trading-loop",
     "pydantic>=2.14",
@@ -27,7 +27,7 @@ quant-deployment-jobs = { workspace = true }
 quant-errors = { workspace = true }
 quant-historical-data = { workspace = true }
 quant-object-store = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 quant-strategies = { workspace = true }
 quant-trading-loop = { workspace = true }
 

@@ -6,14 +6,14 @@ requires-python = ">=3.12"
 dependencies = [
     "quant-errors",
     "quant-market-types",
-    "quant-plugins",
+    "quant-plugin-framework",
 ]
 
 
 [tool.uv.sources]
 quant-errors = { workspace = true }
 quant-market-types = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

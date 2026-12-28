@@ -7,7 +7,7 @@ dependencies = [
     "quant-errors",
     "quant-market-types",
     "quant-object-store",
-    "quant-plugins",
+    "quant-plugin-framework",
     "quant-pricing",
     "duckdb>=1.4",
     "numpy>=2.3",
@@ -18,7 +18,7 @@ dependencies = [
 quant-errors = { workspace = true }
 quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 quant-pricing = { workspace = true }
 
 [build-system]

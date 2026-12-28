@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from market_types.market import ChainSnapshot
-from plugins import Plugin
+from plugin_framework import Plugin
 
 
 @dataclass(frozen=True, slots=True)

@@ -11,7 +11,7 @@ from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from typing import Protocol
 
-from plugins import Plugin
+from plugin_framework import Plugin
 
 from .types import BacktestProgress, BacktestResult, BacktestSpec, RunHandle
 

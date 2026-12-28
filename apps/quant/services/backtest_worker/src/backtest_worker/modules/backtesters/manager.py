@@ -12,7 +12,7 @@ from backtest_worker.modules import backtesters
 from errors import UnknownVendorError
 from historical_data.manager import HistoricalSources
 from historical_data.types import DataKind
-from plugins import VendorKey, VendorOption, discover
+from plugin_framework import VendorKey, VendorOption, discover
 
 from .interface import Backtester, BacktesterContext, BacktesterPlugin
 from .simulator import SimulatorBacktester

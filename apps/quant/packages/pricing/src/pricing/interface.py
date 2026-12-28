@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from market_types.market import Greeks, OptionRight
-from plugins import Plugin
+from plugin_framework import Plugin
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

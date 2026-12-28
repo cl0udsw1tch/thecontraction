@@ -25,7 +25,7 @@ ban-relative-imports = "parents"
 [tool.ruff.per-file-target-version]
 # market_types/json_types.py and strategies/registry.py are server-side only (see bundle.py).
 "packages/market_types/src/market_types/{__init__,market,orders}.py" = "py311"
-"packages/{plugins,strategies,pricing,inference}/**" = "py311"
+"packages/{plugin_framework,strategies,pricing,inference}/**" = "py311"
 "services/backtest_worker/src/backtest_worker/modules/backtesters/quantconnect/runtime/**" = "py311"
 
 [tool.mypy]
@@ -33,7 +33,7 @@ python_version = "3.12"
 strict = true
 mypy_path = [
     "packages/market_types/src",
-    "packages/plugins/src",
+    "packages/plugin_framework/src",
     "packages/errors/src",
     "packages/strategies/src",
     "packages/pricing/src",

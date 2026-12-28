@@ -11,7 +11,7 @@ dependencies = [
     "quant-inference",
     "quant-market-types",
     "quant-object-store",
-    "quant-plugins",
+    "quant-plugin-framework",
     "quant-pricing",
     "quant-strategies",
     "quant-trading-loop",
@@ -33,7 +33,7 @@ quant-historical-data = { workspace = true }
 quant-inference = { workspace = true }
 quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
-quant-plugins = { workspace = true }
+quant-plugin-framework = { workspace = true }
 quant-pricing = { workspace = true }
 quant-strategies = { workspace = true }
 quant-trading-loop = { workspace = true }

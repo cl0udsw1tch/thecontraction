@@ -6,7 +6,7 @@ from typing import Self
 
 from deployment_jobs.models import AccountMode
 from errors import UnknownVendorError, VendorNotImplementedError
-from plugins import VendorKey, VendorOption, discover
+from plugin_framework import VendorKey, VendorOption, discover
 from trading_engine.modules import brokers
 from trading_loop.venue import Venue
 
