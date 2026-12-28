@@ -4,7 +4,6 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from api.modules.auth.interface import Authenticator
-from api.modules.brokers.manager import Brokers
 from api.settings import Settings
 from data_sources.manager import DataSources
 from persistence.db.interface import Database
@@ -21,7 +20,6 @@ class Container:
     database: Database
     store: ObjectStore
     data_sources: DataSources
-    brokers: Brokers
     strategies: StrategyRegistry
     authenticator: Authenticator
 

@@ -1,26 +1,22 @@
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Query, status
+from fastapi import APIRouter, Query, status
 
 from api.modules.users.dependencies import CurrentUser
+from deployments.models import DeploymentId
 
 from .dependencies import DeploymentServiceDep
-from .models import DeploymentId
-from .schemas import DeploymentCreate, DeploymentRead
+from .schemas import DeploymentCreate, DeploymentDetailRead, DeploymentRead
 
 router = APIRouter(prefix="/deployments", tags=["deployments"])
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
 async def create_deployment(
-    body: DeploymentCreate,
-    user: CurrentUser,
-    deployments: DeploymentServiceDep,
-    background: BackgroundTasks,
+    body: DeploymentCreate, user: CurrentUser, deployments: DeploymentServiceDep
 ) -> DeploymentRead:
-    deployment = await deployments.create(body, created_by=user.id)
-    background.add_task(deployments.deploy, deployment.id)
-    return DeploymentRead.model_validate(deployment)
+    """Queue a deployment; a trading engine claims and runs it. Poll it for status."""
+    return DeploymentRead.model_validate(await deployments.create(body, created_by=user.id))
 
 
 @router.get("")
@@ -37,12 +33,13 @@ async def list_deployments(
 @router.get("/{deployment_id}")
 async def read_deployment(
     deployment_id: DeploymentId, _: CurrentUser, deployments: DeploymentServiceDep
-) -> DeploymentRead:
-    return DeploymentRead.model_validate(await deployments.get(deployment_id))
+) -> DeploymentDetailRead:
+    return DeploymentDetailRead.model_validate(await deployments.get(deployment_id))
 
 
-@router.post("/{deployment_id}/stop")
+@router.post("/{deployment_id}/stop", status_code=status.HTTP_202_ACCEPTED)
 async def stop_deployment(
     deployment_id: DeploymentId, _: CurrentUser, deployments: DeploymentServiceDep
 ) -> DeploymentRead:
+    """Stop a pending deployment now, or ask the engine running it to stop."""
     return DeploymentRead.model_validate(await deployments.stop(deployment_id))

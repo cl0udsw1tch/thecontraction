@@ -9,7 +9,6 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     SmallInteger,
-    String,
     Table,
     Uuid,
     func,
@@ -19,14 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.modules.configuration.models import SINGLETON_ID, AppConfiguration
 from api.modules.configuration.repository import ConfigurationRepository
 from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import VENDOR_KEY_LENGTH, mapper_registry, metadata
+from persistence.db.postgres.schema import mapper_registry, metadata
 from persistence.db.postgres.transaction import session_of
 
 app_configuration: Final = Table(
     "app_configuration",
     metadata,
     Column("id", SmallInteger, primary_key=True),
-    Column("paper_trading_vendor", String(VENDOR_KEY_LENGTH)),
     Column("default_initial_cash", Integer, nullable=False),
     Column("updated_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
     Column("updated_by_id", Uuid, ForeignKey("users.id", ondelete="SET NULL")),

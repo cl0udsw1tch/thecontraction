@@ -2,10 +2,10 @@
 
 Paper account needs a funded live account.
 
-See docs/vendors.md. To build it, add the adapter in this package and set ``factory`` on
-``PLUGIN``.
+See docs/vendors.md. To build it, add a ``trading.Venue`` adapter in this package and
+set ``live`` on ``PLUGIN``.
 """
 
-from api.modules.brokers.interface import BrokerPlugin
+from trading_engine.modules.brokers.interface import BrokerPlugin
 
 PLUGIN = BrokerPlugin(key="interactive_brokers", name="Interactive Brokers")

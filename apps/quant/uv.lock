@@ -13,9 +13,11 @@ members = [
     "quant-backtests",
     "quant-core",
     "quant-data-sources",
+    "quant-deployments",
     "quant-persistence",
     "quant-portable",
     "quant-trading",
+    "quant-trading-engine",
     "quant-trained-models",
 ]
 
@@ -1164,8 +1166,10 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
+    { name = "quant-backtest-runs" },
     { name = "quant-core" },
     { name = "quant-data-sources" },
+    { name = "quant-deployments" },
     { name = "quant-persistence" },
     { name = "quant-portable" },
     { name = "quant-trained-models" },
@@ -1182,8 +1186,10 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.14" },
     { name = "pydantic-settings", specifier = ">=2.16" },
     { name = "python-dotenv", specifier = ">=1.1" },
+    { name = "quant-backtest-runs", editable = "packages/backtest_runs" },
     { name = "quant-core", editable = "packages/core" },
     { name = "quant-data-sources", editable = "packages/data_sources" },
+    { name = "quant-deployments", editable = "packages/deployments" },
     { name = "quant-persistence", editable = "packages/persistence" },
     { name = "quant-portable", editable = "packages/portable" },
     { name = "quant-trained-models", editable = "packages/trained_models" },
@@ -1266,6 +1272,25 @@ requires-dist = [
 ]
 
 [[package]]
+name = "quant-deployments"
+version = "0.1.0"
+source = { editable = "packages/deployments" }
+dependencies = [
+    { name = "quant-core" },
+    { name = "quant-persistence" },
+    { name = "quant-trading" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "quant-core", editable = "packages/core" },
+    { name = "quant-persistence", editable = "packages/persistence" },
+    { name = "quant-trading", editable = "packages/trading" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
+]
+
+[[package]]
 name = "quant-persistence"
 version = "0.1.0"
 source = { editable = "packages/persistence" }
@@ -1320,6 +1345,35 @@ dependencies = [
 requires-dist = [
     { name = "quant-core", editable = "packages/core" },
     { name = "quant-portable", editable = "packages/portable" },
+]
+
+[[package]]
+name = "quant-trading-engine"
+version = "0.1.0"
+source = { editable = "services/trading_engine" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "python-dotenv" },
+    { name = "quant-core" },
+    { name = "quant-data-sources" },
+    { name = "quant-deployments" },
+    { name = "quant-persistence" },
+    { name = "quant-portable" },
+    { name = "quant-trading" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic", specifier = ">=2.14" },
+    { name = "pydantic-settings", specifier = ">=2.16" },
+    { name = "python-dotenv", specifier = ">=1.1" },
+    { name = "quant-core", editable = "packages/core" },
+    { name = "quant-data-sources", editable = "packages/data_sources" },
+    { name = "quant-deployments", editable = "packages/deployments" },
+    { name = "quant-persistence", editable = "packages/persistence" },
+    { name = "quant-portable", editable = "packages/portable" },
+    { name = "quant-trading", editable = "packages/trading" },
 ]
 
 [[package]]

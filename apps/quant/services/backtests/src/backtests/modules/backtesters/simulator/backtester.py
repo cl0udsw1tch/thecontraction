@@ -11,7 +11,7 @@ from backtests.modules.backtesters.types import (
     RunHandle,
     RunStatus,
 )
-from core.errors import CoverageError, VendorRequestError
+from core.errors import VendorRequestError
 from data_sources.interface import ChainSource
 from data_sources.types import ChainRequest
 from portable.strategies.plugin import discover_strategies
@@ -47,16 +47,9 @@ class SimulatorBacktester(Backtester):
 
     @override
     def validate(self, spec: BacktestSpec) -> None:
-        coverage = self._market_data.coverage
-        name = self._market_data.name
-        underlying = spec.parameters.underlying
-        if coverage.underlyings is not None and underlying not in coverage.underlyings:
-            covered = ", ".join(sorted(coverage.underlyings))
-            raise CoverageError(f"{name} doesn't cover {underlying} (covers {covered})")
-        if coverage.start is not None and spec.start < coverage.start:
-            raise CoverageError(f"{name} data starts {coverage.start:%Y-%m-%d}")
-        if coverage.end is not None and spec.end > coverage.end:
-            raise CoverageError(f"{name} data ends {coverage.end:%Y-%m-%d}")
+        self._market_data.coverage.require(
+            spec.parameters.underlying, spec.start, spec.end, self._market_data.name
+        )
 
     @override
     async def submit(self, spec: BacktestSpec) -> RunHandle:

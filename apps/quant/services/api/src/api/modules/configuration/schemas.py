@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, PositiveInt
 
 from api.modules.users.models import UserId
 
@@ -8,7 +8,6 @@ from api.modules.users.models import UserId
 class ConfigurationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    paper_trading_vendor: str | None
     default_initial_cash: int
     updated_at: datetime
     updated_by_id: UserId | None
@@ -19,17 +18,4 @@ class ConfigurationWrite(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    paper_trading_vendor: str | None = Field(min_length=1)
     default_initial_cash: PositiveInt
-
-
-class VendorRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    key: str
-    name: str
-    implemented: bool
-
-
-class VendorOptionsRead(BaseModel):
-    paper_trading: list[VendorRead]

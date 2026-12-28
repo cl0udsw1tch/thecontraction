@@ -2,7 +2,9 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
-from .models import BacktestRun, BacktestRunDetail, BacktestRunId, BacktestRunResult, WorkerId
+from persistence.queue import WorkerId
+
+from .models import BacktestRun, BacktestRunDetail, BacktestRunId, BacktestRunResult
 
 
 class BacktestRepository(Protocol):

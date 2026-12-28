@@ -13,24 +13,22 @@ from contextlib import AsyncExitStack
 from datetime import timedelta
 
 from backtest_runs import postgres
-from backtest_runs.models import WorkerId
 from backtests.modules.backtesters.manager import Backtesters
-from backtests.modules.runs.service import RunWorker, WorkerOptions
+from backtests.modules.runs.service import RunOptions, RunWorker
 from backtests.settings import Settings
 from backtests.tables import load_tables
 from data_sources.manager import DataSources
 from persistence.db.interface import scope
 from persistence.db.manager import create_database
+from persistence.queue import QueueOptions, WorkerId
 from persistence.storage.manager import create_store
 from portable.strategies.registry import StrategyRegistry
 
 
-def options_from(settings: Settings) -> WorkerOptions:
-    return WorkerOptions(
+def queue_options(settings: Settings) -> QueueOptions:
+    return QueueOptions(
         worker_id=WorkerId(settings.worker_id),
-        default_backtester=settings.default_backtester,
         lease=timedelta(seconds=settings.lease_seconds),
-        progress_poll=timedelta(seconds=settings.progress_poll_seconds),
         queue_poll=timedelta(seconds=settings.queue_poll_seconds),
         max_attempts=settings.max_attempts,
         concurrency=settings.concurrency,
@@ -52,7 +50,11 @@ async def serve(settings: Settings, *, drain: bool) -> None:
                 scope(database, postgres.repository),
                 Backtesters.discover(data_sources, resources),
                 StrategyRegistry(),
-                options_from(settings),
+                queue_options(settings),
+                RunOptions(
+                    default_backtester=settings.default_backtester,
+                    progress_poll=timedelta(seconds=settings.progress_poll_seconds),
+                ),
             )
             logging.getLogger(__name__).info("Worker %s started", settings.worker_id)
             await worker.serve(stop, drain=drain)

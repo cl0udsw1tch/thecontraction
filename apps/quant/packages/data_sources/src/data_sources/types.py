@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 
+from core.errors import CoverageError
 from core.market import OptionContract
 
 
@@ -32,11 +33,22 @@ class Coverage:
     greeks: bool
     windows: tuple[SessionWindow, ...] = ()  # Empty: the full session.
 
+    def require(self, underlying: str, start: date, end: date, source: str) -> None:
+        """Raise ``CoverageError`` unless this covers ``underlying`` from ``start`` to
+        ``end``; ``source`` names the data source in the message."""
+        if self.underlyings is not None and underlying not in self.underlyings:
+            covered = ", ".join(sorted(self.underlyings))
+            raise CoverageError(f"{source} doesn't cover {underlying} (covers {covered})")
+        if self.start is not None and start < self.start:
+            raise CoverageError(f"{source} data starts {self.start:%Y-%m-%d}")
+        if self.end is not None and end > self.end:
+            raise CoverageError(f"{source} data ends {self.end:%Y-%m-%d}")
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ChainRequest:
     """What the simulator asks a data source for. Sources should send no more than
-    this, though the simulator filters to the algorithm's universe regardless."""
+    this, though the trading loop filters to the strategy's universe regardless."""
 
     underlying: str
     start: date

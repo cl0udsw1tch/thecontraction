@@ -9,6 +9,8 @@ dependencies = [
     "quant-persistence",
     "quant-data-sources",
     "quant-trained-models",
+    "quant-backtest-runs",
+    "quant-deployments",
     "alembic>=1.20",
     "email-validator>=2.2",
     "fastapi>=0.165",
@@ -32,6 +34,8 @@ quant-portable = { workspace = true }
 quant-persistence = { workspace = true }
 quant-data-sources = { workspace = true }
 quant-trained-models = { workspace = true }
+quant-backtest-runs = { workspace = true }
+quant-deployments = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

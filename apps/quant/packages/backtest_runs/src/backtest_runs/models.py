@@ -5,9 +5,9 @@ from enum import StrEnum
 from typing import NewType, TypedDict
 
 from core.json_types import JsonObject
+from persistence.queue import WorkerId
 
 BacktestRunId = NewType("BacktestRunId", uuid.UUID)
-WorkerId = NewType("WorkerId", str)
 
 
 class BacktestStatus(StrEnum):

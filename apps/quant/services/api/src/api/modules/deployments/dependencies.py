@@ -6,9 +6,9 @@ from fastapi import Depends
 
 from api.container import ContainerDep
 from api.modules.configuration.dependencies import ConfigurationServiceDep
+from deployments import postgres
 from persistence.db.interface import scope
 
-from . import postgres
 from .service import DeploymentService
 
 
@@ -18,7 +18,7 @@ def get_deployment_service(
     return DeploymentService(
         scope(container.database, postgres.repository),
         configuration,
-        container.brokers,
+        container.data_sources,
         container.strategies,
     )
 

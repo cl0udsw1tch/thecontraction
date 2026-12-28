@@ -261,12 +261,13 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Each vendor is a plugin in every component it supports, in `packages/data_sources/src/data_sources/<key>/`, `services/backtests/src/backtests/modules/backtesters/<key>/` or `services/api/src/api/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
+Each vendor is a plugin in every component it supports, in `packages/data_sources/src/data_sources/<key>/`, `services/backtests/src/backtests/modules/backtesters/<key>/` or `services/trading_engine/src/trading_engine/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). A run or deployment that names a planned vendor fails with the reason.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |
 | Backtesting | `backtesters/quantconnect` (runs in QuantConnect's cloud); `data_sources/options_dataset_hist` (chains for the simulator) | `thetadata`, `databento`, `massive`, `orats`, `alpha_vantage`, `dolthub`, `cutemarkets`: data sources; each becomes a `ChainSource` (a coverage plus a feed function) replayed by the simulator |
-| Paper trading | — | brokers: `quantconnect`, `alpaca`, `interactive_brokers`, `tradier`, `tastytrade` |
+| Paper trading (replaying held data) | brokers: `paper` (simulated account) | — |
+| Live trading | — | brokers: `quantconnect`, `alpaca`, `interactive_brokers`, `tradier`, `tastytrade` |
 
 Discussed but not yet a plugin: Alpaca as a data provider, lse-data.
 

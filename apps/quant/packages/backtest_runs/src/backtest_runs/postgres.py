@@ -32,7 +32,6 @@ from backtest_runs.models import (
     BacktestRunId,
     BacktestRunResult,
     BacktestStatus,
-    WorkerId,
 )
 from backtest_runs.repository import BacktestRepository
 from persistence.db.interface import Transaction
@@ -44,6 +43,7 @@ from persistence.db.postgres.schema import (
     metadata,
 )
 from persistence.db.postgres.transaction import session_of
+from persistence.queue import WorkerId
 
 backtest_runs: Final = Table(
     "backtest_runs",
