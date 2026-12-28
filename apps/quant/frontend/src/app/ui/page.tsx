@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Kbd } from "@/components/ui/kbd";
-import { Select } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
-import { Stat } from "@/components/ui/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@thecontraction/ui/badge";
+import { Button } from "@thecontraction/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui/card";
+import { Field } from "@thecontraction/ui/field";
+import { Input } from "@thecontraction/ui/input";
+import { Kbd } from "@thecontraction/ui/kbd";
+import { Select } from "@thecontraction/ui/select";
+import { Separator } from "@thecontraction/ui/separator";
+import { Skeleton } from "@thecontraction/ui/skeleton";
+import { Spinner } from "@thecontraction/ui/spinner";
+import { Stat } from "@thecontraction/ui/stat";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@thecontraction/ui/table";
+import { Textarea } from "@thecontraction/ui/textarea";
 import { DialogDemo } from "./dialog-demo";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function ComponentsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Components</h1>
         <p className="text-fg-muted">
-          The shared UI primitives in <code className="font-mono text-sm text-fg">src/components/ui</code>.
+          The shared UI primitives in <code className="font-mono text-sm text-fg">@thecontraction/ui</code> (<code className="font-mono text-sm text-fg">packages/ui</code>).
         </p>
       </header>
 

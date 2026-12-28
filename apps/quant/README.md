@@ -100,10 +100,10 @@ frontend/src/
 
 Dark-only, minimal. All colors are semantic tokens defined in `src/app/globals.css` (`bg`, `surface`, `border`, `fg`, `accent`, `positive`, `negative`, …). The default Tailwind palette is disabled, so `bg-surface` and `text-fg-muted` work but `bg-zinc-900` does not — retheme by editing the tokens, not components.
 
-Components in `src/components/ui/` are dependency-light and server-component friendly; `Dialog` (built on the native `<dialog>` element), `SegmentedControl` and `Switch` are client components. Variants use `class-variance-authority`. Each component is imported from its own file:
+Components come from `@thecontraction/ui` (`packages/ui` at the repo root) and are dependency-light and server-component friendly; `Dialog` (built on the native `<dialog>` element), `SegmentedControl` and `Switch` are client components. Variants use `class-variance-authority`. Each component is imported from its own file:
 
 ```tsx
-import { Button } from "@/components/ui/button";
+import { Button } from "@thecontraction/ui/button";
 ```
 
 Available: `Badge`, `Button`, `Card`, `Dialog`, `Field`, `Input`, `Kbd`, `Label`, `SegmentedControl`, `Select`, `Separator`, `Skeleton`, `Spinner`, `Stat`, `Switch`, `Table`, `Textarea`. See most of them at `/ui`.

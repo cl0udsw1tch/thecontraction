@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 import { controlStyles } from "./input";
 
 // Native <select> for zero-JS, accessible behavior; only the closed control is restyled.

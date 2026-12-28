@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 
 type SwitchProps = Omit<React.ComponentProps<"button">, "onChange" | "value"> & {
   checked: boolean;

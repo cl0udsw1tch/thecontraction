@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 
 // Numeric columns right-align in monospace tabular figures so digits line up
 // across rows (prices, greeks, P&L).

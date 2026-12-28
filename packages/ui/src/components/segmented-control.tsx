@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 
 type Option<T extends string> = { value: T; label: React.ReactNode; title?: string };
 

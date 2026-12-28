@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Card } from "@thecontraction/ui/card";
+import { SegmentedControl } from "@thecontraction/ui/segmented-control";
 import type { ReaderSource } from "@/lib/papers";
 
 type PaperReaderProps = { title: string; sources: ReaderSource[] };

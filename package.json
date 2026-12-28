@@ -5,7 +5,9 @@
     "apps/journal/contracts",
     "apps/journal/services/api",
     "apps/journal/services/web",
-    "apps/journal/services/render/lambda"
+    "apps/journal/services/render/lambda",
+    "apps/quant/frontend",
+    "packages/ui"
   ],
   "scripts": {
     "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",

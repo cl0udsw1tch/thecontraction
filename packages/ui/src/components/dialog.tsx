@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 
 type DialogProps = Omit<React.ComponentProps<"dialog">, "open"> & {
   open: boolean;

@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 import { controlStyles } from "./input";
 
 export function Textarea({ className, rows = 4, ...props }: React.ComponentProps<"textarea">) {

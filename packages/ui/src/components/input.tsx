@@ -1,4 +1,4 @@
-import { cn } from "@/lib/cn";
+import { cn } from "../lib/cn";
 
 // Shared by Input, Textarea and Select so form controls stay visually identical.
 export const controlStyles =

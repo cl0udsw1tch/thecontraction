@@ -1,32 +1,12 @@
 @import "tailwindcss";
+@import "@thecontraction/ui/palette-reset.css";
+@import "@thecontraction/ui/theme.css";
 
 /*
- * Design tokens. The default Tailwind palette is cleared so every color in the
- * app comes from this semantic set — retheme here, not in components.
+ * Colors come from @thecontraction/ui: palette-reset.css removes Tailwind's default palette,
+ * so every color in the app is one of the semantic tokens from theme.css.
  */
 @theme {
-  --color-*: initial;
-  --color-white: #fff;
-  --color-black: #000;
-
-  --color-bg: oklch(0.13 0.004 270);
-  --color-surface: oklch(0.165 0.005 270);
-  --color-surface-2: oklch(0.2 0.006 270);
-  --color-surface-3: oklch(0.24 0.007 270);
-  --color-border: oklch(0.26 0.007 270);
-  --color-border-strong: oklch(0.34 0.008 270);
-
-  --color-fg: oklch(0.95 0.003 270);
-  --color-fg-muted: oklch(0.72 0.008 270);
-  --color-fg-subtle: oklch(0.55 0.01 270);
-
-  --color-accent: oklch(0.74 0.14 268);
-  --color-accent-fg: oklch(0.16 0.03 268);
-
-  --color-positive: oklch(0.78 0.16 158);
-  --color-negative: oklch(0.7 0.19 22);
-  --color-warning: oklch(0.82 0.15 80);
-
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

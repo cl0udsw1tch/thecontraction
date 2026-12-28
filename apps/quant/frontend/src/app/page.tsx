@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@thecontraction/ui/badge";
+import { buttonVariants } from "@thecontraction/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@thecontraction/ui/card";
+import { Skeleton } from "@thecontraction/ui/skeleton";
 import { isBackendReachable } from "@/lib/backend";
 
 export default function Home() {

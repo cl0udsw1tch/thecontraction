@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { trackTicker, type TrackTickerState } from "@/app/history/actions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@thecontraction/ui/button";
+import { Input } from "@thecontraction/ui/input";
 
 export function TrackTickerForm() {
   const [state, action, pending] = useActionState<TrackTickerState, FormData>(trackTicker, {});
