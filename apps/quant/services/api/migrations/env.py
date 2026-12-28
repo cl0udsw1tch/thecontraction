@@ -6,10 +6,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
-import environment  # noqa: F401  (loads services/api/.env)
+import api.environment  # noqa: F401  (loads services/api/.env)
+from api.tables import load_tables
 from persistence.db.postgres.schema import metadata
 from persistence.db.postgres.settings import load_settings
-from tables import load_tables
 
 config = context.config
 if config.config_file_name is not None:

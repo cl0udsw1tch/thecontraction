@@ -8,7 +8,7 @@ imperatively in its own ``postgres.py``; the service loads them all (``load_tabl
 
 from typing import Final
 
-from sqlalchemy import Column, DateTime, MetaData, func
+from sqlalchemy import Column, DateTime, MetaData, Table, func
 from sqlalchemy.orm import registry
 
 from .types import enum_column
@@ -19,6 +19,7 @@ __all__ = [
     "enum_column",
     "mapper_registry",
     "metadata",
+    "reference_table",
 ]
 
 # Deterministic constraint names so Alembic autogenerate produces stable diffs.
@@ -41,3 +42,11 @@ VENDOR_KEY_LENGTH: Final = 64
 
 def created_at_column() -> Column[object]:
     return Column("created_at", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+def reference_table(name: str, *key: Column[object]) -> None:
+    """Declare a table that another service's feature owns, by its key columns alone, so
+    foreign keys into it resolve in a process that doesn't load that feature. No-op once
+    the table is defined; a process that loads the owner must load it first."""
+    if name not in metadata.tables:
+        Table(name, metadata, *key)

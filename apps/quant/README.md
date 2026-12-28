@@ -6,19 +6,20 @@ Research platform for measuring the efficacy of options trading strategies throu
 
 | Path | What it is | Docs |
 | --- | --- | --- |
-| `services/api/` | Python HTTP API (FastAPI, Python 3.12+) that owns the database schema and serves the frontend: strategies, market history, backtests, deployments, papers. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/api/README.md](services/api/README.md)** |
-| `packages/` | Python libraries the services share, in one uv workspace (`pyproject.toml`): `core` (domain types, plugins, errors), `portable` (strategies, inference, pricing; uploaded to QuantConnect), `persistence` (database and object storage), `data_sources`, `trained_models`. | [Layout](services/api/README.md#layout) |
+| `services/api/` | Python HTTP API (FastAPI, Python 3.12+) that owns the database schema and serves the frontend: strategies, market history, papers; queues backtests and deployments. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/api/README.md](services/api/README.md)** |
+| `services/backtests/` | Python worker that claims queued backtest runs from Postgres and executes them (simulator or QuantConnect). Run any number. | **[services/backtests/README.md](services/backtests/README.md)** |
+| `packages/` | Python libraries the services share, in one uv workspace (`pyproject.toml`): `core` (domain types, plugins, errors), `portable` (strategies, inference, pricing; uploaded to QuantConnect), `persistence` (database and object storage), `data_sources`, `trained_models`, `backtest_runs` (the run queue). | [Layout](services/api/README.md#layout) |
 | `services/frontend/` | Next.js 16 app (React 19, TypeScript, Tailwind CSS 4). Talks only to the backend's HTTP API, server-side. | [Frontend](#frontend) below |
 | `docs/` | Decisions and setup: vendor research, AWS setup. | [vendors.md](docs/vendors.md), [aws.md](docs/aws.md) |
 | `papers/` | The paper library behind the Papers tab: categories, tags and a LaTeX summary per paper, imported into the database by the backend. | [papers/README.md](papers/README.md) |
 
 How the pieces connect:
 
-- **Database:** PostgreSQL 18, owned by the backend. The frontend never touches it.
+- **Database:** PostgreSQL 18; the API owns its schema (migrations). The frontend never touches it.
 - **Market data:** Parquet files in S3 (`bayes-broker-market-data`), queried in place with DuckDB.
-- **Backtests:** run on the in-house engine or on QuantConnect, depending on the configured vendor.
+- **Backtests:** the API queues a run in Postgres; backtests workers claim it and run it on the simulator (over a data source's option chains) or on QuantConnect.
 
-**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/api/.env` and `services/frontend/.env`, never in global config such as `~/.aws`.
+**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/api/.env`, `services/backtests/.env` and `services/frontend/.env`, never in global config such as `~/.aws`.
 
 ## Frontend
 

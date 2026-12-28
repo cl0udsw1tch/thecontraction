@@ -1,0 +1,33 @@
+[project]
+name = "quant-backtests"
+version = "0.1.0"
+description = "Quant's backtests worker: claims queued backtest runs, executes them, records results."
+requires-python = ">=3.12"
+dependencies = [
+    "quant-core",
+    "quant-portable",
+    "quant-persistence",
+    "quant-data-sources",
+    "quant-backtest-runs",
+    "httpx>=0.29",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "python-dotenv>=1.1",
+]
+
+[project.scripts]
+quant-backtests = "backtests.main:main"
+
+[tool.uv.sources]
+quant-core = { workspace = true }
+quant-portable = { workspace = true }
+quant-persistence = { workspace = true }
+quant-data-sources = { workspace = true }
+quant-backtest-runs = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/backtests"]

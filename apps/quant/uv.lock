@@ -9,6 +9,8 @@ resolution-markers = [
 [manifest]
 members = [
     "quant-api",
+    "quant-backtest-runs",
+    "quant-backtests",
     "quant-core",
     "quant-data-sources",
     "quant-persistence",
@@ -1186,6 +1188,52 @@ requires-dist = [
     { name = "quant-trained-models", editable = "packages/trained_models" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55" },
+]
+
+[[package]]
+name = "quant-backtest-runs"
+version = "0.1.0"
+source = { editable = "packages/backtest_runs" }
+dependencies = [
+    { name = "quant-core" },
+    { name = "quant-persistence" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "quant-core", editable = "packages/core" },
+    { name = "quant-persistence", editable = "packages/persistence" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
+]
+
+[[package]]
+name = "quant-backtests"
+version = "0.1.0"
+source = { editable = "services/backtests" }
+dependencies = [
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "python-dotenv" },
+    { name = "quant-backtest-runs" },
+    { name = "quant-core" },
+    { name = "quant-data-sources" },
+    { name = "quant-persistence" },
+    { name = "quant-portable" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.29" },
+    { name = "pydantic", specifier = ">=2.14" },
+    { name = "pydantic-settings", specifier = ">=2.16" },
+    { name = "python-dotenv", specifier = ">=1.1" },
+    { name = "quant-backtest-runs", editable = "packages/backtest_runs" },
+    { name = "quant-core", editable = "packages/core" },
+    { name = "quant-data-sources", editable = "packages/data_sources" },
+    { name = "quant-persistence", editable = "packages/persistence" },
+    { name = "quant-portable", editable = "packages/portable" },
 ]
 
 [[package]]

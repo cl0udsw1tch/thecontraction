@@ -16,7 +16,7 @@ Research behind the vendor choices for backtesting, underlying price data and pa
 
 ## Current decisions
 
-- **Backtest engine:** QuantConnect is the default in `VendorCatalog`. Its free cloud tier works for manual backtests. Driving it from our backend needs its API, which needs the Researcher tier.
+- **Backtest engine:** QuantConnect is a backtester plugin (`backtesters/quantconnect` in the backtests service). Its free cloud tier works for manual backtests. Driving it from our backend needs its API, which needs the Researcher tier.
 - **Free testing path:**
   1. Build the local engine on [options-dataset-hist](#options-dataset-hist-github) (daily, free, no signup).
   2. Then add Alpaca for intraday trades (free signup).
@@ -261,7 +261,7 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Each vendor is a plugin in every component it supports, in `packages/data_sources/src/data_sources/<key>/`, or under `services/api/src/modules/` in `backtesters/<key>/` or `brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
+Each vendor is a plugin in every component it supports, in `packages/data_sources/src/data_sources/<key>/`, `services/backtests/src/backtests/modules/backtesters/<key>/` or `services/api/src/api/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |

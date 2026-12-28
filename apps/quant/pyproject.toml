@@ -1,7 +1,7 @@
 # The quant Python workspace (uv): one distribution per package and service, one lockfile.
 # Shared tool configuration (ruff, mypy) lives here; run them from apps/quant/.
 [tool.uv.workspace]
-members = ["packages/*", "services/api"]
+members = ["packages/*", "services/api", "services/backtests"]
 
 [dependency-groups]
 dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]
@@ -26,7 +26,7 @@ ban-relative-imports = "parents"
 # core/errors.py and core/json_types.py are server-side only (see bundle.py).
 "packages/core/src/core/{__init__,market,orders,plugins}.py" = "py311"
 "packages/portable/**" = "py311"
-"services/api/src/modules/backtesters/quantconnect/runtime/**" = "py311"
+"services/backtests/src/backtests/modules/backtesters/quantconnect/runtime/**" = "py311"
 
 [tool.mypy]
 python_version = "3.12"
@@ -37,10 +37,12 @@ mypy_path = [
     "packages/persistence/src",
     "packages/data_sources/src",
     "packages/trained_models/src",
+    "packages/backtest_runs/src",
     "services/api/src",
+    "services/backtests/src",
 ]
-files = ["packages/*/src", "services/api/src"]
-# The API's modules/ has no __init__.py (namespace package), so names come from src/.
+files = ["packages/*/src", "services/api/src", "services/backtests/src"]
+# Services' modules/ folders have no __init__.py (namespace packages), so names come from src/.
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
 warn_unreachable = true
@@ -56,5 +58,5 @@ module = ["AlgorithmImports", "run_config"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "modules.backtesters.quantconnect.runtime.*"
+module = "backtests.modules.backtesters.quantconnect.runtime.*"
 disallow_subclassing_any = false

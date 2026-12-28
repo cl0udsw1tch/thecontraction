@@ -1,6 +1,6 @@
 # API
 
-Python service that runs options-strategy backtests and paper trading, and owns the database. FastAPI on Python 3.12+, typed with mypy `--strict`.
+Python HTTP API for quant: strategies, market history, the paper library, and queueing backtests (the [backtests service](../backtests/README.md) executes them) and paper deployments. Owns the database schema. FastAPI on Python 3.12+, typed with mypy `--strict`.
 
 The design goal is **extension**. Every piece of infrastructure (database, file storage, authentication, market-data and broker vendors) is a **plugin**. Supporting a new database, storage service or vendor means adding a package, not editing the code that uses it.
 
@@ -26,8 +26,10 @@ cp .env.example .env                       # then fill in DATABASE_URL and AWS__
 uv run alembic upgrade head                # creates tables and the configuration row
 uv run quant-register-user you@example.com "Your Name"
 uv run quant-import-papers ../../papers --archive    # optional: the paper library (apps/quant/papers/)
-uv run uvicorn main:create_app --factory --reload
+uv run uvicorn api.main:create_app --factory --reload
 ```
+
+Backtests queued through the API run once a backtests worker is up: see [services/backtests](../backtests/README.md).
 
 The API runs at <http://localhost:8000>, with interactive docs at `/docs`. With the `dev_header` auth plugin, requests identify the user with an `X-User-Id` header.
 
@@ -70,13 +72,16 @@ apps/quant/
 │   │   ├── options_dataset_hist/  Plugin: daily SPY chains and history (Parquet in the object store)
 │   │   ├── mock/             Plugin: deterministic synthetic market for any ticker (history)
 │   │   └── databento/, thetadata/, …   Planned plugins (declared, not built)
-│   └── trained_models/src/trained_models/   Trained model files in the object store: entity, service,
-│                             Postgres table and repository, format plugins (formats/), git provenance
+│   ├── trained_models/src/trained_models/   Trained model files in the object store: entity, service,
+│   │                         Postgres table and repository, format plugins (formats/), git provenance
+│   └── backtest_runs/src/backtest_runs/   Backtest runs and results: entity (with claim and lease), tables,
+│                             repository; the queue the API writes and backtests workers claim from
 └── services/
     ├── frontend/             Next.js
+    ├── backtests/            Worker: claims queued runs, executes them on a backtester, records results
     └── api/                  This service
         ├── migrations/       Alembic: the one migration history for the database every service shares
-        └── src/
+        └── src/api/
             ├── main.py           App factory: builds each component from its manager
             ├── container.py      Application-lifetime dependencies, and ContainerDep for FastAPI
             ├── settings.py       Core settings: which plugin backs each component
@@ -86,14 +91,9 @@ apps/quant/
             ├── aws_cli.py        quant-aws: the AWS CLI against the project's account
             └── modules/          Components and features; a namespace package (no __init__.py)
                 ├── auth/         ── Authentication component: interface, manager, dev_header/ plugin (X-User-Id; development only)
-                ├── backtesters/  ── Backtester component ───────────────────────────
-                │   ├── interface.py  Backtester, BacktesterPlugin
-                │   ├── manager.py    Backtesters: key → a backtester plugin, or the simulator on a data source
-                │   ├── types.py      BacktestSpec, BacktestResult, Statistics, Fill, EquityPoint
-                │   ├── simulator/    Our step-by-step simulation (BacktestSimulation, SimulatorBacktester)
-                │   └── quantconnect/ Plugin: backtests in QuantConnect's cloud (client, bundle, LEAN runtime)
                 ├── brokers/      ── Broker component: interface, manager (key → broker), alpaca/, tradier/, … (planned)
-                ├── users/  configuration/  backtests/  deployments/  health/  watchlist/   ── Feature modules
+                ├── users/  configuration/  deployments/  health/  watchlist/   ── Feature modules
+                ├── backtests/        Queue runs and read them back (routes, schemas, service over backtest_runs)
                 ├── papers/           The paper library (categories, tags, summaries) imported from the repo's papers/ folder; archived PDFs in the object store
                 ├── trained_models/   Routes and CLI for the trained_models package
                 ├── market_history/   Historical series for charts: bars, contracts, contract history
@@ -119,15 +119,15 @@ Each extensible component follows the same three-part shape:
 | Database | `persistence.db.interface.Database` | `DATABASE_BACKEND` | `postgres` |
 | Storage | `persistence.storage.interface.ObjectStore` | `STORAGE_BACKEND` | `s3`, `local` |
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
-| Data sources | `data_sources.interface` (`ChainSource`, `HistorySource`) | Backtests: the configured backtest key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
-| Backtesters | `backtesters.interface.Backtester` | The app's configuration (database) | `quantconnect`, plus the simulator on any data source with chains |
+| Data sources | `data_sources.interface` (`ChainSource`, `HistorySource`) | Backtests: the run's backtester key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
+| Backtesters (backtests service) | `backtests.modules.backtesters.interface.Backtester` | The run's `backtester`, else the worker's `DEFAULT_BACKTESTER` | `quantconnect`, plus the simulator on any data source with chains |
 | Brokers | `brokers.interface.Broker` | The app's configuration (database) | planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
 | Pricing | `portable.pricing.interface.OptionPricer` | The strategy's configuration (`pricing.model`) | `black_scholes` |
 
 A vendor (an outside company) appears in each component it supports, with one plugin per component: QuantConnect is a backtester (and a planned broker), Options dataset is a data source. A vendor spanning components shares its client between its plugins.
 
 - **Data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
-- **Backtesters** run a backtest themselves. The configured backtest key names a backtester plugin or a data source with chains, which the simulator replays.
+- **Backtesters** run a backtest themselves. A run's backtester key names a backtester plugin or a data source with chains, which the simulator replays.
 - **Brokers** deploy strategies against a paper account. A broker without a `factory` is planned.
 - **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.
 
@@ -142,7 +142,7 @@ Vendor keys are stored as plain strings, so adding a vendor needs no database mi
 | `models.py` | Domain entities as plain dataclasses, with their state transitions (e.g. `BacktestRun.mark_running`). No storage code. |
 | `repository.py` | The repository **interface** (`Protocol`) this feature needs from any database. |
 | `postgres.py` | Its Postgres tables, the imperative mapping of its entities, and its repository implementation, built on an open transaction by `repository(transaction)`. The only place its queries live. |
-| `service.py` | The feature's behaviour. Reaches storage only through a `TransactionScope` of its own repository, and vendors only through the `DataSources`, `Backtesters` and `Brokers` managers. Other features are reached through their services. |
+| `service.py` | The feature's behaviour. Reaches storage only through a `TransactionScope` of its own repository, and vendors only through the plugin component managers (`DataSources`, `Brokers`; `Backtesters` in the backtests service). Other features are reached through their services. |
 | `dependencies.py` | Its FastAPI dependencies: builds the service from the container (`<Name>ServiceDep`). `users` also provides `CurrentUser`. |
 | `schemas.py` | Pydantic request and response models. |
 | `router.py` | FastAPI routes. Thin: validate, call the service, serialize. |
@@ -154,16 +154,16 @@ The database plugin provides only connections and transactions. Each feature map
 
 - **Database queries live only in a feature's `postgres.py`.** A service gets its own repository through a `TransactionScope`: one transaction per `async with`, committed on success and rolled back on error. A service never touches another feature's repository; it calls that feature's service.
 - **External calls live only in plugin packages** (`data_sources/`, `backtesters/`, `brokers/`, `storage/`) and `papers/download.py`. The rest of the app depends on the interfaces.
-- **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
+- **No transaction stays open across a vendor call.** Backtests run in backtests workers and paper deployments (for now) as API background tasks, both taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
 - **Strategies never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `portable` and what it imports (`core`'s `market`, `orders` and `plugins`) use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 
-These are enforced in the shared strategy template (`portable/strategies/interface.py`) and the simulator (`backtesters/simulator/`):
+These are enforced in the shared strategy template (`portable/strategies/interface.py`) and the simulator (the backtests service's `modules/backtesters/simulator/`):
 
 - **Positions trade premiums.** Strategies buy and sell option contracts, and short legs (selling to open) are allowed.
-- **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`backtesters/simulator/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
+- **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`simulator/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
 - **Nothing is held through expiry, and nothing is ever exercised.** Every trade is closed at market on its expiry day, whatever the strategy's own rules say. If it can't be closed because quotes are missing, it's settled without exercising: long legs lapse worthless, and short legs are assigned at intrinsic value (a counterparty's exercise can't be refused). This is logged.
 - **Fills cross the spread by default** (buy at the ask, sell at the bid), plus a per-contract commission.
 
@@ -197,7 +197,7 @@ Implement `Authenticator.authenticate(headers)`, e.g. by verifying a Supabase JW
 ### Add or build a vendor (e.g. `data_sources/databento/`)
 
 - **Data source:** write a `feed(request)` async generator and a `Coverage` (tickers, date span, interval, quotes vs trades, intraday windows), then set `chains=` on the plugin to a factory returning `ChainSource(...)`. Backtests then run on the simulator. Bind credentials or the object store with `functools.partial`. `options_dataset_hist/` is the reference implementation.
-- **Backtester** (runs backtests itself, like `backtesters/quantconnect/`): implement `Backtester` and expose a `BacktesterPlugin`. **Broker:** implement `Broker` and set `factory` on its `BrokerPlugin`.
+- **Backtester** (runs backtests itself, like the backtests service's `backtesters/quantconnect/`): implement `Backtester` and expose a `BacktesterPlugin`. **Broker:** implement `Broker` and set `factory` on its `BrokerPlugin`.
 - **Building a planned vendor:** replace its `planned` entry (or missing `factory`) with the real factory. It then becomes selectable in the configuration API.
 
 ### Add a feature module
@@ -215,11 +215,9 @@ All settings come from `services/api/.env`, which `environment.py` loads into th
 | Variable | Read by | Purpose |
 | --- | --- | --- |
 | `DATABASE_BACKEND`, `STORAGE_BACKEND`, `AUTH_BACKEND` | core `Settings` | Which plugin backs each component |
-| `ENGINE_POLL_SECONDS` | core `Settings` | Status poll interval for running backtests |
 | `DATABASE_URL` | `db/postgres` | `postgresql+asyncpg://…` |
 | `AWS__ACCOUNT_ID`, `AWS__ACCESS_KEY_ID`, `AWS__SECRET_ACCESS_KEY`, `AWS__REGION`, `AWS__BUCKET` | `storage/s3` | The project's own AWS account; see [docs/aws.md](../docs/aws.md) |
 | `LOCAL_STORAGE__ROOT` | `storage/local` | Directory for market-data files and archived papers (`papers/`); defaults to `services/api/data/market` |
-| `QUANTCONNECT__USER_ID`, `QUANTCONNECT__API_TOKEN`, `QUANTCONNECT__ORGANIZATION_ID` | `backtesters/quantconnect` | API access (Researcher tier) |
 
 Run AWS CLI commands through `uv run quant-aws …`. It refuses to run unless the credentials belong to `AWS__ACCOUNT_ID`.
 
@@ -234,7 +232,6 @@ cd services/api && uv run alembic check   # models vs. migrated schema
 
 ## Known gaps
 
-- QuantConnect's API needs the paid Researcher tier, so `backtesters/quantconnect` hasn't run against the live API; its response models follow the docs.
-- Background runs are in-process (`BackgroundTasks`): a restart strands runs in `queued`/`running`. A job queue is the fix once that matters.
-- The local engine fills orders against the snapshot that triggered them and runs inside the API process. Long intraday replays should move to a worker.
+- Paper deployments still run in-process (`BackgroundTasks`): a restart strands them. The trading engine service replaces this.
+- The simulator fills orders against the snapshot that triggered them.
 - `dev_header` auth trusts the caller. Replace it with a real auth plugin before exposing the API.
