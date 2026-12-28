@@ -253,6 +253,31 @@
           "aws:ResourceTag/Project": "tc"
         }
       }
+    },
+    {
+      "Sid": "EC2NewSecurityGroupRules",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:ModifySecurityGroupRules"
+      ],
+      "Resource": "arn:aws:ec2:us-east-1:006635111131:security-group-rule/*"
+    },
+    {
+      "Sid": "SessionManagerDocument",
+      "Effect": "Allow",
+      "Action": "ssm:StartSession",
+      "Resource": "arn:aws:ssm:us-east-1:006635111131:document/SSM-SessionManagerRunShell"
+    },
+    {
+      "Sid": "SessionManagerSessions",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:TerminateSession",
+        "ssm:ResumeSession"
+      ],
+      "Resource": "arn:aws:ssm:us-east-1:006635111131:session/*"
     }
   ]
 }
