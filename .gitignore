@@ -1,11 +1,45 @@
-tc-web/
-tc-api/
-tc-render/
-local-output/
-*.pem
+# secrets/env
 .env
-.env.dev
-.env.prod
-prod/
+.env.*
+!.env.example
+*.pem
+*.key
+
+# node/next/build
+node_modules/
+dist/
+.next/
+build/
+out/
+coverage/
+
+# app/build artifacts
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+crash.log
+crash.*.log
+
+# local planning scratch
+scratch/
+
+# local outputs
+local-output/
+# Local renders. articles/ is tracked so that it is owned by you, not by the container (root)
+apps/journal/services/render/output/articles/*
+!apps/journal/services/render/output/articles/.gitkeep
 docker-compose.prod.yml
+
+# legacy/manual
 docs/group_instance_ip.txt
+
+# python
+__pycache__/
+*.pyc
+
+# opencode local agent memory (keep local; contains env-specific instructions)
+.opencode/

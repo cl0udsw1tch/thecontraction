@@ -1,0 +1,18 @@
+"""FastAPI dependencies for configuration: its service, built from the application container."""
+
+from typing import Annotated
+
+from fastapi import Depends
+
+from api.container import ContainerDep
+from database.interface import scope
+
+from . import postgres
+from .service import ConfigurationService
+
+
+def get_configuration_service(container: ContainerDep) -> ConfigurationService:
+    return ConfigurationService(scope(container.database, postgres.repository))
+
+
+ConfigurationServiceDep = Annotated[ConfigurationService, Depends(get_configuration_service)]

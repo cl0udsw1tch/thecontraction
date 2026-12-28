@@ -11,48 +11,84 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
-  tc-web:
+  journal-web:
     build:
-      context: ./tc-web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/journal/services/web/Dockerfile
       target: dev
     ports:
-      - ${TC_WEB_PORT}:${TC_WEB_PORT}
+      - ${JOURNAL_WEB_PORT}:${JOURNAL_WEB_PORT}
     environment:
-      API_URL: http://tc-api:${TC_API_PORT}
+      API_URL: http://journal-api:${JOURNAL_API_PORT}
       HOSTNAME: 0.0.0.0
-      TC_WEB_PORT: ${TC_WEB_PORT}
-      TC_API_PORT: ${TC_API_PORT}
+      JOURNAL_WEB_PORT: ${JOURNAL_WEB_PORT}
+      JOURNAL_API_PORT: ${JOURNAL_API_PORT}
     volumes:
-      - ./tc-web:/app
+      - ./apps/journal/services/web:/app/apps/journal/services/web
+      - ./apps/journal/contracts/openapi.json:/app/apps/journal/contracts/openapi.json:ro
+      # keep the image's installed packages and build cache out of the host tree
+      - /app/apps/journal/services/web/node_modules
+      - /app/apps/journal/services/web/.next
     depends_on:
-      - tc-api
+      - journal-api
 
-  tc-api:
+  journal-api:
     build:
-      context: ./tc-api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/journal/services/api/Dockerfile
       target: dev
     ports:
-      - "${TC_API_PORT}:${TC_API_PORT}"
+      - "${JOURNAL_API_PORT}:${JOURNAL_API_PORT}"
     environment:
       AWS_REGION: ${AWS_REGION}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
-      S3_BUCKET_NAME: ${S3_BUCKET_NAME}
+      S3_BUCKET_NAME: ${JOURNAL_RENDER_OUTPUT_S3_NAME}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}/${POSTGRES_DB}
       NODE_ENV: ${NODE_ENV}
       JWT_SECRET: ${JWT_SECRET}
-      LAMBDA_RENDER_NAME: ${LAMBDA_RENDER_NAME}
-      TC_API_PORT: ${TC_API_PORT}
+      # HTTP render endpoint (local dev server or prod Lambda Function URL)
+      JOURNAL_RENDER_ENDPOINT: ${JOURNAL_RENDER_ENDPOINT:-http://journal-render:4000/}
+      JOURNAL_API_PORT: ${JOURNAL_API_PORT}
+      # reads what journal-render writes; set JOURNAL_RENDER_OUTPUT_DIR= (empty) in .env to use S3
+      JOURNAL_RENDER_OUTPUT_DIR: ${JOURNAL_RENDER_OUTPUT_DIR-/output}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_PORT: ${POSTGRES_PORT}
       POSTGRES_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}
-
     volumes:
-      - ./tc-api:/app
+      - ./apps/journal/services/api:/app/apps/journal/services/api
+      - ./apps/journal/contracts/src:/app/apps/journal/contracts/src:ro
+      - /app/apps/journal/services/api/node_modules
+      - /app/apps/journal/services/api/src/generated
+      - ./apps/journal/services/render/output:/output:ro
+    depends_on:
+      - postgres
+      - journal-render
+
+  journal-render:
+    build:
+      context: .
+      dockerfile: apps/journal/services/render/lambda/Dockerfile
+      target: dev
+    ports:
+      # host port for debugging only; journal-api uses journal-render:4000 inside the network
+      - "${JOURNAL_RENDER_PORT:-4001}:4000"
+    environment:
+      PORT: 4000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:${POSTGRES_PORT}/${POSTGRES_DB}
+      JOURNAL_RENDER_OUTPUT_S3_NAME: ${JOURNAL_RENDER_OUTPUT_S3_NAME}
+      # writes HTML to apps/journal/services/render/output; set JOURNAL_RENDER_OUTPUT_DIR= (empty) in .env to use S3
+      JOURNAL_RENDER_OUTPUT_DIR: ${JOURNAL_RENDER_OUTPUT_DIR-/output}
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+    volumes:
+      - ./apps/journal/services/render/lambda:/app/apps/journal/services/render/lambda
+      - /app/apps/journal/services/render/lambda/node_modules
+      - ./apps/journal/services/render/output:/output
     depends_on:
       - postgres
 

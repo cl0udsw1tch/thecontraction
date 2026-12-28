@@ -1,0 +1,71 @@
+# The quant Python workspace (uv): one distribution per package and service, one lockfile.
+# Shared tool configuration (ruff, mypy) lives here; run them from apps/quant/.
+[tool.uv.workspace]
+members = ["packages/*", "services/api", "services/backtest_worker", "services/trading_worker"]
+
+[dependency-groups]
+dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/*/src", "services/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "ANN", "PL", "PERF", "TID"]
+ignore = ["PLR0911", "PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"services/api/migrations/versions/*" = ["E501"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
+# Code uploaded into QuantConnect (Python 3.11): strategies and everything they import.
+[tool.ruff.per-file-target-version]
+# market_types/json_types.py and strategies/registry.py are server-side only (see bundle.py).
+"packages/market_types/src/market_types/{__init__,market,orders}.py" = "py311"
+"packages/{plugin_framework,strategies,pricing,inference}/**" = "py311"
+"services/backtest_worker/src/backtest_worker/modules/backtesters/quantconnect/runtime/**" = "py311"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = [
+    "packages/market_types/src",
+    "packages/plugin_framework/src",
+    "packages/errors/src",
+    "packages/strategies/src",
+    "packages/pricing/src",
+    "packages/inference/src",
+    "packages/database/src",
+    "packages/object_store/src",
+    "packages/historical_data/src",
+    "packages/live_data/src",
+    "packages/trading_engine/src",
+    "packages/trained_models/src",
+    "packages/backtest_jobs/src",
+    "packages/trading_jobs/src",
+    "services/api/src",
+    "services/backtest_worker/src",
+    "services/trading_worker/src",
+]
+files = ["packages/*/src", "services/api/src", "services/backtest_worker/src", "services/trading_worker/src"]
+# Services' modules/ folders have no __init__.py (namespace packages), so names come from src/.
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# LEAN's AlgorithmImports and the per-run config only exist inside QuantConnect.
+[[tool.mypy.overrides]]
+module = ["AlgorithmImports", "run_config"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "backtest_worker.modules.backtesters.quantconnect.runtime.*"
+disallow_subclassing_any = false

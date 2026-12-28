@@ -1,0 +1,226 @@
+@import "tailwindcss";
+/**
+ * Theme tokens
+ * ------------
+ * Each theme is a self-contained block of custom properties under
+ * [data-theme="..."]. To add a new theme, add another block with the
+ * same variable names — nothing else in this file needs to change.
+ *
+ * :root carries the light values directly, so the page has a sensible
+ * appearance before the theme script (added in layout.tsx) sets
+ * data-theme on <html>.
+ */
+
+:root,
+[data-theme="light"] {
+    /* Base text colors */
+    --light-a0: #ffffff;
+    --dark-a0: #000000;
+
+    /* Primary */
+    --primary-a0: #b1a4ac;
+    --primary-a10: #998e95;
+    --primary-a20: #83797f;
+    --primary-a30: #6c6469;
+    --primary-a40: #575054;
+    --primary-a50: #423d40;
+
+    /* Accent */
+    --accent-a0: #a4b1a9;
+    --accent-a10: #8e9992;
+    --accent-a20: #79837c;
+    --accent-a30: #646c67;
+    --accent-a40: #505753;
+    --accent-a50: #3d423f;
+    --accent-a60: #2b2f2c;
+    --accent-a70: #1a1c1b;
+
+    /* Surface */
+    --surface-a0: #ffffff;
+    --surface-a10: #f2f2f2;
+    --surface-a20: #e4e4e4;
+    --surface-a30: #d7d7d7;
+    --surface-a40: #cacaca;
+    --surface-a50: #bdbdbd;
+
+    /* Surface (tonal) */
+    --surface-tonal-a0: #f7f6f6;
+    --surface-tonal-a10: #eaeaea;
+    --surface-tonal-a20: #dedddd;
+    --surface-tonal-a30: #d2d1d1;
+    --surface-tonal-a40: #c6c5c5;
+    --surface-tonal-a50: #bab9b9;
+
+    /* Success */
+    --success-a0: #7dff95;
+    --success-a10: #95ffa6;
+    --success-a20: #abffb7;
+
+    /* Warning */
+    --warning-a0: #ffbc5e;
+    --warning-a10: #ffc77a;
+    --warning-a20: #ffd194;
+
+    /* Danger */
+    --danger-a0: #ff8080;
+    --danger-a10: #ff9493;
+    --danger-a20: #ffa8a5;
+
+    /* Info */
+    --info-a0: #87d1ff;
+    --info-a10: #9adaff;
+    --info-a20: #addfff;
+
+
+    /* Semantic */
+    --text-a0: var(--dark-a0);
+    --border-a0: var(--surface-a20);
+    --surface-elevated-a0: var(--surface-tonal-a0);
+
+
+
+}
+
+[data-theme="dark"] {
+    /* Base text colors */
+    --light-a0: #ffffff;
+    --dark-a0: #000000;
+
+
+    /* Primary */
+    --primary-a0: #b1a4ac;
+    --primary-a10: #b9adb4;
+    --primary-a20: #c0b6bc;
+    --primary-a30: #c8bfc4;
+    --primary-a40: #d0c8cc;
+    --primary-a50: #d7d1d5;
+
+    /* Accent */
+    --accent-a0: #a4b1a9;
+    --accent-a10: #adb9b1;
+    --accent-a20: #b6c0ba;
+    --accent-a30: #bfc8c2;
+    --accent-a40: #c8d0cb;
+    --accent-a50: #d1d7d3;
+    --accent-a60: #dadfdc;
+    --accent-a70: #e3e7e5;
+
+    /* Surface */
+    --surface-a0: #121212;
+    --surface-a10: #252525;
+    --surface-a20: #393939;
+    --surface-a30: #4f4f4f;
+    --surface-a40: #666666;
+    --surface-a50: #7d7d7d;
+
+    /* Surface (tonal) */
+    --surface-tonal-a0: #1f1e1f;
+    --surface-tonal-a10: #323132;
+    --surface-tonal-a20: #454445;
+    --surface-tonal-a30: #5a595a;
+    --surface-tonal-a40: #706f70;
+    --surface-tonal-a50: #868586;
+
+    /* Success */
+    --success-a0: #7dff95;
+    --success-a10: #9dffac;
+    --success-a20: #b8ffc1;
+
+    /* Warning */
+    --warning-a0: #ffbc5e;
+    --warning-a10: #ffca83;
+    --warning-a20: #ffd8a4;
+
+    /* Danger */
+    --danger-a0: #ff8080;
+    --danger-a10: #ff9b99;
+    --danger-a20: #ffb5b2;
+
+    /* Info */
+    --info-a0: #87d1ff;
+    --info-a10: #a1dbff;
+    --info-a20: #b9e4ff;
+
+
+    /* Semantic */
+    --text-a0: var(--light-a0);
+    --border-a0: var(--surface-a20);
+    --surface-elevated-a0: var(--surface-tonal-a0);
+}
+
+/**
+ * Tailwind theme mapping
+ * -----------------------
+ * Exposes the tokens above as Tailwind utilities (bg-primary-a0,
+ * text-surface-a30, border-danger-a10, etc.) and names the font
+ * slots. Font loading itself happens in layout.tsx.
+ */
+@theme inline {
+    --color-light-a0: var(--light-a0);
+    --color-dark-a0: var(--dark-a0);
+
+
+    --color-primary-a0: var(--primary-a0);
+    --color-primary-a10: var(--primary-a10);
+    --color-primary-a20: var(--primary-a20);
+    --color-primary-a30: var(--primary-a30);
+    --color-primary-a40: var(--primary-a40);
+    --color-primary-a50: var(--primary-a50);
+
+    --color-accent-a0: var(--accent-a0);
+    --color-accent-a10: var(--accent-a10);
+    --color-accent-a20: var(--accent-a20);
+    --color-accent-a30: var(--accent-a30);
+    --color-accent-a40: var(--accent-a40);
+    --color-accent-a50: var(--accent-a50);
+    --color-accent-a60: var(--accent-a60);
+    --color-accent-a70: var(--accent-a70);
+
+    --color-surface-a0: var(--surface-a0);
+    --color-surface-a10: var(--surface-a10);
+    --color-surface-a20: var(--surface-a20);
+    --color-surface-a30: var(--surface-a30);
+    --color-surface-a40: var(--surface-a40);
+    --color-surface-a50: var(--surface-a50);
+
+    --color-surface-tonal-a0: var(--surface-tonal-a0);
+    --color-surface-tonal-a10: var(--surface-tonal-a10);
+    --color-surface-tonal-a20: var(--surface-tonal-a20);
+    --color-surface-tonal-a30: var(--surface-tonal-a30);
+    --color-surface-tonal-a40: var(--surface-tonal-a40);
+    --color-surface-tonal-a50: var(--surface-tonal-a50);
+
+    --color-success-a0: var(--success-a0);
+    --color-success-a10: var(--success-a10);
+    --color-success-a20: var(--success-a20);
+
+    --color-warning-a0: var(--warning-a0);
+    --color-warning-a10: var(--warning-a10);
+    --color-warning-a20: var(--warning-a20);
+
+    --color-danger-a0: var(--danger-a0);
+    --color-danger-a10: var(--danger-a10);
+    --color-danger-a20: var(--danger-a20);
+
+    --color-info-a0: var(--info-a0);
+    --color-info-a10: var(--info-a10);
+    --color-info-a20: var(--info-a20);
+
+
+
+    --color-text-a0: var(--text-a0);
+    --color-border-a0: var(--border-a0);
+    --color-surface-elevated-a0: var(--surface-elevated-a0);
+
+    /* Fonts — loaded via next/font in layout.tsx, referenced here by variable name */
+    --font-article-title: var(--font-playfair);
+    --font-article-body: var(--font-source-sans);
+    --font-heading: var(--font-general-sans-semibold);
+    --font-body: var(--font-general-sans-regular);
+}
+
+body {
+    background: var(--surface-a0);
+    color: var(--text-a0);
+    font-family: var(--font-body), sans-serif;
+}

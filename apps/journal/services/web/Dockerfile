@@ -1,0 +1,21 @@
+# Build context: repo root
+FROM node:22-slim AS base
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/journal/contracts/package.json apps/journal/contracts/
+COPY apps/journal/services/api/package.json apps/journal/services/api/
+COPY apps/journal/services/web/package.json apps/journal/services/web/
+COPY apps/journal/services/render/lambda/package.json apps/journal/services/render/lambda/
+COPY apps/quant/services/frontend/package.json apps/quant/services/frontend/
+COPY packages/ui/package.json packages/ui/
+RUN npm ci -w journal-web
+COPY apps/journal/contracts apps/journal/contracts
+COPY apps/journal/services/web apps/journal/services/web
+WORKDIR /app/apps/journal/services/web
+
+FROM base AS dev
+CMD ["npm", "run", "dev"]
+
+FROM base AS prod
+RUN npm run build
+CMD ["npm", "run", "start"]
