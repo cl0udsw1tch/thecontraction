@@ -5,8 +5,8 @@ from contextlib import AsyncExitStack
 from typing import Self
 
 from deployment_jobs.models import AccountMode
-from domain.errors import UnknownVendorError, VendorNotImplementedError
-from domain.plugins import VendorKey, VendorOption, discover
+from errors import UnknownVendorError, VendorNotImplementedError
+from plugins import VendorKey, VendorOption, discover
 from trading_engine.modules import brokers
 from trading_loop.venue import Venue
 

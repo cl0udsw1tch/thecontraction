@@ -1,7 +1,7 @@
 from pydantic import HttpUrl, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from domain.errors import VendorConfigurationError
+from errors import VendorConfigurationError
 
 
 class QuantConnectSettings(BaseSettings):

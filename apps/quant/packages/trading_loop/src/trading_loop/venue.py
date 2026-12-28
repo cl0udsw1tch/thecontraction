@@ -10,8 +10,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol, override
 
-from domain.market import OptionChain
-from domain.orders import Leg
+from market_types.market import OptionChain
+from market_types.orders import Leg
 
 from .execution import ExecutionModel, Side
 

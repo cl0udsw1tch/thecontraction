@@ -1,4 +1,4 @@
-from domain.errors import InvalidRequestError
+from errors import InvalidRequestError
 
 
 class InvalidMarketRequestError(InvalidRequestError):

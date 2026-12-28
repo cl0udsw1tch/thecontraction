@@ -5,10 +5,10 @@ from datetime import UTC, date, datetime, time
 from typing import Final
 from zoneinfo import ZoneInfo
 
-from domain.json_types import JsonObject, JsonValue
-from domain.market import OptionContract
-from domain.plugins import VendorKey
 from historical_data.manager import HistoricalSources
+from market_types.json_types import JsonObject, JsonValue
+from market_types.market import OptionContract
+from plugins import VendorKey
 from strategies.analysis import Analysis, BayesianStrategy
 from strategies.registry import StrategyRegistry
 from strategies.serialization import to_json

@@ -4,14 +4,14 @@ version = "0.1.0"
 description = "Quant's trading engine: runs deployments (paper replays, live trading) in the shared trading loop."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
-    "quant-strategies",
     "quant-database",
-    "quant-object-store",
-    "quant-historical-data",
-    "quant-live-data",
-    "quant-trading-loop",
     "quant-deployment-jobs",
+    "quant-errors",
+    "quant-historical-data",
+    "quant-object-store",
+    "quant-plugins",
+    "quant-strategies",
+    "quant-trading-loop",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
     "python-dotenv>=1.1",
@@ -20,15 +20,16 @@ dependencies = [
 [project.scripts]
 quant-trading-engine = "trading_engine.main:main"
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
-quant-strategies = { workspace = true }
 quant-database = { workspace = true }
-quant-object-store = { workspace = true }
-quant-historical-data = { workspace = true }
-quant-live-data = { workspace = true }
-quant-trading-loop = { workspace = true }
 quant-deployment-jobs = { workspace = true }
+quant-errors = { workspace = true }
+quant-historical-data = { workspace = true }
+quant-object-store = { workspace = true }
+quant-plugins = { workspace = true }
+quant-strategies = { workspace = true }
+quant-trading-loop = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

@@ -4,14 +4,16 @@ version = "0.1.0"
 description = "Quant's HTTP API: strategies, market history, backtests, deployments and the paper library."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
-    "quant-strategies",
-    "quant-database",
-    "quant-object-store",
-    "quant-historical-data",
-    "quant-trained-models",
     "quant-backtest-jobs",
+    "quant-database",
     "quant-deployment-jobs",
+    "quant-errors",
+    "quant-historical-data",
+    "quant-market-types",
+    "quant-object-store",
+    "quant-plugins",
+    "quant-strategies",
+    "quant-trained-models",
     "alembic>=1.20",
     "email-validator>=2.2",
     "fastapi>=0.165",
@@ -29,15 +31,18 @@ quant-aws = "api.aws_cli:main"
 quant-import-papers = "api.modules.papers.cli:main"
 quant-models = "api.modules.trained_models.cli:main"
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
-quant-strategies = { workspace = true }
-quant-database = { workspace = true }
-quant-object-store = { workspace = true }
-quant-historical-data = { workspace = true }
-quant-trained-models = { workspace = true }
 quant-backtest-jobs = { workspace = true }
+quant-database = { workspace = true }
 quant-deployment-jobs = { workspace = true }
+quant-errors = { workspace = true }
+quant-historical-data = { workspace = true }
+quant-market-types = { workspace = true }
+quant-object-store = { workspace = true }
+quant-plugins = { workspace = true }
+quant-strategies = { workspace = true }
+quant-trained-models = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Final
 
-from domain.market import Greeks, OptionRight
+from market_types.market import Greeks, OptionRight
 from pricing.interface import OptionPricer, PricingInputs
 
 _DAYS_PER_YEAR: Final = 365.0

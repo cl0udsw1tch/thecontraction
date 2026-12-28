@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 
-from domain.errors import CoverageError
-from domain.market import OptionContract
+from errors import CoverageError
+from market_types.market import OptionContract
 
 
 class DataKind(StrEnum):

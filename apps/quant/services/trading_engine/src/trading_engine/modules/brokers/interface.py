@@ -10,7 +10,7 @@ from collections.abc import Callable
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 
-from domain.plugins import Plugin
+from plugins import Plugin
 from trading_loop.venue import Venue
 
 

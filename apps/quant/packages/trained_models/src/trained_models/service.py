@@ -5,8 +5,8 @@ from dataclasses import asdict, dataclass
 from typing import Final
 
 from database.interface import TransactionScope
-from domain.plugins import PluginNotFoundError
 from object_store.interface import ObjectStore
+from plugins import PluginNotFoundError
 
 from .errors import InvalidModelError, ModelFileMismatchError, ModelNotFoundError
 from .formats.interface import ModelFormatPlugin

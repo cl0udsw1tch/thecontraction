@@ -1,7 +1,7 @@
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from domain.errors import ConfigurationError
+from errors import ConfigurationError
 
 
 class S3Settings(BaseSettings):

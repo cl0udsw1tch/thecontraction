@@ -4,17 +4,22 @@ version = "0.1.0"
 description = "Historical market data sources (plugins): held option chains to replay, and series for charts and analysis."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
-    "quant-pricing",
+    "quant-errors",
+    "quant-market-types",
     "quant-object-store",
+    "quant-plugins",
+    "quant-pricing",
     "duckdb>=1.4",
     "numpy>=2.3",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
-quant-pricing = { workspace = true }
+quant-errors = { workspace = true }
+quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
+quant-plugins = { workspace = true }
+quant-pricing = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

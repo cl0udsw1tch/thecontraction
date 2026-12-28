@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Literal, Protocol, runtime_checkable
 
-from domain.market import ContractObservation, OptionContract
+from market_types.market import ContractObservation, OptionContract
 
 Decision = Literal["buy", "sell", "hold"]
 

@@ -4,14 +4,17 @@ version = "0.1.0"
 description = "Backtest jobs in the database: the API queues them, backtest workers claim and run them, and their status and results are stored here."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
     "quant-database",
+    "quant-errors",
+    "quant-market-types",
     "sqlalchemy[asyncio]>=2.1",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
 quant-database = { workspace = true }
+quant-errors = { workspace = true }
+quant-market-types = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

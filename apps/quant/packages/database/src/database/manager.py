@@ -1,5 +1,5 @@
 import database as db
-from domain.plugins import discover, select
+from plugins import discover, select
 
 from .interface import Database, DatabasePlugin
 

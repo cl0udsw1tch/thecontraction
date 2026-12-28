@@ -13,9 +13,9 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Protocol
 
-from domain.market import ChainSnapshot, ContractObservation, OptionContract
-from domain.plugins import Plugin
+from market_types.market import ChainSnapshot, ContractObservation, OptionContract
 from object_store.interface import ObjectStore
+from plugins import Plugin
 
 from .types import ChainRequest, ContractListing, Coverage, DataKind, PriceBar
 

@@ -1,5 +1,5 @@
 from api.modules import auth
-from domain.plugins import discover, select
+from plugins import discover, select
 
 from .interface import Authenticator, AuthPlugin
 

@@ -12,7 +12,7 @@ import os
 import subprocess
 import sys
 
-from domain.errors import ConfigurationError
+from errors import ConfigurationError
 
 from .settings import S3Settings, load_settings
 

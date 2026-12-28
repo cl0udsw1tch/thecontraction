@@ -11,8 +11,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from domain.market import Greeks, OptionRight
-from domain.plugins import Plugin
+from market_types.market import Greeks, OptionRight
+from plugins import Plugin
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

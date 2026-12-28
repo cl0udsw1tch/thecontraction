@@ -4,12 +4,13 @@ version = "0.1.0"
 description = "The trading loop shared by backtests, paper and live trading: strategy, venue, portfolio, statistics."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
+    "quant-market-types",
     "quant-strategies",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
+quant-market-types = { workspace = true }
 quant-strategies = { workspace = true }
 
 [build-system]

@@ -6,8 +6,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Final
 
-from domain.market import OptionChain, OptionContract, OptionRight
-from domain.orders import ComboOrder, Leg, Trade
+from market_types.market import OptionChain, OptionContract, OptionRight
+from market_types.orders import ComboOrder, Leg, Trade
 
 from .types import Fill
 

@@ -1,4 +1,4 @@
-from domain.errors import InvalidRequestError, NotFoundError
+from errors import InvalidRequestError, NotFoundError
 
 
 class StrategyNotFoundError(NotFoundError):

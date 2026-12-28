@@ -42,12 +42,11 @@ apps/quant/
 ├── pyproject.toml            The uv workspace, plus the shared ruff and mypy configuration
 ├── packages/                 Libraries shared by the services, one distribution each (quant-<name>)
 │   │   ── Uploaded to QuantConnect with every backtest: stdlib + numpy, Python 3.11 ──
-│   ├── domain/               Shared vocabulary; depends on nothing else
+│   ├── market_types/         Option market and order types; depends on nothing else
 │   │   ├── market.py         OptionContract, OptionQuote, OptionChain, ChainSnapshot, Greeks, ContractObservation
 │   │   ├── orders.py         Leg, ComboOrder, Trade
-│   │   ├── plugins.py        The shared plugin mechanism (Plugin, discover, select)
-│   │   ├── errors.py         App-wide error families (not uploaded)
 │   │   └── json_types.py     JsonValue, JsonObject (not uploaded)
+│   ├── plugins/              The plugin mechanism every component uses: Plugin, discover, select
 │   ├── strategies/           Strategy plugins (discover_strategies): interface, analysis, fingerprint
 │   │   ├── iron_condor/      Plugin: rules-based options combo
 │   │   ├── kalman/           Kalman filter models: shared settings, model and base; windowed and running
@@ -56,6 +55,7 @@ apps/quant/
 │   ├── pricing/              ── Option pricing component: OptionPricer, create_pricer(key), black_scholes/ plugin
 │   ├── inference/            Statistical models strategies estimate with: Kalman / extended Kalman filtering
 │   │   ── Server side ──
+│   ├── errors/               App-wide error families, mapped to HTTP statuses by the API (not uploaded)
 │   ├── database/             ── Database component ─────────────────────────────
 │   │   ├── interface.py      Database, Transaction, TransactionScope, scope() (the contract)
 │   │   ├── manager.py        create_database(): discovers plugins, builds the selected one
@@ -118,7 +118,7 @@ Each extensible component follows the same three-part shape:
 | `<component>/manager.py` | Discovers the component's plugins and builds the one selected in settings. |
 | `<component>/<plugin>/` | One implementation, a package that exposes a module-level `PLUGIN`. |
 
-`domain.plugins.discover(package, PluginType)` imports each subpackage of a component and collects its `PLUGIN`. A plugin is a typed, frozen dataclass with a `key`, a `name` and factories. Discovery rejects malformed plugins and duplicate keys. Dropping a new package into the component's folder registers it; there's no central list to edit.
+`plugins.discover(package, PluginType)` imports each subpackage of a component and collects its `PLUGIN`. A plugin is a typed, frozen dataclass with a `key`, a `name` and factories. Discovery rejects malformed plugins and duplicate keys. Dropping a new package into the component's folder registers it; there's no central list to edit.
 
 **Each plugin owns its settings.** It reads its own environment variables (e.g. `DATABASE_URL`, `AWS__*`, `QUANTCONNECT__*`) through its own settings class, and raises `ConfigurationError` with a clear message when they're missing. Core settings only choose which plugin backs each component.
 
@@ -156,7 +156,7 @@ Vendor keys are stored as plain strings, so adding a vendor needs no database mi
 | `dependencies.py` | Its FastAPI dependencies: builds the service from the container (`<Name>ServiceDep`). `users` also provides `CurrentUser`. |
 | `schemas.py` | Pydantic request and response models. |
 | `router.py` | FastAPI routes. Thin: validate, call the service, serialize. |
-| `errors.py` | The feature's errors, subclassing `domain.errors.AppError` families. |
+| `errors.py` | The feature's errors, subclassing `errors.AppError` families. |
 
 The database plugin provides only connections and transactions. Each feature maps its own entities (SQLAlchemy imperative mapping, so entities never import SQLAlchemy) onto tables that join the shared `MetaData` in `database/postgres/schema.py`, which Alembic migrations are generated from. `database` imports no feature; each service loads the tables it uses (the API's `tables.py`), so a feature can move to another service or package along with its data access, as `trained_models` did.
 
@@ -166,7 +166,7 @@ The database plugin provides only connections and transactions. Each feature map
 - **External calls live only in plugin packages** (`historical_data/`, `live_data/`, `backtesters/`, `brokers/`, `object_store/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and deployments run in workers (backtests, trading engine), which take short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; workers claim runs and deployments with `FOR UPDATE SKIP LOCKED`, and a stop request is recorded under the deployment's row lock.
-- **Strategies never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `strategies`, `pricing`, `inference` and what they import (`domain`'s `market`, `orders` and `plugins`) use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
+- **Strategies never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `strategies`, `pricing`, `inference` and what they import (`market_types` and `plugins`) use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 

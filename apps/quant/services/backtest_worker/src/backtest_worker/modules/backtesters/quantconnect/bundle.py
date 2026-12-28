@@ -5,8 +5,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
 
-import domain
 import inference
+import market_types
+import plugins
 import pricing
 import strategies
 from backtest_worker.modules.backtesters.types import BacktestSpec
@@ -15,15 +16,15 @@ from strategies.serialization import to_json
 _RUNTIME_MAIN = Path(__file__).parent / "runtime" / "main.py"
 # Everything strategies import at runtime. These packages must stay stdlib + numpy and
 # Python 3.11-compatible (see their pyproject target versions).
-_PORTABLE_PACKAGES = (domain, strategies, pricing, inference)
+_PORTABLE_PACKAGES = (market_types, plugins, strategies, pricing, inference)
 # Server-side only (pydantic, Python 3.12 syntax); nothing uploaded imports them.
-_SERVER_ONLY = frozenset({"domain/errors.py", "domain/json_types.py", "strategies/registry.py"})
+_SERVER_ONLY = frozenset({"market_types/json_types.py", "strategies/registry.py"})
 
 
 def build_bundle(spec: BacktestSpec) -> Mapping[str, str]:
     """Project-relative path -> file content.
 
-    The portable code keeps its import paths (``domain.*``, ``strategies.*``,
+    The portable code keeps its import paths (``market_types.*``, ``strategies.*``,
     ``pricing.*``, ``inference.*``), so strategies run unchanged; ``main.py`` hosts them
     and ``run_config.py`` pins this run's inputs.
     """

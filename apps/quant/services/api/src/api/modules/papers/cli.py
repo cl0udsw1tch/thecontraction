@@ -20,7 +20,7 @@ from api.settings import Settings
 from api.tables import load_tables
 from database.interface import scope
 from database.manager import create_database
-from domain.errors import AppError
+from errors import AppError
 from object_store.manager import create_store
 
 from . import postgres

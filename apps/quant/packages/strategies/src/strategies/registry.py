@@ -10,8 +10,8 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from domain.errors import InvalidRequestError
-from domain.json_types import JsonObject, JsonValue
+from errors import InvalidRequestError
+from market_types.json_types import JsonObject, JsonValue
 
 from .fingerprint import fingerprint
 from .interface import Strategy, StrategyParameters

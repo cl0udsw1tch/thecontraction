@@ -9,7 +9,7 @@ from typing import override
 import httpx
 from pydantic import SecretStr, ValidationError
 
-from domain.errors import VendorRequestError
+from errors import VendorRequestError
 
 from .schemas import (
     Backtest,

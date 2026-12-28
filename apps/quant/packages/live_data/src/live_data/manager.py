@@ -5,8 +5,8 @@ from contextlib import AsyncExitStack
 from typing import Self
 
 import live_data
-from domain.errors import UnknownVendorError, VendorNotImplementedError
-from domain.plugins import VendorKey, VendorOption, discover
+from errors import UnknownVendorError, VendorNotImplementedError
+from plugins import VendorKey, VendorOption, discover
 
 from .interface import ChainStream, LiveSourceContext, LiveSourcePlugin
 

@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Final
 
-from domain.market import ContractObservation, OptionContract
-from domain.plugins import VendorKey
 from historical_data.manager import HistoricalSources
 from historical_data.types import ContractListing, Coverage, PriceBar
+from market_types.market import ContractObservation, OptionContract
+from plugins import VendorKey
 
 from .errors import InvalidMarketRequestError
 

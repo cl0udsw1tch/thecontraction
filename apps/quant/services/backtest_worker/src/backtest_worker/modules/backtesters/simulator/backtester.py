@@ -11,7 +11,7 @@ from backtest_worker.modules.backtesters.types import (
     RunHandle,
     RunStatus,
 )
-from domain.errors import VendorRequestError
+from errors import VendorRequestError
 from historical_data.interface import ChainSource
 from historical_data.types import ChainRequest
 from strategies.plugin import discover_strategies

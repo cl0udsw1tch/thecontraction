@@ -1,5 +1,5 @@
 import object_store as storage
-from domain.plugins import discover, select
+from plugins import discover, select
 
 from .interface import ObjectStore, StoragePlugin
 

@@ -17,7 +17,7 @@ from backtest_worker.modules.backtesters.types import (
     RunStatus,
     Statistics,
 )
-from domain.errors import VendorRequestError
+from errors import VendorRequestError
 
 from .bundle import build_bundle
 from .client import QuantConnectClient

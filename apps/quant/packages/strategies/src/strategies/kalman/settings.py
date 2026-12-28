@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, time
 from typing import Literal
 
-from domain.market import OptionContract
+from market_types.market import OptionContract
 from strategies.interface import StrategyParameters
 
 

@@ -4,11 +4,14 @@ version = "0.1.0"
 description = "Option pricing models (plugins): prices and greeks for contracts. Stdlib only, Python 3.11-compatible: uploaded to QuantConnect."
 requires-python = ">=3.11"
 dependencies = [
-    "quant-domain",
+    "quant-market-types",
+    "quant-plugins",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
+quant-market-types = { workspace = true }
+quant-plugins = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

@@ -18,7 +18,7 @@ from backtest_worker.modules.backtesters.manager import Backtesters
 from backtest_worker.modules.backtesters.types import BacktestSpec, RunHandle, RunStatus
 from database.interface import TransactionScope
 from database.queue import LeasedWorker, QueueOptions
-from domain.plugins import VendorKey
+from plugins import VendorKey
 from strategies.registry import StrategyRegistry
 
 from .results import result_record

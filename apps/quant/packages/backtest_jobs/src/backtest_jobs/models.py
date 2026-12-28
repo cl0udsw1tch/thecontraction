@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import NewType, TypedDict
 
 from database.queue import WorkerId
-from domain.json_types import JsonObject
+from market_types.json_types import JsonObject
 
 BacktestRunId = NewType("BacktestRunId", uuid.UUID)
 

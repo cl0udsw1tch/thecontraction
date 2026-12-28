@@ -18,14 +18,14 @@ from AlgorithmImports import OptionRight as LeanOptionRight
 from AlgorithmImports import OrderEvent, OrderStatus, QCAlgorithm, Resolution, Slice, Symbol
 from run_config import RUN
 
-from domain.market import (
+from market_types.market import (
     Greeks,
     OptionChain,
     OptionContract,
     OptionQuote,
     OptionRight,
 )
-from domain.orders import ComboOrder, Trade
+from market_types.orders import ComboOrder, Trade
 from strategies import Strategy
 from strategies.plugin import discover_strategies
 from strategies.serialization import from_json

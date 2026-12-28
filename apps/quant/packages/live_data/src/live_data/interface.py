@@ -10,8 +10,8 @@ from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from typing import Protocol
 
-from domain.market import ChainSnapshot
-from domain.plugins import Plugin
+from market_types.market import ChainSnapshot
+from plugins import Plugin
 
 
 @dataclass(frozen=True, slots=True)

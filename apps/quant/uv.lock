@@ -13,11 +13,13 @@ members = [
     "quant-backtest-worker",
     "quant-database",
     "quant-deployment-jobs",
-    "quant-domain",
+    "quant-errors",
     "quant-historical-data",
     "quant-inference",
     "quant-live-data",
+    "quant-market-types",
     "quant-object-store",
+    "quant-plugins",
     "quant-pricing",
     "quant-strategies",
     "quant-trading-engine",
@@ -1173,9 +1175,11 @@ dependencies = [
     { name = "quant-backtest-jobs" },
     { name = "quant-database" },
     { name = "quant-deployment-jobs" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
     { name = "quant-historical-data" },
+    { name = "quant-market-types" },
     { name = "quant-object-store" },
+    { name = "quant-plugins" },
     { name = "quant-strategies" },
     { name = "quant-trained-models" },
     { name = "sqlalchemy", extra = ["asyncio"] },
@@ -1194,9 +1198,11 @@ requires-dist = [
     { name = "quant-backtest-jobs", editable = "packages/backtest_jobs" },
     { name = "quant-database", editable = "packages/database" },
     { name = "quant-deployment-jobs", editable = "packages/deployment_jobs" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
     { name = "quant-historical-data", editable = "packages/historical_data" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-object-store", editable = "packages/object_store" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "quant-strategies", editable = "packages/strategies" },
     { name = "quant-trained-models", editable = "packages/trained_models" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
@@ -1209,14 +1215,16 @@ version = "0.1.0"
 source = { editable = "packages/backtest_jobs" }
 dependencies = [
     { name = "quant-database" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "quant-database", editable = "packages/database" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
 ]
 
@@ -1231,10 +1239,12 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "quant-backtest-jobs" },
     { name = "quant-database" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
     { name = "quant-historical-data" },
     { name = "quant-inference" },
+    { name = "quant-market-types" },
     { name = "quant-object-store" },
+    { name = "quant-plugins" },
     { name = "quant-pricing" },
     { name = "quant-strategies" },
     { name = "quant-trading-loop" },
@@ -1248,10 +1258,12 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.1" },
     { name = "quant-backtest-jobs", editable = "packages/backtest_jobs" },
     { name = "quant-database", editable = "packages/database" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
     { name = "quant-historical-data", editable = "packages/historical_data" },
     { name = "quant-inference", editable = "packages/inference" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-object-store", editable = "packages/object_store" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "quant-pricing", editable = "packages/pricing" },
     { name = "quant-strategies", editable = "packages/strategies" },
     { name = "quant-trading-loop", editable = "packages/trading_loop" },
@@ -1265,7 +1277,8 @@ dependencies = [
     { name = "asyncpg" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-plugins" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 
@@ -1274,7 +1287,8 @@ requires-dist = [
     { name = "asyncpg", specifier = ">=0.32" },
     { name = "pydantic", specifier = ">=2.14" },
     { name = "pydantic-settings", specifier = ">=2.16" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
 ]
 
@@ -1284,7 +1298,8 @@ version = "0.1.0"
 source = { editable = "packages/deployment_jobs" }
 dependencies = [
     { name = "quant-database" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
     { name = "quant-trading-loop" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
@@ -1292,15 +1307,16 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "quant-database", editable = "packages/database" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-trading-loop", editable = "packages/trading_loop" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
 ]
 
 [[package]]
-name = "quant-domain"
+name = "quant-errors"
 version = "0.1.0"
-source = { editable = "packages/domain" }
+source = { editable = "packages/errors" }
 
 [[package]]
 name = "quant-historical-data"
@@ -1309,8 +1325,10 @@ source = { editable = "packages/historical_data" }
 dependencies = [
     { name = "duckdb" },
     { name = "numpy" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
     { name = "quant-object-store" },
+    { name = "quant-plugins" },
     { name = "quant-pricing" },
 ]
 
@@ -1318,8 +1336,10 @@ dependencies = [
 requires-dist = [
     { name = "duckdb", specifier = ">=1.4" },
     { name = "numpy", specifier = ">=2.3" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-object-store", editable = "packages/object_store" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "quant-pricing", editable = "packages/pricing" },
 ]
 
@@ -1339,11 +1359,22 @@ name = "quant-live-data"
 version = "0.1.0"
 source = { editable = "packages/live_data" }
 dependencies = [
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
+    { name = "quant-plugins" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "quant-domain", editable = "packages/domain" }]
+requires-dist = [
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
+    { name = "quant-plugins", editable = "packages/plugins" },
+]
+
+[[package]]
+name = "quant-market-types"
+version = "0.1.0"
+source = { editable = "packages/market_types" }
 
 [[package]]
 name = "quant-object-store"
@@ -1354,7 +1385,8 @@ dependencies = [
     { name = "duckdb" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-plugins" },
 ]
 
 [package.metadata]
@@ -1363,19 +1395,29 @@ requires-dist = [
     { name = "duckdb", specifier = ">=1.4" },
     { name = "pydantic", specifier = ">=2.14" },
     { name = "pydantic-settings", specifier = ">=2.16" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-plugins", editable = "packages/plugins" },
 ]
+
+[[package]]
+name = "quant-plugins"
+version = "0.1.0"
+source = { editable = "packages/plugins" }
 
 [[package]]
 name = "quant-pricing"
 version = "0.1.0"
 source = { editable = "packages/pricing" }
 dependencies = [
-    { name = "quant-domain" },
+    { name = "quant-market-types" },
+    { name = "quant-plugins" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "quant-domain", editable = "packages/domain" }]
+requires-dist = [
+    { name = "quant-market-types", editable = "packages/market_types" },
+    { name = "quant-plugins", editable = "packages/plugins" },
+]
 
 [[package]]
 name = "quant-strategies"
@@ -1384,8 +1426,10 @@ source = { editable = "packages/strategies" }
 dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
     { name = "quant-inference" },
+    { name = "quant-market-types" },
+    { name = "quant-plugins" },
     { name = "quant-pricing" },
 ]
 
@@ -1393,8 +1437,10 @@ dependencies = [
 requires-dist = [
     { name = "numpy", specifier = ">=2.3" },
     { name = "pydantic", specifier = ">=2.14" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
     { name = "quant-inference", editable = "packages/inference" },
+    { name = "quant-market-types", editable = "packages/market_types" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "quant-pricing", editable = "packages/pricing" },
 ]
 
@@ -1408,10 +1454,10 @@ dependencies = [
     { name = "python-dotenv" },
     { name = "quant-database" },
     { name = "quant-deployment-jobs" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
     { name = "quant-historical-data" },
-    { name = "quant-live-data" },
     { name = "quant-object-store" },
+    { name = "quant-plugins" },
     { name = "quant-strategies" },
     { name = "quant-trading-loop" },
 ]
@@ -1423,10 +1469,10 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.1" },
     { name = "quant-database", editable = "packages/database" },
     { name = "quant-deployment-jobs", editable = "packages/deployment_jobs" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
     { name = "quant-historical-data", editable = "packages/historical_data" },
-    { name = "quant-live-data", editable = "packages/live_data" },
     { name = "quant-object-store", editable = "packages/object_store" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "quant-strategies", editable = "packages/strategies" },
     { name = "quant-trading-loop", editable = "packages/trading_loop" },
 ]
@@ -1436,13 +1482,13 @@ name = "quant-trading-loop"
 version = "0.1.0"
 source = { editable = "packages/trading_loop" }
 dependencies = [
-    { name = "quant-domain" },
+    { name = "quant-market-types" },
     { name = "quant-strategies" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-strategies", editable = "packages/strategies" },
 ]
 
@@ -1453,8 +1499,10 @@ source = { editable = "packages/trained_models" }
 dependencies = [
     { name = "numpy" },
     { name = "quant-database" },
-    { name = "quant-domain" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
     { name = "quant-object-store" },
+    { name = "quant-plugins" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 
@@ -1462,8 +1510,10 @@ dependencies = [
 requires-dist = [
     { name = "numpy", specifier = ">=2.3" },
     { name = "quant-database", editable = "packages/database" },
-    { name = "quant-domain", editable = "packages/domain" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-object-store", editable = "packages/object_store" },
+    { name = "quant-plugins", editable = "packages/plugins" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
 ]
 

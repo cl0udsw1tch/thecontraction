@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import ClassVar
 
-from domain.market import ContractObservation
+from market_types.market import ContractObservation
 from strategies.analysis import Decision
 from strategies.interface import StrategyContext
 

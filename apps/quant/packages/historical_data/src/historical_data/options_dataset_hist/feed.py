@@ -23,7 +23,8 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-from domain.market import (
+from historical_data.types import ChainRequest, Coverage
+from market_types.market import (
     ChainSnapshot,
     Greeks,
     OptionChain,
@@ -31,7 +32,6 @@ from domain.market import (
     OptionQuote,
     OptionRight,
 )
-from historical_data.types import ChainRequest, Coverage
 from object_store.interface import ObjectStore
 
 NAME: Final = "Options dataset (daily)"

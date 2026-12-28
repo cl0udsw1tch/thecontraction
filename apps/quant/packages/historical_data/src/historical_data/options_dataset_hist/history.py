@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-from domain.market import ContractObservation, Greeks, OptionContract, OptionRight
 from historical_data.interface import HistorySource
 from historical_data.types import ContractListing, Coverage, PriceBar
+from market_types.market import ContractObservation, Greeks, OptionContract, OptionRight
 from object_store.interface import ObjectStore
 
 from .feed import COVERAGE

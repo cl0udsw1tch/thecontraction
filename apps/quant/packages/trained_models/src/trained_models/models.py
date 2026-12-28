@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import NewType
 
-from domain.json_types import JsonObject
+from market_types.json_types import JsonObject
 
 ModelId = NewType("ModelId", uuid.UUID)
 

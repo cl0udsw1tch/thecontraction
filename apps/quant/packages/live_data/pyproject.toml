@@ -4,11 +4,16 @@ version = "0.1.0"
 description = "Live market data sources (plugins): real-time option chain streams for live trading."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
+    "quant-errors",
+    "quant-market-types",
+    "quant-plugins",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
+quant-errors = { workspace = true }
+quant-market-types = { workspace = true }
+quant-plugins = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

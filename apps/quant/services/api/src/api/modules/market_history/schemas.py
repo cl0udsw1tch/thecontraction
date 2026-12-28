@@ -2,8 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel
 
-from domain.market import ContractObservation, OptionContract, OptionRight
 from historical_data.types import ContractListing, PriceBar
+from market_types.market import ContractObservation, OptionContract, OptionRight
 
 from .service import MarketSource
 

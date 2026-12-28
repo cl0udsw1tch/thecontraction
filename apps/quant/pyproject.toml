@@ -23,16 +23,18 @@ ban-relative-imports = "parents"
 
 # Code uploaded into QuantConnect (Python 3.11): strategies and everything they import.
 [tool.ruff.per-file-target-version]
-# domain/errors.py and domain/json_types.py are server-side only (see bundle.py).
-"packages/domain/src/domain/{__init__,market,orders,plugins}.py" = "py311"
-"packages/{strategies,pricing,inference}/**" = "py311"
+# market_types/json_types.py and strategies/registry.py are server-side only (see bundle.py).
+"packages/market_types/src/market_types/{__init__,market,orders}.py" = "py311"
+"packages/{plugins,strategies,pricing,inference}/**" = "py311"
 "services/backtest_worker/src/backtest_worker/modules/backtesters/quantconnect/runtime/**" = "py311"
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 mypy_path = [
-    "packages/domain/src",
+    "packages/market_types/src",
+    "packages/plugins/src",
+    "packages/errors/src",
     "packages/strategies/src",
     "packages/pricing/src",
     "packages/inference/src",

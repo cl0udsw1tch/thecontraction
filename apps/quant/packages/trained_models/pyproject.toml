@@ -4,17 +4,22 @@ version = "0.1.0"
 description = "Trained model files in the object store, with format plugins and provenance in the database."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
     "quant-database",
+    "quant-errors",
+    "quant-market-types",
     "quant-object-store",
+    "quant-plugins",
     "numpy>=2.3",
     "sqlalchemy[asyncio]>=2.1",
 ]
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
 quant-database = { workspace = true }
+quant-errors = { workspace = true }
+quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
+quant-plugins = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

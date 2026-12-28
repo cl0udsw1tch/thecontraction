@@ -1,7 +1,7 @@
 from pydantic import PostgresDsn, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from domain.errors import ConfigurationError
+from errors import ConfigurationError
 
 
 class PostgresSettings(BaseSettings):

@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from domain.market import OptionChain, OptionRight
-from domain.orders import ComboOrder, Leg, Trade
+from market_types.market import OptionChain, OptionRight
+from market_types.orders import ComboOrder, Leg, Trade
 from strategies.interface import Strategy, StrategyContext, StrategyParameters, Universe
 
 

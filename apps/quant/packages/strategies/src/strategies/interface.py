@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import ClassVar, Generic, Protocol, TypeVar, final
 
-from domain.market import OptionChain
-from domain.orders import ComboOrder, Trade
+from market_types.market import OptionChain
+from market_types.orders import ComboOrder, Trade
 
 
 @dataclass(frozen=True, kw_only=True)

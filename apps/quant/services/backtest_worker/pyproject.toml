@@ -4,15 +4,17 @@ version = "0.1.0"
 description = "Quant's backtest worker: claims queued backtest jobs, runs them on a backtester, records results."
 requires-python = ">=3.12"
 dependencies = [
-    "quant-domain",
-    "quant-strategies",
-    "quant-pricing",
-    "quant-inference",
-    "quant-database",
-    "quant-object-store",
-    "quant-historical-data",
-    "quant-trading-loop",
     "quant-backtest-jobs",
+    "quant-database",
+    "quant-errors",
+    "quant-historical-data",
+    "quant-inference",
+    "quant-market-types",
+    "quant-object-store",
+    "quant-plugins",
+    "quant-pricing",
+    "quant-strategies",
+    "quant-trading-loop",
     "httpx>=0.29",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
@@ -22,16 +24,19 @@ dependencies = [
 [project.scripts]
 quant-backtest-worker = "backtest_worker.main:main"
 
+
 [tool.uv.sources]
-quant-domain = { workspace = true }
-quant-strategies = { workspace = true }
-quant-pricing = { workspace = true }
-quant-inference = { workspace = true }
-quant-database = { workspace = true }
-quant-object-store = { workspace = true }
-quant-historical-data = { workspace = true }
-quant-trading-loop = { workspace = true }
 quant-backtest-jobs = { workspace = true }
+quant-database = { workspace = true }
+quant-errors = { workspace = true }
+quant-historical-data = { workspace = true }
+quant-inference = { workspace = true }
+quant-market-types = { workspace = true }
+quant-object-store = { workspace = true }
+quant-plugins = { workspace = true }
+quant-pricing = { workspace = true }
+quant-strategies = { workspace = true }
+quant-trading-loop = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

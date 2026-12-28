@@ -9,10 +9,10 @@ from contextlib import AsyncExitStack
 from typing import Self
 
 from backtest_worker.modules import backtesters
-from domain.errors import UnknownVendorError
-from domain.plugins import VendorKey, VendorOption, discover
+from errors import UnknownVendorError
 from historical_data.manager import HistoricalSources
 from historical_data.types import DataKind
+from plugins import VendorKey, VendorOption, discover
 
 from .interface import Backtester, BacktesterContext, BacktesterPlugin
 from .simulator import SimulatorBacktester

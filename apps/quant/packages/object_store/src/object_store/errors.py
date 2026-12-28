@@ -1,4 +1,4 @@
-from domain.errors import NotFoundError
+from errors import NotFoundError
 
 
 class StoredObjectNotFoundError(NotFoundError):
