@@ -2,8 +2,9 @@ from datetime import date
 
 from fastapi import APIRouter
 
-from modules.api.deps import CurrentUser, MarketServiceDep
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import MarketServiceDep
 from .schemas import (
     ContractHistoryRead,
     ContractListingRead,

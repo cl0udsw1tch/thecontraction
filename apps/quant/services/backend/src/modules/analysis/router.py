@@ -1,8 +1,9 @@
 from fastapi import APIRouter
 
 from modules.algorithm_catalog.errors import AlgorithmNotFoundError, UnknownAlgorithmError
-from modules.api.deps import AnalysisServiceDep, CurrentUser
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import AnalysisServiceDep
 from .schemas import AnalysisRead, AnalysisRequest
 
 router = APIRouter(prefix="/algorithms", tags=["analysis"])

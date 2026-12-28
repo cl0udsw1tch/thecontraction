@@ -1,29 +1,30 @@
 from collections.abc import Sequence
 
-from modules.db.interface import UnitOfWorkFactory
+from modules.db.interface import TransactionScope
 from modules.market.service import normalize_ticker
 from modules.users.models import UserId
 
 from .errors import TickerNotTrackedError
 from .models import TrackedTicker
+from .repository import WatchlistRepository
 
 
 class WatchlistService:
-    def __init__(self, unit_of_work: UnitOfWorkFactory) -> None:
-        self._unit_of_work = unit_of_work
+    def __init__(self, repository: TransactionScope[WatchlistRepository]) -> None:
+        self._repository = repository
 
     async def all(self) -> Sequence[TrackedTicker]:
-        async with self._unit_of_work() as uow:
-            return await uow.watchlist.all()
+        async with self._repository() as repository:
+            return await repository.all()
 
     async def track(self, symbol: str, added_by: UserId) -> TrackedTicker:
         ticker = TrackedTicker(symbol=normalize_ticker(symbol), added_by_id=added_by)
-        async with self._unit_of_work() as uow:
-            return await uow.watchlist.add(ticker)
+        async with self._repository() as repository:
+            return await repository.add(ticker)
 
     async def untrack(self, symbol: str) -> None:
         normalized = normalize_ticker(symbol)
-        async with self._unit_of_work() as uow:
-            removed = await uow.watchlist.remove(normalized)
+        async with self._repository() as repository:
+            removed = await repository.remove(normalized)
         if not removed:
             raise TickerNotTrackedError(f"{normalized} is not tracked")

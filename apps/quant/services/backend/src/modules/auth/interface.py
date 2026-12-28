@@ -2,7 +2,7 @@
 
 An auth plugin is a subpackage of ``auth`` exposing ``PLUGIN: AuthPlugin``. Routes
 never see the mechanism; they depend on the current user resolved through the
-configured authenticator (``api.deps.get_current_user``).
+configured authenticator (``users.dependencies.get_current_user``).
 """
 
 from collections.abc import Callable, Mapping

@@ -5,16 +5,18 @@ import argparse
 import asyncio
 
 from errors import AppError
+from modules.db.interface import scope
 from modules.db.manager import create_database
 from settings import Settings
 
+from . import postgres
 from .service import UserService
 
 
 async def _register(email: str, display_name: str) -> None:
     database = create_database(Settings().database_backend)
     try:
-        user = await UserService(database.unit_of_work).register(email, display_name)
+        user = await UserService(scope(database, postgres.repository)).register(email, display_name)
     finally:
         await database.dispose()
     print(f"Registered {user.email} with id {user.id}")

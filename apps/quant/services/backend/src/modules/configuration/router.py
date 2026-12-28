@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 
-from modules.api.deps import ConfigurationServiceDep, CurrentUser
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import ConfigurationServiceDep
 from .schemas import ConfigurationRead, ConfigurationWrite, VendorOptionsRead
 
 router = APIRouter(prefix="/configuration", tags=["configuration"])

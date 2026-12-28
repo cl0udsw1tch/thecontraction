@@ -2,8 +2,9 @@ from pathlib import PurePosixPath
 
 from fastapi import APIRouter, Response
 
-from modules.api.deps import CurrentUser, ModelServiceDep
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import ModelServiceDep
 from .models import ModelId
 from .schemas import ModelFormatRead, TrainedModelRead
 

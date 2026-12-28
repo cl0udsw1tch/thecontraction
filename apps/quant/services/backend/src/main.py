@@ -4,10 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from container import Container
+from http_errors import register_exception_handlers
 from modules.algorithm_catalog.router import router as algorithms_router
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.analysis.router import router as analysis_router
-from modules.api.errors import register_exception_handlers
 from modules.auth.manager import create_authenticator
 from modules.backtesting.router import router as backtesting_router
 from modules.configuration.router import router as configuration_router

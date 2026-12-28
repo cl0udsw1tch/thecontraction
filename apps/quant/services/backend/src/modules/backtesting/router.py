@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Query, status
 
-from modules.api.deps import BacktestServiceDep, CurrentUser
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import BacktestServiceDep
 from .models import BacktestRunId
 from .schemas import BacktestCreate, BacktestRunDetailRead, BacktestRunRead
 

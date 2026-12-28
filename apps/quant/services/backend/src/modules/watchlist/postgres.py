@@ -1,14 +1,28 @@
-from collections.abc import Sequence
-from typing import override
+"""Postgres tables and repository for watchlist."""
 
-from sqlalchemy import delete, select
+from collections.abc import Sequence
+from typing import Final, override
+
+from sqlalchemy import Column, DateTime, ForeignKey, String, Table, Uuid, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from modules.db.postgres.tables import tracked_tickers
+from modules.db.interface import Transaction
+from modules.db.postgres.schema import mapper_registry, metadata
+from modules.db.postgres.transaction import session_of
 from modules.watchlist.errors import TickerAlreadyTrackedError
 from modules.watchlist.models import TrackedTicker
 from modules.watchlist.repository import WatchlistRepository
+
+tracked_tickers: Final = Table(
+    "tracked_tickers",
+    metadata,
+    Column("symbol", String(16), primary_key=True),
+    Column("added_by_id", Uuid, ForeignKey("users.id", ondelete="SET NULL")),
+    Column("added_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
+)
+
+mapper_registry.map_imperatively(TrackedTicker, tracked_tickers)
 
 
 class PostgresWatchlistRepository(WatchlistRepository):
@@ -38,3 +52,7 @@ class PostgresWatchlistRepository(WatchlistRepository):
             .returning(tracked_tickers.c.symbol)
         )
         return (await self._session.scalars(statement)).first() is not None
+
+
+def repository(transaction: Transaction) -> WatchlistRepository:
+    return PostgresWatchlistRepository(session_of(transaction))

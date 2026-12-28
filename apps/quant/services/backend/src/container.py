@@ -1,4 +1,7 @@
 from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, Request
 
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.auth.interface import Authenticator
@@ -19,3 +22,13 @@ class Container:
     vendors: VendorManager
     algorithms: AlgorithmCatalog
     authenticator: Authenticator
+
+
+def get_container(request: Request) -> Container:
+    container = request.app.state.container
+    if not isinstance(container, Container):
+        raise RuntimeError("Application container is not initialised")
+    return container
+
+
+ContainerDep = Annotated[Container, Depends(get_container)]

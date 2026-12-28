@@ -1,14 +1,29 @@
-from collections.abc import Sequence
-from typing import override
+"""Postgres tables and repository for users."""
 
-from sqlalchemy import select
+from collections.abc import Sequence
+from typing import Final, override
+
+from sqlalchemy import Column, String, Table, Uuid, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from modules.db.postgres.tables import users
+from modules.db.interface import Transaction
+from modules.db.postgres.schema import created_at_column, mapper_registry, metadata
+from modules.db.postgres.transaction import session_of
 from modules.users.errors import EmailAlreadyRegisteredError
 from modules.users.models import User, UserId
 from modules.users.repository import UserRepository
+
+users: Final = Table(
+    "users",
+    metadata,
+    Column("id", Uuid, primary_key=True),
+    Column("email", String(320), nullable=False, unique=True),
+    Column("display_name", String(120), nullable=False),
+    created_at_column(),
+)
+
+mapper_registry.map_imperatively(User, users)
 
 
 class PostgresUserRepository(UserRepository):
@@ -33,3 +48,7 @@ class PostgresUserRepository(UserRepository):
             # its violation rather than pre-checking with a SELECT.
             raise EmailAlreadyRegisteredError(f"{user.email} is already registered") from error
         return user
+
+
+def repository(transaction: Transaction) -> UserRepository:
+    return PostgresUserRepository(session_of(transaction))

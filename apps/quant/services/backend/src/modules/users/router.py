@@ -1,7 +1,6 @@
 from fastapi import APIRouter, status
 
-from modules.api.deps import CurrentUser, UserServiceDep
-
+from .dependencies import CurrentUser, UserServiceDep
 from .schemas import UserCreate, UserRead
 
 router = APIRouter(prefix="/users", tags=["users"])

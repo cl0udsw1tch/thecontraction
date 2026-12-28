@@ -1,9 +1,13 @@
+"""Postgres repository for health: a connectivity check."""
+
 from typing import override
 
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from modules.db.interface import Transaction
+from modules.db.postgres.transaction import session_of
 from modules.health.repository import HealthRepository
 
 
@@ -18,3 +22,7 @@ class PostgresHealthRepository(HealthRepository):
         except (SQLAlchemyError, OSError):
             return False
         return True
+
+
+def repository(transaction: Transaction) -> HealthRepository:
+    return PostgresHealthRepository(session_of(transaction))

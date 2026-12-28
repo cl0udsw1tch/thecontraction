@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 
-from modules.api.deps import AlgorithmCatalogDep, CurrentUser
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import AlgorithmCatalogDep
 from .errors import AlgorithmNotFoundError, UnknownAlgorithmError
 from .schemas import AlgorithmRead
 

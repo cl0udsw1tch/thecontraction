@@ -6,7 +6,8 @@ from datetime import timedelta
 
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.algorithms.serialization import to_json
-from modules.db.interface import UnitOfWork, UnitOfWorkFactory
+from modules.configuration.service import ConfigurationService
+from modules.db.interface import TransactionScope
 from modules.users.models import UserId
 from modules.vendors.interface import BacktestEngine
 from modules.vendors.manager import VendorManager
@@ -20,6 +21,7 @@ from .models import (
     BacktestRunResult,
     BacktestStatus,
 )
+from .repository import BacktestRepository
 from .schemas import BacktestCreate
 
 logger = logging.getLogger(__name__)
@@ -28,12 +30,14 @@ logger = logging.getLogger(__name__)
 class BacktestService:
     def __init__(
         self,
-        unit_of_work: UnitOfWorkFactory,
+        repository: TransactionScope[BacktestRepository],
+        configuration: ConfigurationService,
         vendors: VendorManager,
         algorithms: AlgorithmCatalog,
         poll_interval: timedelta,
     ) -> None:
-        self._unit_of_work = unit_of_work
+        self._repository = repository
+        self._configuration = configuration
         self._vendors = vendors
         self._algorithms = algorithms
         self._poll_interval = poll_interval
@@ -41,8 +45,8 @@ class BacktestService:
     async def create(self, request: BacktestCreate, created_by: UserId) -> BacktestRun:
         """Validate and queue a run. Call ``execute`` afterwards to actually run it."""
         parameters = self._algorithms.parse_parameters(request.algorithm, request.parameters)
-        async with self._unit_of_work() as uow:
-            configuration = await uow.configuration.get()
+        configuration = await self._configuration.get()
+        async with self._repository() as repository:
             run = BacktestRun(
                 id=BacktestRunId(uuid.uuid4()),
                 created_by_id=created_by,
@@ -57,7 +61,7 @@ class BacktestService:
             # Check against the engine now so a misconfigured vendor or a request
             # outside its data coverage is reported to the caller, not as a failed run.
             self._vendors.backtest_engine(run.vendor).validate(self._spec(run))
-            return await uow.backtests.add(run)
+            return await repository.add(run)
 
     async def execute(self, run_id: BacktestRunId) -> None:
         """Drive a queued run to completion. Runs in the background after the response.
@@ -66,30 +70,30 @@ class BacktestService:
         minutes, and no transaction should stay open across them.
         """
         try:
-            async with self._unit_of_work() as uow:
-                run = await _require(uow, run_id)
+            async with self._repository() as repository:
+                run = await _require(repository, run_id)
                 engine = self._vendors.backtest_engine(run.vendor)
                 spec = self._spec(run)
             handle = await engine.submit(spec)
-            async with self._unit_of_work() as uow:
-                (await _require(uow, run_id)).mark_running(handle)
+            async with self._repository() as repository:
+                (await _require(repository, run_id)).mark_running(handle)
             await self._await_completion(run_id, engine, handle)
         except Exception as error:
             # Background task boundary: nothing above us would record the failure.
             logger.exception("Backtest run %s failed", run_id)
-            async with self._unit_of_work() as uow:
-                (await _require(uow, run_id)).mark_failed(str(error))
+            async with self._repository() as repository:
+                (await _require(repository, run_id)).mark_failed(str(error))
 
     async def get(self, run_id: BacktestRunId) -> BacktestRunDetail:
-        async with self._unit_of_work() as uow:
-            detail = await uow.backtests.get_detail(run_id)
+        async with self._repository() as repository:
+            detail = await repository.get_detail(run_id)
         if detail is None:
             raise BacktestRunNotFoundError(f"No backtest run with id {run_id}")
         return detail
 
     async def recent(self, limit: int, offset: int) -> Sequence[BacktestRun]:
-        async with self._unit_of_work() as uow:
-            return await uow.backtests.recent(limit, offset)
+        async with self._repository() as repository:
+            return await repository.recent(limit, offset)
 
     def _spec(self, run: BacktestRun) -> BacktestSpec:
         return BacktestSpec(
@@ -109,24 +113,24 @@ class BacktestService:
             progress = await engine.progress(handle)
             match progress.status:
                 case EngineStatus.RUNNING:
-                    async with self._unit_of_work() as uow:
-                        (await _require(uow, run_id)).report_progress(progress.progress)
+                    async with self._repository() as repository:
+                        (await _require(repository, run_id)).report_progress(progress.progress)
                 case EngineStatus.FAILED:
-                    async with self._unit_of_work() as uow:
-                        run = await _require(uow, run_id)
+                    async with self._repository() as repository:
+                        run = await _require(repository, run_id)
                         run.mark_failed(progress.error or "The engine reported a failure")
                     return
                 case EngineStatus.COMPLETED:
                     result = await engine.result(handle)
-                    async with self._unit_of_work() as uow:
-                        (await _require(uow, run_id)).mark_completed()
+                    async with self._repository() as repository:
+                        (await _require(repository, run_id)).mark_completed()
                         record = BacktestRunResult.from_result(run_id, result)
-                        await uow.backtests.add_result(record)
+                        await repository.add_result(record)
                     return
 
 
-async def _require(uow: UnitOfWork, run_id: BacktestRunId) -> BacktestRun:
-    run = await uow.backtests.get(run_id)
+async def _require(repository: BacktestRepository, run_id: BacktestRunId) -> BacktestRun:
+    run = await repository.get(run_id)
     if run is None:
         raise BacktestRunNotFoundError(f"No backtest run with id {run_id}")
     return run

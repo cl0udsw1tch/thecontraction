@@ -1,7 +1,8 @@
 from fastapi import APIRouter, status
 
-from modules.api.deps import CurrentUser, WatchlistServiceDep
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import WatchlistServiceDep
 from .schemas import TrackedTickerRead, TrackRequest
 
 router = APIRouter(prefix="/watchlist", tags=["watchlist"])

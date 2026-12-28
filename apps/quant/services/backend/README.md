@@ -35,25 +35,26 @@ The API runs at <http://localhost:8000>, with interactive docs at `/docs`. With 
 ```
 src/
 ├── main.py                 App factory: builds each component from its manager
-├── container.py            Application-lifetime dependencies
+├── container.py            Application-lifetime dependencies, and ContainerDep for FastAPI
 ├── settings.py             Core settings: which plugin backs each component
 ├── plugins.py              The shared plugin mechanism (Plugin, discover, select)
 ├── environment.py          Locates backend/.env independent of the working directory
-├── errors.py               App-wide error families, mapped to HTTP statuses in api/
+├── errors.py               App-wide error families
+├── http_errors.py          Maps error families to HTTP statuses
 ├── core/                   The domain vocabulary; depends on nothing else, uploaded to QuantConnect
 │   ├── market.py           OptionContract, OptionQuote, OptionChain, Greeks, ContractObservation
 │   └── orders.py           Leg, ComboOrder, Trade
 │
 └── modules/                Components and features; a namespace package (no __init__.py)
     ├── db/                     ── Database component ─────────────────────────────
-    │   ├── interface.py        Database, UnitOfWork (the contract)
+    │   ├── interface.py        Database, Transaction, TransactionScope, scope() (the contract)
     │   ├── manager.py          create_database(): discovers plugins, builds the selected one
     │   └── postgres/           Plugin: SQLAlchemy 2 + asyncpg
     │       ├── plugin.py       PLUGIN declaration
     │       ├── settings.py     DATABASE_URL
-    │       ├── database.py     PostgresDatabase, PostgresUnitOfWork
-    │       ├── tables.py       Schema + imperative mapping of domain entities
-    │       ├── repositories/   One file per feature: the only place queries live
+    │       ├── database.py     PostgresDatabase: connection pool, transactions
+    │       ├── transaction.py  PostgresTransaction, session_of()
+    │       ├── schema.py       Shared MetaData, mapper registry, column helpers, load_feature_tables()
     │       └── migrations/     Alembic
     │
     ├── storage/                ── Object storage component (market data, archived documents) ───
@@ -92,8 +93,7 @@ src/
     ├── models/                 Trained model files in the object store, with format plugins (formats/) and provenance in Postgres
     ├── market/                 Historical series for charts: bars, contracts, contract history
     ├── analysis/               Runs a Bayesian algorithm over history for the algorithm page
-    ├── algorithm_catalog/      Algorithm discovery, parameter validation, fingerprints
-    └── api/                    HTTP wiring: dependency injection, error → status mapping
+    └── algorithm_catalog/      Algorithm discovery, parameter validation, fingerprints
 ```
 
 ## How plugins work
@@ -112,7 +112,7 @@ Each extensible component follows the same three-part shape:
 
 | Component | Contract | Selected by | Plugins |
 | --- | --- | --- | --- |
-| Database | `db.interface.Database` / `UnitOfWork` | `DATABASE_BACKEND` | `postgres` |
+| Database | `db.interface.Database` | `DATABASE_BACKEND` | `postgres` |
 | Storage | `storage.interface.ObjectStore` | `STORAGE_BACKEND` | `s3`, `local` |
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
 | Vendors | `vendors.interface` ports | The app's configuration (database), per capability; history sources per request | `quantconnect`, `options_dataset_hist`, `mock`; planned: `alpaca`, `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `interactive_brokers`, `massive`, `orats`, `tastytrade`, `thetadata`, `tradier` |
@@ -136,16 +136,18 @@ Vendor keys are stored as plain strings, so adding a vendor needs no database mi
 | --- | --- |
 | `models.py` | Domain entities as plain dataclasses, with their state transitions (e.g. `BacktestRun.mark_running`). No storage code. |
 | `repository.py` | The repository **interface** (`Protocol`) this feature needs from any database. |
-| `service.py` | The feature's behaviour. Reaches storage only through a `UnitOfWork`, and vendors only through `VendorManager`. |
+| `postgres.py` | Its Postgres tables, the imperative mapping of its entities, and its repository implementation, built on an open transaction by `repository(transaction)`. The only place its queries live. |
+| `service.py` | The feature's behaviour. Reaches storage only through a `TransactionScope` of its own repository, and vendors only through `VendorManager`. Other features are reached through their services. |
+| `dependencies.py` | Its FastAPI dependencies: builds the service from the container (`<Name>ServiceDep`). `users` also provides `CurrentUser`. |
 | `schemas.py` | Pydantic request and response models. |
 | `router.py` | FastAPI routes. Thin: validate, call the service, serialize. |
 | `errors.py` | The feature's errors, subclassing `errors.AppError` families. |
 
-Each database plugin implements every feature's repository interface (`db/<plugin>/repositories/<feature>.py`) and maps the entities to its own storage. Postgres uses SQLAlchemy imperative mapping, so entities never import SQLAlchemy.
+The database plugin provides only connections and transactions. Each feature maps its own entities (SQLAlchemy imperative mapping, so entities never import SQLAlchemy) onto tables that join the shared `MetaData` in `db/postgres/schema.py`, which Alembic migrations are generated from. `db` imports no feature, so a feature can move to another service along with its data access.
 
 ## Rules the structure enforces
 
-- **Database queries live only in a database plugin's `repositories/`.** Services get repositories through a `UnitOfWork`: one transaction per `async with`, committed on success and rolled back on error.
+- **Database queries live only in a feature's `postgres.py`.** A service gets its own repository through a `TransactionScope`: one transaction per `async with`, committed on success and rolled back on error. A service never touches another feature's repository; it calls that feature's service.
 - **External calls live only in plugin packages** (`vendors/<vendor>/`, `storage/<store>/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
@@ -174,8 +176,8 @@ New algorithms register in `algorithms/__init__.py` (`ALGORITHMS`), and the API 
 ### Add a database (e.g. `db/mongodb/`)
 
 1. Create `db/mongodb/` with a `plugin.py` defining `PLUGIN = DatabasePlugin(key="mongodb", name=..., factory=...)`, and an `__init__.py` that re-exports `PLUGIN`.
-2. Implement `db.interface.Database` and a unit of work exposing every feature's repository (`users`, `configuration`, `backtests`, `paper_trading`, `health`).
-3. Implement each feature's `repository.py` interface. Honour each documented guarantee, e.g. `UserRepository.add` must reject duplicate emails, and `PaperTradingRepository.get_for_update` must serialize concurrent stops.
+2. Implement `db.interface.Database`: connections and transactions.
+3. Implement each feature's `repository.py` interface next to it (e.g. `<feature>/mongodb.py`), and wire it in the feature's `dependencies.py`. Honour each documented guarantee, e.g. `UserRepository.add` must reject duplicate emails, and `PaperTradingRepository.get_for_update` must serialize concurrent stops.
 4. Seed the single configuration row on setup, and own your schema or migration tooling inside the plugin.
 5. Read your settings in your own settings class, then select it with `DATABASE_BACKEND=mongodb`.
 
@@ -195,7 +197,7 @@ Implement `Authenticator.authenticate(headers)`, e.g. by verifying a Supabase JW
 
 ### Add a feature module
 
-Create `<feature>/` with the anatomy above. Add its repository to `db.interface.UnitOfWork` and implement it in every database plugin, then include its router in `main.py`.
+Create `<feature>/` with the anatomy above, add an Alembic migration for its tables, then include its router in `main.py`.
 
 ### Add an algorithm
 

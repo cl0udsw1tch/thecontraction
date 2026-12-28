@@ -2,8 +2,9 @@ import re
 
 from fastapi import APIRouter, Response
 
-from modules.api.deps import CurrentUser, PaperServiceDep
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import PaperServiceDep
 from .models import PaperId, PaperKind
 from .schemas import PaperCategoryRead, PaperRead
 

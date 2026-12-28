@@ -17,11 +17,12 @@ from pydantic import ValidationError
 
 from environment import APP_ROOT
 from errors import AppError
+from modules.db.interface import scope
 from modules.db.manager import create_database
 from modules.storage.manager import create_store
 from settings import Settings
 
-from . import git
+from . import git, postgres
 from .errors import InvalidModelError
 from .formats.manager import model_formats
 from .models import ModelOrigin, ModelSpec, TrainedModel
@@ -37,7 +38,9 @@ async def _run(args: argparse.Namespace, spec: ModelSpec | None) -> None:
     settings = Settings()
     database = create_database(settings.database_backend)
     try:
-        service = ModelService(database.unit_of_work, create_store(settings.storage_backend))
+        service = ModelService(
+            scope(database, postgres.repository), create_store(settings.storage_backend)
+        )
         if spec is None:
             for model in await service.all(args.key):
                 _print(model)

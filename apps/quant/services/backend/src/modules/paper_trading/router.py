@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Query, status
 
-from modules.api.deps import CurrentUser, PaperTradingServiceDep
+from modules.users.dependencies import CurrentUser
 
+from .dependencies import PaperTradingServiceDep
 from .models import PaperTradingSessionId
 from .schemas import PaperTradingSessionCreate, PaperTradingSessionRead
 

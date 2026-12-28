@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Response, status
 
-from modules.api.deps import HealthServiceDep
-
+from .dependencies import HealthServiceDep
 from .schemas import HealthRead
 
 router = APIRouter(tags=["health"])

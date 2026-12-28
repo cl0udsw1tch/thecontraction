@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from modules.db.interface import UnitOfWorkFactory
+from modules.db.interface import TransactionScope
 from modules.storage.interface import ObjectStore
 
 from .download import download
@@ -13,6 +13,7 @@ from .errors import (
     PaperNotFoundError,
 )
 from .models import Paper, PaperCategory, PaperId, PaperKind
+from .repository import PaperRepository
 
 ARCHIVE_PREFIX: Final = "papers"
 PDF_SIGNATURE: Final = b"%PDF-"
@@ -34,28 +35,28 @@ class PaperService:
     """The team's paper library. Archived copies live in the object store under
     ``papers/``; the database records which papers have one."""
 
-    def __init__(self, unit_of_work: UnitOfWorkFactory, store: ObjectStore) -> None:
-        self._unit_of_work = unit_of_work
+    def __init__(self, repository: TransactionScope[PaperRepository], store: ObjectStore) -> None:
+        self._repository = repository
         self._store = store
 
     async def all(self, tag: str | None = None, kind: PaperKind | None = None) -> Sequence[Paper]:
-        async with self._unit_of_work() as uow:
-            return await uow.papers.all(tag, kind)
+        async with self._repository() as repository:
+            return await repository.all(tag, kind)
 
     async def categories(self) -> Sequence[PaperCategory]:
-        async with self._unit_of_work() as uow:
-            return await uow.papers.categories()
+        async with self._repository() as repository:
+            return await repository.categories()
 
     async def get(self, paper_id: PaperId) -> Paper:
-        async with self._unit_of_work() as uow:
-            paper = await uow.papers.get(paper_id)
+        async with self._repository() as repository:
+            paper = await repository.get(paper_id)
         if paper is None:
             raise PaperNotFoundError(f"No paper {paper_id}")
         return paper
 
     async def find(self, title: str, year: int) -> Paper:
-        async with self._unit_of_work() as uow:
-            paper = await uow.papers.find(title, year)
+        async with self._repository() as repository:
+            paper = await repository.find(title, year)
         if paper is None:
             raise PaperNotFoundError(f"No paper {title!r} ({year})")
         return paper
@@ -72,17 +73,17 @@ class PaperService:
         """Add new papers and revise known ones (matched by title and year), after
         adding or revising the categories they belong to (matched by key)."""
         imported = []
-        async with self._unit_of_work() as uow:
+        async with self._repository() as repository:
             for category in categories:
-                existing_category = await uow.papers.get_category(category.key)
+                existing_category = await repository.get_category(category.key)
                 if existing_category is None:
-                    await uow.papers.add_category(category)
+                    await repository.add_category(category)
                 else:
                     existing_category.revise(category)
             for paper in papers:
-                existing = await uow.papers.find(paper.title, paper.year)
+                existing = await repository.find(paper.title, paper.year)
                 if existing is None:
-                    imported.append(ImportedPaper(await uow.papers.add(paper), created=True))
+                    imported.append(ImportedPaper(await repository.add(paper), created=True))
                 else:
                     existing.revise(paper)
                     imported.append(ImportedPaper(existing, created=False))
@@ -113,8 +114,8 @@ class PaperService:
     async def _keep(self, paper: Paper, content: bytes) -> Paper:
         key = f"{ARCHIVE_PREFIX}/{paper.id}.pdf"
         await self._store.write(key, content, "application/pdf")
-        async with self._unit_of_work() as uow:
-            stored = await uow.papers.get(paper.id)
+        async with self._repository() as repository:
+            stored = await repository.get(paper.id)
             if stored is None:
                 raise PaperNotFoundError(f"No paper {paper.id}")
             stored.archive_key = key

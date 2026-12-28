@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 
-from modules.db.interface import UnitOfWorkFactory
+from modules.db.interface import TransactionScope
+
+from .repository import HealthRepository
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,9 +15,9 @@ class HealthReport:
 
 
 class HealthService:
-    def __init__(self, unit_of_work: UnitOfWorkFactory) -> None:
-        self._unit_of_work = unit_of_work
+    def __init__(self, repository: TransactionScope[HealthRepository]) -> None:
+        self._repository = repository
 
     async def check(self) -> HealthReport:
-        async with self._unit_of_work() as uow:
-            return HealthReport(database=await uow.health.ping())
+        async with self._repository() as repository:
+            return HealthReport(database=await repository.ping())

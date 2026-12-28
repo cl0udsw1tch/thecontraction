@@ -6,13 +6,14 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from modules.db.postgres.schema import load_feature_tables, metadata
 from modules.db.postgres.settings import load_settings
-from modules.db.postgres.tables import metadata
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+load_feature_tables()  # every feature defines its own tables in its postgres.py
 target_metadata = metadata
 # Same source of truth as the app, so migrations can't drift onto another database.
 database_url = str(load_settings().database_url)

@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Final
 
-from modules.db.interface import UnitOfWorkFactory
+from modules.db.interface import TransactionScope
 from modules.storage.interface import ObjectStore
 from plugins import PluginNotFoundError
 
@@ -12,6 +12,7 @@ from .errors import InvalidModelError, ModelFileMismatchError, ModelNotFoundErro
 from .formats.interface import ModelFormatPlugin
 from .formats.manager import model_format, model_formats
 from .models import ModelId, ModelOrigin, ModelSpec, TrainedModel
+from .repository import ModelRepository
 
 STORAGE_PREFIX: Final = "models"
 
@@ -26,20 +27,20 @@ class ModelService:
     """Trained model files and their metadata. Files live in the object store under
     ``models/``; the database records what each one is and where it came from."""
 
-    def __init__(self, unit_of_work: UnitOfWorkFactory, store: ObjectStore) -> None:
-        self._unit_of_work = unit_of_work
+    def __init__(self, repository: TransactionScope[ModelRepository], store: ObjectStore) -> None:
+        self._repository = repository
         self._store = store
 
     def formats(self) -> Mapping[str, ModelFormatPlugin]:
         return model_formats()
 
     async def all(self, key: str | None = None) -> Sequence[TrainedModel]:
-        async with self._unit_of_work() as uow:
-            return await uow.models.all(key)
+        async with self._repository() as repository:
+            return await repository.all(key)
 
     async def get(self, model_id: ModelId) -> TrainedModel:
-        async with self._unit_of_work() as uow:
-            model = await uow.models.get(model_id)
+        async with self._repository() as repository:
+            model = await repository.get(model_id)
         if model is None:
             raise ModelNotFoundError(f"No model {model_id}")
         return model
@@ -65,16 +66,16 @@ class ModelService:
         # upload. A lost version race leaves an unreferenced object, never a row
         # without its file.
         await self._store.write(storage_key, content, "application/octet-stream")
-        async with self._unit_of_work() as uow:
+        async with self._repository() as repository:
             model = TrainedModel(
                 **asdict(spec),
                 id=model_id,
-                version=(await uow.models.latest_version(spec.key) or 0) + 1,
+                version=(await repository.latest_version(spec.key) or 0) + 1,
                 sha256=hashlib.sha256(content).hexdigest(),
                 size_bytes=len(content),
                 storage_key=storage_key,
             )
-            return await uow.models.add(model)
+            return await repository.add(model)
 
     async def file(self, model_id: ModelId) -> ModelFile:
         """The model's file, refused if it no longer matches its recorded SHA-256."""

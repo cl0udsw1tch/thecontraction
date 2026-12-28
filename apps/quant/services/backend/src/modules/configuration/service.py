@@ -1,23 +1,26 @@
 from collections.abc import Sequence
 
-from modules.db.interface import UnitOfWorkFactory
+from modules.db.interface import TransactionScope
 from modules.users.models import UserId
 from modules.vendors.interface import VendorKey
 from modules.vendors.manager import VendorManager, VendorOption
 
 from .errors import VendorUnavailableError
 from .models import AppConfiguration
+from .repository import ConfigurationRepository
 from .schemas import ConfigurationWrite, VendorOptionsRead, VendorRead
 
 
 class ConfigurationService:
-    def __init__(self, unit_of_work: UnitOfWorkFactory, vendors: VendorManager) -> None:
-        self._unit_of_work = unit_of_work
+    def __init__(
+        self, repository: TransactionScope[ConfigurationRepository], vendors: VendorManager
+    ) -> None:
+        self._repository = repository
         self._vendors = vendors
 
     async def get(self) -> AppConfiguration:
-        async with self._unit_of_work() as uow:
-            return await uow.configuration.get()
+        async with self._repository() as repository:
+            return await repository.get()
 
     async def replace(self, new: ConfigurationWrite, updated_by: UserId) -> AppConfiguration:
         backtest_vendor = _require_available(new.backtest_vendor, self._vendors.backtest_options())
@@ -26,8 +29,8 @@ class ConfigurationService:
             if new.paper_trading_vendor is None
             else _require_available(new.paper_trading_vendor, self._vendors.paper_trading_options())
         )
-        async with self._unit_of_work() as uow:
-            configuration = await uow.configuration.get()
+        async with self._repository() as repository:
+            configuration = await repository.get()
             configuration.replace(
                 backtest_vendor=backtest_vendor,
                 paper_trading_vendor=paper_trading_vendor,
