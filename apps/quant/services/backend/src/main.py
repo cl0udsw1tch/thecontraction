@@ -12,7 +12,6 @@ from modules.auth.manager import create_authenticator
 from modules.backtesting.router import router as backtesting_router
 from modules.configuration.router import router as configuration_router
 from modules.db.manager import create_database
-from modules.fetchers.manager import create_fetcher
 from modules.health.router import router as health_router
 from modules.market.router import router as market_router
 from modules.models.router import router as models_router
@@ -39,7 +38,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 vendors=vendors,
                 algorithms=AlgorithmCatalog(),
                 authenticator=create_authenticator(settings.auth_backend),
-                fetcher=create_fetcher(settings.fetcher_backend),
             )
             yield
     finally:

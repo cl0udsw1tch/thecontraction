@@ -59,11 +59,6 @@ src/
     │   ├── s3/                 Plugin: Amazon S3 (+ the account-guarded bayes-broker-aws CLI)
     │   └── local/              Plugin: a local directory
     │
-    ├── fetchers/               ── Document download component ───────────────────
-    │   ├── interface.py        DocumentFetcher, Document
-    │   ├── manager.py          create_fetcher()
-    │   └── http/               Plugin: direct HTTP download
-    │
     ├── auth/                   ── Authentication component ───────────────────────
     │   ├── interface.py        Authenticator
     │   ├── manager.py          create_authenticator()
@@ -116,7 +111,6 @@ Each extensible component follows the same three-part shape:
 | --- | --- | --- | --- |
 | Database | `db.interface.Database` / `UnitOfWork` | `DATABASE_BACKEND` | `postgres` |
 | Storage | `storage.interface.ObjectStore` | `STORAGE_BACKEND` | `s3`, `local` |
-| Fetchers | `fetchers.interface.DocumentFetcher` | `FETCHER_BACKEND` | `http` |
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
 | Vendors | `vendors.interface` ports | The app's configuration (database), per capability; history sources per request | `quantconnect`, `options_dataset_hist`, `mock`; planned: `alpaca`, `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `interactive_brokers`, `massive`, `orats`, `tastytrade`, `thetadata`, `tradier` |
 | Pricing | `pricing.interface.OptionPricer` | The algorithm's configuration (`pricing.model`) | `black_scholes` |
@@ -149,7 +143,7 @@ Each database plugin implements every feature's repository interface (`db/<plugi
 ## Rules the structure enforces
 
 - **Database queries live only in a database plugin's `repositories/`.** Services get repositories through a `UnitOfWork`: one transaction per `async with`, committed on success and rolled back on error.
-- **External calls live only in plugin packages** (`vendors/<vendor>/`, `storage/<store>/`, `fetchers/<fetcher>/`). The rest of the app depends on the interfaces.
+- **External calls live only in plugin packages** (`vendors/<vendor>/`, `storage/<store>/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
 - **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each engine adapts its runtime to it. `algorithms/`, and what they import (`inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
@@ -210,7 +204,7 @@ All settings come from `backend/.env`, read by absolute path. Credentials live o
 
 | Variable | Read by | Purpose |
 | --- | --- | --- |
-| `DATABASE_BACKEND`, `STORAGE_BACKEND`, `AUTH_BACKEND`, `FETCHER_BACKEND` | core `Settings` | Which plugin backs each component |
+| `DATABASE_BACKEND`, `STORAGE_BACKEND`, `AUTH_BACKEND` | core `Settings` | Which plugin backs each component |
 | `ENGINE_POLL_SECONDS` | core `Settings` | Status poll interval for running backtests |
 | `DATABASE_URL` | `db/postgres` | `postgresql+asyncpg://…` |
 | `AWS__ACCOUNT_ID`, `AWS__ACCESS_KEY_ID`, `AWS__SECRET_ACCESS_KEY`, `AWS__REGION`, `AWS__BUCKET` | `storage/s3` | The project's own AWS account; see [docs/aws.md](../docs/aws.md) |

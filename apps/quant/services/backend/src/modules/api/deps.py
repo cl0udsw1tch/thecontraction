@@ -75,7 +75,7 @@ def get_analysis_service(container: ContainerDep) -> AnalysisService:
 
 
 def get_paper_service(container: ContainerDep) -> PaperService:
-    return PaperService(container.database.unit_of_work, container.store, container.fetcher)
+    return PaperService(container.database.unit_of_work, container.store)
 
 
 def get_model_service(container: ContainerDep) -> ModelService:

@@ -3,10 +3,9 @@ from dataclasses import dataclass
 from typing import Final
 
 from modules.db.interface import UnitOfWorkFactory
-from modules.fetchers.errors import FetchError
-from modules.fetchers.interface import DocumentFetcher
 from modules.storage.interface import ObjectStore
 
+from .download import download
 from .errors import (
     InvalidPaperCopyError,
     PaperFetchError,
@@ -35,12 +34,9 @@ class PaperService:
     """The team's paper library. Archived copies live in the object store under
     ``papers/``; the database records which papers have one."""
 
-    def __init__(
-        self, unit_of_work: UnitOfWorkFactory, store: ObjectStore, fetcher: DocumentFetcher
-    ) -> None:
+    def __init__(self, unit_of_work: UnitOfWorkFactory, store: ObjectStore) -> None:
         self._unit_of_work = unit_of_work
         self._store = store
-        self._fetcher = fetcher
 
     async def all(self, tag: str | None = None, kind: PaperKind | None = None) -> Sequence[Paper]:
         async with self._unit_of_work() as uow:
@@ -101,14 +97,11 @@ class PaperService:
         if source is None or source.pdf_url is None:
             return None
         # No transaction is held across the download and upload.
-        try:
-            document = await self._fetcher.fetch(source.pdf_url)
-        except FetchError as error:
-            raise PaperFetchError(str(error)) from error
+        content = await download(source.pdf_url)
         # Hosts answer some requests with an HTML landing or login page instead.
-        if not document.content.startswith(PDF_SIGNATURE):
+        if not content.startswith(PDF_SIGNATURE):
             raise PaperFetchError(f"{source.pdf_url} didn't return a PDF")
-        return await self._keep(paper, document.content)
+        return await self._keep(paper, content)
 
     async def archive_copy(self, paper_id: PaperId, content: bytes) -> Paper:
         """Archive a PDF we already hold, such as a local file, replacing any archived

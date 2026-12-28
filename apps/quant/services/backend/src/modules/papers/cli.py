@@ -18,7 +18,6 @@ from pathlib import Path
 
 from errors import AppError
 from modules.db.manager import create_database
-from modules.fetchers.manager import create_fetcher
 from modules.storage.manager import create_store
 from settings import Settings
 
@@ -46,11 +45,7 @@ async def _import(library: Library, copies: Sequence[LocalCopy], archive: bool) 
             entry.to_paper(summary.markdown, summary.basis) if summary else entry.to_paper()
         )
     try:
-        service = PaperService(
-            database.unit_of_work,
-            create_store(settings.storage_backend),
-            create_fetcher(settings.fetcher_backend),
-        )
+        service = PaperService(database.unit_of_work, create_store(settings.storage_backend))
         print(f"{len(categories)} categories")
         for imported in await service.import_papers(papers, categories):
             action = "added  " if imported.created else "revised"

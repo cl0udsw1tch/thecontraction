@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.auth.interface import Authenticator
 from modules.db.interface import Database
-from modules.fetchers.interface import DocumentFetcher
 from modules.storage.interface import ObjectStore
 from modules.vendors.manager import VendorManager
 from settings import Settings
@@ -20,4 +19,3 @@ class Container:
     vendors: VendorManager
     algorithms: AlgorithmCatalog
     authenticator: Authenticator
-    fetcher: DocumentFetcher
