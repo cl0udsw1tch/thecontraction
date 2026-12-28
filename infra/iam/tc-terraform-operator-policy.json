@@ -43,10 +43,7 @@
         "iam:ListAttachedRolePolicies",
         "iam:ListInstanceProfilesForRole"
       ],
-      "Resource": [
-        "arn:aws:iam::006635111131:role/tc-app",
-        "arn:aws:iam::006635111131:role/tc-render"
-      ]
+      "Resource": "arn:aws:iam::006635111131:role/tc-runtime/*"
     },
     {
       "Sid": "IAMManageRuntimeRoles",
@@ -58,10 +55,7 @@
         "iam:TagRole",
         "iam:UntagRole"
       ],
-      "Resource": [
-        "arn:aws:iam::006635111131:role/tc-app",
-        "arn:aws:iam::006635111131:role/tc-render"
-      ]
+      "Resource": "arn:aws:iam::006635111131:role/tc-runtime/*"
     },
     {
       "Sid": "IAMRolePermissionsOnlyWithBoundary",
@@ -74,10 +68,7 @@
         "iam:PutRolePolicy",
         "iam:DeleteRolePolicy"
       ],
-      "Resource": [
-        "arn:aws:iam::006635111131:role/tc-app",
-        "arn:aws:iam::006635111131:role/tc-render"
-      ],
+      "Resource": "arn:aws:iam::006635111131:role/tc-runtime/*",
       "Condition": {
         "StringEquals": {
           "iam:PermissionsBoundary": "arn:aws:iam::006635111131:policy/tc-boundary"
@@ -88,10 +79,7 @@
       "Sid": "IAMPassRuntimeRoles",
       "Effect": "Allow",
       "Action": "iam:PassRole",
-      "Resource": [
-        "arn:aws:iam::006635111131:role/tc-app",
-        "arn:aws:iam::006635111131:role/tc-render"
-      ],
+      "Resource": "arn:aws:iam::006635111131:role/tc-runtime/*",
       "Condition": {
         "StringEquals": {
           "iam:PassedToService": [
@@ -113,7 +101,7 @@
         "iam:TagInstanceProfile",
         "iam:UntagInstanceProfile"
       ],
-      "Resource": "arn:aws:iam::006635111131:instance-profile/tc-app"
+      "Resource": "arn:aws:iam::006635111131:instance-profile/tc-runtime/*"
     },
     {
       "Sid": "IAMRead",

@@ -10,9 +10,9 @@ from scratch.
 
 | Repo | Responsibility |
 |---|---|
-| `tc-web` | Next.js frontend. Talks to `tc-api` over HTTP. Never touches Postgres directly. |
-| `tc-api` | Fastify backend. Owns auth, article CRUD, and triggering renders. |
-| `tc-render` | The compile pipeline (unified + KaTeX). Runs as an AWS Lambda in production, and as a local Docker service (`dev-render`) in development. |
+| `journal-web` | Next.js frontend. Talks to `journal-api` over HTTP. Never touches Postgres directly. |
+| `journal-api` | Fastify backend. Owns auth, article CRUD, and triggering renders. |
+| `journal-render` | The compile pipeline (unified + KaTeX). Runs as an AWS Lambda in production, and as a local Docker service (`dev-render`) in development. |
 
 No monorepo — each is independently deployable. Justified here because the
 render step is genuinely decoupled (fire-and-forget invoke), so there's little
@@ -20,13 +20,13 @@ cross-repo coupling to manage.
 
 ## Infrastructure
 
-- **Compute**: one AWS EC2 `t3.micro` running Postgres and `tc-api` as
+- **Compute**: one AWS EC2 `t3.micro` running Postgres and `journal-api` as
   separate processes (not isolated onto separate VMs — accepted trade-off at
   this scale; see "Open questions" below).
 - **Database**: self-hosted Postgres on that VM, private subnet, no public
-  IP. Only reachable from `tc-api` (same box) and Lambda (via a security
+  IP. Only reachable from `journal-api` (same box) and Lambda (via a security
   group rule scoped to Lambda's SG, not an IP range).
-- **Render compute**: AWS Lambda (`tc-render`), VPC-attached to reach
+- **Render compute**: AWS Lambda (`journal-render`), VPC-attached to reach
   Postgres, with a free **S3 Gateway VPC Endpoint** so it can reach S3
   without a NAT Gateway (NAT would cost ~$32+/month just to exist — avoided
   entirely since S3 is the only outside-VPC thing Lambda needs).
@@ -45,7 +45,7 @@ then pennies).
 1. Client sends `POST /articles` (or `PUT /articles/:id`, or
    `POST /articles/:id/render` to re-trigger without editing content) with a
    valid `Authorization: Bearer <jwt>`.
-2. `tc-api`'s `articles` module validates input (Zod), writes/reads the row
+2. `journal-api`'s `articles` module validates input (Zod), writes/reads the row
    in Postgres via Prisma, and asynchronously invokes the render step —
    passing only the `articleId`, not the TeX content itself.
 3. The render step re-reads `texSource` from Postgres (decoupled from the
@@ -53,20 +53,20 @@ then pennies).
    it with `unified` + `rehype-katex` (`output: 'mathml'` — see "KaTeX output
    mode" below), writes the resulting HTML to S3 (prod) or local disk (dev),
    and writes `status` + `s3Url` back to the same Postgres row.
-4. `tc-web` reads article metadata + status through `tc-api` (Postgres is
-   private, `tc-web` can't reach it directly), and fetches rendered HTML
-   directly from the stored URL — `tc-api` tells the frontend *where* the
+4. `journal-web` reads article metadata + status through `journal-api` (Postgres is
+   private, `journal-web` can't reach it directly), and fetches rendered HTML
+   directly from the stored URL — `journal-api` tells the frontend *where* the
    content lives, it doesn't proxy the content itself.
 
 Why Postgres is in the loop at all, given it might look like just a hop
 between the API and S3: it's the only durable store for the TeX source
 itself (the HTTP request body doesn't persist), it's what lets the render
 step be decoupled/async (re-read by ID rather than passed inline), and it's
-the single source of truth for status/metadata that both `tc-api` and any
+the single source of truth for status/metadata that both `journal-api` and any
 future reader need to query.
 
 
-## Modules inside `tc-api`
+## Modules inside `journal-api`
 
 Structured as service modules (controller → service → repository →
 schema), not a single flat router. `auth` and `articles` are separate
@@ -99,19 +99,19 @@ instead of depending on one shared guard.
 - Slug collisions are checked explicitly (`findBySlug` before `create`) and
   return `409`, rather than letting Prisma's raw `P2002` unique-constraint
   error bubble up as an ugly `500`.
-- Holds no compile logic — that all lives in `tc-render`. This module's job
+- Holds no compile logic — that all lives in `journal-render`. This module's job
   is CRUD + orchestration (validate, persist, trigger), not rendering.
 
 ## Dev / prod split
 
-The same `tc-api` code runs in both environments; behavior branches on
+The same `journal-api` code runs in both environments; behavior branches on
 `env.NODE_ENV`.
 
 |  | Local dev | Production |
 |---|---|---|
-| Postgres | Docker Compose (`tc_dev`) | Self-hosted on EC2 |
+| Postgres | Docker Compose (`journal_dev`) | Self-hosted on EC2 |
 | Render trigger | HTTP POST to `dev-render` (Docker, port 4000) | `InvokeCommand` to the real Lambda |
-| Render output | Written to local disk (`tc-render/local-output/`) | Uploaded to S3 |
+| Render output | Written to local disk (`journal-render/local-output/`) | Uploaded to S3 |
 | `JWT_SECRET` | Separate value from prod | Separate value from dev |
 
 **Why two separate JWT secrets:** a token signed in one environment
@@ -123,12 +123,12 @@ environment compromises both.
 VPC. The local dev Postgres runs on a laptop with no public address, so
 making the *deployed* Lambda reach it would mean exposing a dev database to
 the internet just for convenience — a real security trade not worth
-making. Instead, the actual render logic (`renderArticle` in `tc-render`)
+making. Instead, the actual render logic (`renderArticle` in `journal-render`)
 is written once and shared: `handler.ts` (Lambda) and `dev-server.ts`
 (local Docker service) both call it, each supplying their own DB connection
 string and a `writeOutput` function (S3 upload vs. local file write).
 
-`tc-render`'s repo root, alongside `tc-web` and `tc-api`, holds a
+`journal-render`'s repo root, alongside `journal-web` and `journal-api`, holds a
 `docker-compose.yml` for local dev — Postgres + `dev-render`. It is
 **not part of any single repo** on purpose (it's orchestration across all
 three, not code belonging to one of them); if it needs to survive a fresh
@@ -154,7 +154,7 @@ at the parent directory level.
 
 ## Open questions / things intentionally punted
 
-- **API/DB isolation**: `tc-api` and Postgres currently share one VM. A
+- **API/DB isolation**: `journal-api` and Postgres currently share one VM. A
   second VM (with the DB in a private subnet, only reachable from the
   API's security group) is the more idiomatic separation, and worth doing
   if resource contention becomes real or as a deliberate networking
@@ -162,7 +162,7 @@ at the parent directory level.
   personal project's actual traffic.
 - **Frontend hosting**: not yet chosen (see "Infrastructure" above).
 - **Rendered-page styling/embedding**: the S3/local HTML output hasn't
-  been embedded into an actual `tc-web` viewer page yet — no decisions made
+  been embedded into an actual `journal-web` viewer page yet — no decisions made
   yet about templating, layout, or whether to move off MathML-only output
   later for stylistic reasons.
 - **Signup partial-failure**: if `authService.signup` fails after the DB

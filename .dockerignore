@@ -2,8 +2,7 @@
 *
 !package.json
 !package-lock.json
-!openapi-contracts
-!services
+!apps
 **/node_modules
 **/dist
 **/.next
@@ -12,4 +11,4 @@
 **/.env.*
 **/*.pem
 **/*.tsbuildinfo
-services/tc-api/src/generated
+apps/journal/services/api/src/generated

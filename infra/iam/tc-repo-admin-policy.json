@@ -31,8 +31,8 @@
         "s3:GetBucket*"
       ],
       "Resource": [
-        "arn:aws:s3:::tc-render-output",
-        "arn:aws:s3:::tc-render-output/*"
+        "arn:aws:s3:::tc-*-render-output",
+        "arn:aws:s3:::tc-*-render-output/*"
       ]
     },
     {

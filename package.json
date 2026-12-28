@@ -2,16 +2,16 @@
   "name": "thecontraction",
   "private": true,
   "workspaces": [
-    "openapi-contracts",
-    "services/tc-api",
-    "services/tc-web",
-    "services/tc-render/lambda"
+    "apps/journal/contracts",
+    "apps/journal/services/api",
+    "apps/journal/services/web",
+    "apps/journal/services/render/lambda"
   ],
   "scripts": {
-    "contracts:generate": "npm run contracts:export-openapi -w tc-api && npm run generate:api -w tc-web && npm run generate:api:types -w tc-web",
-    "typecheck": "npm run typecheck -w tc-api -w tc-web",
-    "dev:api": "npm run dev -w tc-api",
-    "dev:web": "npm run dev -w tc-web",
-    "dev:render": "npm run dev-render -w tc-render"
+    "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",
+    "typecheck": "npm run typecheck -w journal-api -w journal-web",
+    "dev:api": "npm run dev -w journal-api",
+    "dev:web": "npm run dev -w journal-web",
+    "dev:render": "npm run dev-render -w journal-render"
   }
 }

@@ -14,8 +14,6 @@ out/
 coverage/
 
 # app/build artifacts
-tc-render/lambda/dist/
-tc-render/lambda/node_modules/
 
 # terraform
 .terraform/
@@ -31,8 +29,9 @@ scratch/
 
 # local outputs
 local-output/
-services/tc-render/output/*
-!services/tc-render/output/.gitkeep
+# Local renders. articles/ is tracked so that it is owned by you, not by the container (root)
+apps/journal/services/render/output/articles/*
+!apps/journal/services/render/output/articles/.gitkeep
 docker-compose.prod.yml
 
 # legacy/manual

@@ -1,4 +1,4 @@
-# Applied once, before app/: the state bucket and the image repositories app/ depends on.
+# Shared by every app. Applied once, before any app stack: the state bucket and the image repositories.
 # State for this stack is local; everything here can be re-imported if it is lost.
 terraform {
   required_version = ">= 1.10"
@@ -41,7 +41,7 @@ resource "aws_s3_bucket_public_access_block" "state" {
 }
 
 resource "aws_ecr_repository" "this" {
-  for_each             = toset(["tc-api", "tc-render"])
+  for_each             = toset(["tc-journal-api", "tc-journal-render"])
   name                 = each.key
   image_tag_mutability = "IMMUTABLE"
 }
