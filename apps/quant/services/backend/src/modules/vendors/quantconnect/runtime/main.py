@@ -18,15 +18,15 @@ from AlgorithmImports import OptionRight as LeanOptionRight
 from AlgorithmImports import OrderEvent, OrderStatus, QCAlgorithm, Resolution, Slice, Symbol
 from run_config import RUN
 
-from modules.algorithms import ALGORITHMS, Algorithm
-from modules.algorithms.market import (
+from core.market import (
     Greeks,
     OptionChain,
     OptionContract,
     OptionQuote,
     OptionRight,
 )
-from modules.algorithms.orders import ComboOrder, Trade
+from core.orders import ComboOrder, Trade
+from modules.algorithms import ALGORITHMS, Algorithm
 from modules.algorithms.serialization import from_json
 
 _OPEN_PREFIX = "open:"

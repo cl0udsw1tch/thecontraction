@@ -6,8 +6,8 @@ from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from typing import NewType
 
+from core.market import OptionChain, OptionContract
 from modules.algorithms import AlgorithmParameters
-from modules.algorithms.market import OptionChain, OptionContract
 
 EngineHandle = NewType("EngineHandle", str)
 """Opaque identifier for a submitted run. Only the engine that issued it interprets it."""

@@ -1,7 +1,7 @@
 """Collateral for multi-leg orders, so short legs are always covered by cash."""
 
-from modules.algorithms.market import OptionContract, OptionRight
-from modules.algorithms.orders import ComboOrder
+from core.market import OptionContract, OptionRight
+from core.orders import ComboOrder
 
 from .portfolio import CONTRACT_MULTIPLIER
 

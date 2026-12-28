@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-from modules.algorithms.market import ContractObservation, Greeks, OptionContract, OptionRight
+from core.market import ContractObservation, Greeks, OptionContract, OptionRight
 from modules.storage.interface import ObjectStore
 from modules.vendors.interface import HistorySource
 from modules.vendors.types import (

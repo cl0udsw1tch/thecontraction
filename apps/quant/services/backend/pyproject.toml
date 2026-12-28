@@ -54,6 +54,7 @@ ban-relative-imports = "parents"
 # Code uploaded into vendor runtimes (QuantConnect runs Python 3.11): algorithms and
 # everything they import.
 [tool.ruff.per-file-target-version]
+"src/core/**" = "py311"
 "src/modules/algorithms/**" = "py311"
 "src/modules/inference/**" = "py311"
 "src/modules/pricing/**" = "py311"

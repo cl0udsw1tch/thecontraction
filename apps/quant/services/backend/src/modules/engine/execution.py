@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Self, override
 
-from modules.algorithms.market import OptionQuote
-from modules.algorithms.orders import Leg
+from core.market import OptionQuote
+from core.orders import Leg
 
 
 class Side(StrEnum):

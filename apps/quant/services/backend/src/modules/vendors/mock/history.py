@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from modules.algorithms.market import ContractObservation, OptionContract, OptionRight
+from core.market import ContractObservation, OptionContract, OptionRight
 from modules.pricing.black_scholes.model import BlackScholesMerton
 from modules.pricing.interface import PricingInputs
 from modules.vendors.interface import HistorySource

@@ -14,7 +14,7 @@ _SOURCE_ROOT = Path(plugins.__file__).parent
 _RUNTIME_MAIN = Path(__file__).parent / "runtime" / "main.py"
 # Everything algorithms import at runtime. These must stay stdlib + numpy and
 # Python 3.11-compatible (see pyproject's per-file target versions).
-_PORTABLE_PACKAGES = ("modules/algorithms", "modules/inference", "modules/pricing")
+_PORTABLE_PACKAGES = ("core", "modules/algorithms", "modules/inference", "modules/pricing")
 _PORTABLE_MODULES = ("plugins.py",)
 
 

@@ -18,8 +18,8 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
+from core.market import ContractObservation, OptionContract
 from modules.algorithms.analysis import Estimate, ForecastPoint
-from modules.algorithms.market import ContractObservation, OptionContract
 from modules.inference.kalman import (
     Gaussian,
     Matrix,

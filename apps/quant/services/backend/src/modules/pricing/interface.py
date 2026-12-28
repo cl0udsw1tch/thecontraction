@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from modules.algorithms.market import Greeks, OptionRight
+from core.market import Greeks, OptionRight
 from plugins import Plugin
 
 

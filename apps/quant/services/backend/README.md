@@ -40,6 +40,9 @@ src/
 ├── plugins.py              The shared plugin mechanism (Plugin, discover, select)
 ├── environment.py          Locates backend/.env independent of the working directory
 ├── errors.py               App-wide error families, mapped to HTTP statuses in api/
+├── core/                   The domain vocabulary; depends on nothing else, uploaded to QuantConnect
+│   ├── market.py           OptionContract, OptionQuote, OptionChain, Greeks, ContractObservation
+│   └── orders.py           Leg, ComboOrder, Trade
 │
 └── modules/                Components and features; a namespace package (no __init__.py)
     ├── db/                     ── Database component ─────────────────────────────
@@ -146,7 +149,7 @@ Each database plugin implements every feature's repository interface (`db/<plugi
 - **External calls live only in plugin packages** (`vendors/<vendor>/`, `storage/<store>/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
-- **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each engine adapts its runtime to it. `algorithms/`, and what they import (`inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
+- **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each engine adapts its runtime to it. `algorithms/`, and what they import (`core/`, `inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 

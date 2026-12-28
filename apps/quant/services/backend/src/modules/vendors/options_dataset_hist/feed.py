@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-from modules.algorithms.market import (
+from core.market import (
     Greeks,
     OptionChain,
     OptionContract,

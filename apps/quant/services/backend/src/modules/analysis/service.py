@@ -4,10 +4,10 @@ from datetime import UTC, date, datetime, time
 from typing import Final
 from zoneinfo import ZoneInfo
 
+from core.market import OptionContract
 from json_types import JsonValue
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.algorithms.analysis import Analysis, BayesianAlgorithm
-from modules.algorithms.market import OptionContract
 from modules.vendors.interface import VendorKey
 from modules.vendors.manager import VendorManager
 

@@ -14,7 +14,7 @@ from datetime import date
 from enum import StrEnum
 from typing import NewType, Protocol
 
-from modules.algorithms.market import ContractObservation, OptionContract
+from core.market import ContractObservation, OptionContract
 from modules.storage.interface import ObjectStore
 from plugins import Plugin
 

@@ -9,8 +9,8 @@ from dataclasses import dataclass, field
 from datetime import date, time
 from typing import Literal
 
+from core.market import OptionContract
 from modules.algorithms.base import AlgorithmParameters
-from modules.algorithms.market import OptionContract
 
 
 @dataclass(frozen=True, kw_only=True)

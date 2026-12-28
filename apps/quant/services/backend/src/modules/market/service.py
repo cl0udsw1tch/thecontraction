@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Final
 
-from modules.algorithms.market import ContractObservation, OptionContract
+from core.market import ContractObservation, OptionContract
 from modules.vendors.interface import VendorKey
 from modules.vendors.manager import VendorManager
 from modules.vendors.types import ContractListing, Coverage, PriceBar

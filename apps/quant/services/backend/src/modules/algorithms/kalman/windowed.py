@@ -14,9 +14,9 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import ClassVar
 
+from core.market import ContractObservation
 from modules.algorithms.analysis import Decision
 from modules.algorithms.base import AlgorithmContext
-from modules.algorithms.market import ContractObservation
 
 from .base import (
     DECISION,
