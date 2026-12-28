@@ -10,7 +10,7 @@ from .service import AnalysisService
 
 
 def get_analysis_service(container: ContainerDep) -> AnalysisService:
-    return AnalysisService(container.vendors, container.algorithms)
+    return AnalysisService(container.data_sources, container.algorithms)
 
 
 AnalysisServiceDep = Annotated[AnalysisService, Depends(get_analysis_service)]

@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Final
 
 from modules.users.models import UserId
-from modules.vendors.interface import VendorKey
+from plugins import VendorKey
 
 SINGLETON_ID: Final = 1
 

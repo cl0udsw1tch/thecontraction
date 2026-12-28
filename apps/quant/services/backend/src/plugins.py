@@ -1,9 +1,10 @@
 """Plugin discovery shared by every extensible component.
 
-A component (``db``, ``storage``, ``auth``, ``vendors``) defines its contract in
-``interface.py`` and a ``manager.py`` that builds the configured implementation.
-Each implementation is a subpackage exposing a module-level ``PLUGIN``, so adding
-one means adding a package; nothing central needs editing.
+A component (``db``, ``storage``, ``auth``, ``data_sources``, ``backtesters``,
+``brokers``, ...) defines its contract in ``interface.py`` and a ``manager.py`` that
+builds the configured implementation. Each implementation is a subpackage exposing a
+module-level ``PLUGIN``, so adding one means adding a package; nothing central needs
+editing.
 """
 
 from __future__ import annotations
@@ -13,7 +14,20 @@ import pkgutil
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType, ModuleType
-from typing import TypeVar
+from typing import NewType, TypeVar
+
+VendorKey = NewType("VendorKey", str)
+"""A vendor plugin's key, e.g. ``quantconnect``. Stored with runs and configuration."""
+
+
+@dataclass(frozen=True, slots=True)
+class VendorOption:
+    """A vendor offered for a role (backtests, paper trading, history); planned vendors
+    are listed with ``implemented=False`` so the UI can show what's coming."""
+
+    key: VendorKey
+    name: str
+    implemented: bool
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -1,8 +1,7 @@
-"""Option market value types shared by every algorithm and execution engine.
+"""Option market value types shared by algorithms, data sources and backtesters.
 
-The ``algorithms`` package is uploaded verbatim into vendor runtimes such as
-QuantConnect's cloud, so it must stay standard-library only and run on
-Python 3.11.
+Uploaded verbatim into QuantConnect with the algorithms, so it must stay
+standard-library only and run on Python 3.11.
 """
 
 from __future__ import annotations
@@ -139,3 +138,11 @@ class OptionChain:
                 if q.contract.strike < strike
             ]
         return min(beyond, key=lambda q: abs(q.contract.strike - target), default=None)
+
+
+@dataclass(frozen=True, slots=True)
+class ChainSnapshot:
+    """An option chain as of one moment, as data sources stream them."""
+
+    time: datetime
+    chain: OptionChain

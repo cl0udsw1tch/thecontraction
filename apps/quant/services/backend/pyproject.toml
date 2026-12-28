@@ -59,7 +59,7 @@ ban-relative-imports = "parents"
 "src/modules/inference/**" = "py311"
 "src/modules/pricing/**" = "py311"
 "src/plugins.py" = "py311"
-"src/modules/vendors/quantconnect/runtime/**" = "py311"
+"src/modules/backtesters/quantconnect/runtime/**" = "py311"
 
 [tool.mypy]
 python_version = "3.12"
@@ -84,7 +84,7 @@ module = ["AlgorithmImports", "run_config"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "modules.vendors.quantconnect.runtime.*"
+module = "modules.backtesters.quantconnect.runtime.*"
 disallow_subclassing_any = false
 
 [tool.alembic]

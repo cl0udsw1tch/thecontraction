@@ -6,12 +6,12 @@ from datetime import timedelta
 
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.algorithms.serialization import to_json
+from modules.backtesters.interface import Backtester
+from modules.backtesters.manager import Backtesters
+from modules.backtesters.types import BacktestSpec, RunHandle, RunStatus
 from modules.configuration.service import ConfigurationService
 from modules.db.interface import TransactionScope
 from modules.users.models import UserId
-from modules.vendors.interface import BacktestEngine
-from modules.vendors.manager import VendorManager
-from modules.vendors.types import BacktestSpec, EngineHandle, EngineStatus
 
 from .errors import BacktestRunNotFoundError
 from .models import (
@@ -32,13 +32,13 @@ class BacktestService:
         self,
         repository: TransactionScope[BacktestRepository],
         configuration: ConfigurationService,
-        vendors: VendorManager,
+        backtesters: Backtesters,
         algorithms: AlgorithmCatalog,
         poll_interval: timedelta,
     ) -> None:
         self._repository = repository
         self._configuration = configuration
-        self._vendors = vendors
+        self._backtesters = backtesters
         self._algorithms = algorithms
         self._poll_interval = poll_interval
 
@@ -58,9 +58,9 @@ class BacktestService:
                 end_date=request.end_date,
                 initial_cash=request.initial_cash or configuration.default_initial_cash,
             )
-            # Check against the engine now so a misconfigured vendor or a request
+            # Check against the backtester now so a misconfigured vendor or a request
             # outside its data coverage is reported to the caller, not as a failed run.
-            self._vendors.backtest_engine(run.vendor).validate(self._spec(run))
+            self._backtesters.get(run.vendor).validate(self._spec(run))
             return await repository.add(run)
 
     async def execute(self, run_id: BacktestRunId) -> None:
@@ -72,12 +72,12 @@ class BacktestService:
         try:
             async with self._repository() as repository:
                 run = await _require(repository, run_id)
-                engine = self._vendors.backtest_engine(run.vendor)
+                backtester = self._backtesters.get(run.vendor)
                 spec = self._spec(run)
-            handle = await engine.submit(spec)
+            handle = await backtester.submit(spec)
             async with self._repository() as repository:
                 (await _require(repository, run_id)).mark_running(handle)
-            await self._await_completion(run_id, engine, handle)
+            await self._await_completion(run_id, backtester, handle)
         except Exception as error:
             # Background task boundary: nothing above us would record the failure.
             logger.exception("Backtest run %s failed", run_id)
@@ -106,22 +106,22 @@ class BacktestService:
         )
 
     async def _await_completion(
-        self, run_id: BacktestRunId, engine: BacktestEngine, handle: EngineHandle
+        self, run_id: BacktestRunId, backtester: Backtester, handle: RunHandle
     ) -> None:
         while True:
             await asyncio.sleep(self._poll_interval.total_seconds())
-            progress = await engine.progress(handle)
+            progress = await backtester.progress(handle)
             match progress.status:
-                case EngineStatus.RUNNING:
+                case RunStatus.RUNNING:
                     async with self._repository() as repository:
                         (await _require(repository, run_id)).report_progress(progress.progress)
-                case EngineStatus.FAILED:
+                case RunStatus.FAILED:
                     async with self._repository() as repository:
                         run = await _require(repository, run_id)
-                        run.mark_failed(progress.error or "The engine reported a failure")
+                        run.mark_failed(progress.error or "The backtester reported a failure")
                     return
-                case EngineStatus.COMPLETED:
-                    result = await engine.result(handle)
+                case RunStatus.COMPLETED:
+                    result = await backtester.result(handle)
                     async with self._repository() as repository:
                         (await _require(repository, run_id)).mark_completed()
                         record = BacktestRunResult.from_result(run_id, result)

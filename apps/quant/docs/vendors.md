@@ -57,7 +57,7 @@ Research behind the vendor choices for backtesting, underlying price data and pa
 
 | Option | Verdict |
 | --- | --- |
-| Local engine (ours) | Built (`engine/`). `LocalBacktestEngine` replays chains from any vendor's `MarketData`, which is how data-only vendors become usable for backtests |
+| Simulator (ours) | Built (`backtesters/simulator/`). `SimulatorBacktester` replays chains from any data source's `ChainSource`, which is how data-only vendors become usable for backtests |
 | ORATS backtester | Web dashboard, $99/mo ([pricing](https://orats.com/pricing)). Its API backtesters are paid add-ons on a data plan |
 | Option Alpha | No-code bots, backtester from about $99/mo. No Python API, so it doesn't fit |
 | backtrader / vectorbt | No option chains, greeks, assignment or multi-leg margin; we'd build all of it |
@@ -193,7 +193,7 @@ Research behind the vendor choices for backtesting, underlying price data and pa
 - **Columns:** bid/ask with sizes, mark, last, volume, open interest, IV and greeks. Expired contracts are included, as is `underlying_prices.parquet` with daily OHLCV.
 - **Provenance:** a preservation mirror of Philipp Dubach's dataset, whose original went offline in 2026. Its columns match Alpha Vantage's response exactly, so it's likely an Alpha Vantage bulk pull (*inferred*): expect raw-IV outliers, and the rights to redistribute are unclear. Fine for internal testing.
 - **Not intraday.**
-- **Implemented:** the `vendors/options_dataset_hist/` plugin streams it from the object store (`s3://bayes-broker-market-data/options-dataset-hist/`) via DuckDB. Loaded so far: **SPY 2024-01-02 to 2025-12-12** (491 trading-day snapshots; one, 2024-01-15, is a market holiday and is dropped by the join on underlying prices).
+- **Implemented:** the `data_sources/options_dataset_hist/` plugin streams it from the object store (`s3://bayes-broker-market-data/options-dataset-hist/`) via DuckDB. Loaded so far: **SPY 2024-01-02 to 2025-12-12** (491 trading-day snapshots; one, 2024-01-15, is a market holiday and is dropped by the join on underlying prices).
 
 ### DoltHub
 
@@ -261,12 +261,12 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Every vendor is a plugin package under `services/backend/src/modules/vendors/<key>/` exposing a `PLUGIN` that declares its capabilities. `vendors/manager.py` discovers them and turns the configured vendor key into an engine (see [backend/README.md](../backend/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
+Each vendor is a plugin in every component it supports, under `services/backend/src/modules/`: `data_sources/<key>/`, `backtesters/<key>/` or `brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the backend README](../services/backend/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |
-| Backtesting | `quantconnect` (runs in QuantConnect's cloud); `options_dataset_hist` (data for the local engine) | `thetadata`, `databento`, `massive`, `orats`, `alpha_vantage`, `dolthub`, `cutemarkets`: each becomes a `MarketData` source (a coverage plus a feed function) run by the local engine |
-| Paper trading | — | `quantconnect`, `alpaca`, `interactive_brokers`, `tradier`, `tastytrade` |
+| Backtesting | `backtesters/quantconnect` (runs in QuantConnect's cloud); `data_sources/options_dataset_hist` (chains for the simulator) | `thetadata`, `databento`, `massive`, `orats`, `alpha_vantage`, `dolthub`, `cutemarkets`: data sources; each becomes a `ChainSource` (a coverage plus a feed function) replayed by the simulator |
+| Paper trading | — | brokers: `quantconnect`, `alpaca`, `interactive_brokers`, `tradier`, `tastytrade` |
 
 Discussed but not yet a plugin: Alpaca as a data provider, lse-data.
 

@@ -5,9 +5,9 @@ from enum import StrEnum
 from typing import NewType, Self, TypedDict
 
 from json_types import JsonObject
+from modules.backtesters.types import BacktestResult, RunHandle
 from modules.users.models import UserId
-from modules.vendors.interface import VendorKey
-from modules.vendors.types import BacktestResult, EngineHandle
+from plugins import VendorKey
 
 BacktestRunId = NewType("BacktestRunId", uuid.UUID)
 
@@ -51,7 +51,7 @@ class BacktestRun:
     id: BacktestRunId = field(default_factory=lambda: BacktestRunId(uuid.uuid4()))
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
-    def mark_running(self, handle: EngineHandle) -> None:
+    def mark_running(self, handle: RunHandle) -> None:
         self.engine_handle = handle
         self.status = BacktestStatus.RUNNING
         self.started_at = datetime.now(UTC)

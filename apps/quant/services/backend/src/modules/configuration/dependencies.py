@@ -12,7 +12,9 @@ from .service import ConfigurationService
 
 
 def get_configuration_service(container: ContainerDep) -> ConfigurationService:
-    return ConfigurationService(scope(container.database, postgres.repository), container.vendors)
+    return ConfigurationService(
+        scope(container.database, postgres.repository), container.backtesters, container.brokers
+    )
 
 
 ConfigurationServiceDep = Annotated[ConfigurationService, Depends(get_configuration_service)]

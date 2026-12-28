@@ -5,9 +5,9 @@ from enum import StrEnum
 from typing import NewType
 
 from json_types import JsonObject
+from modules.brokers.types import DeploymentHandle
 from modules.users.models import UserId
-from modules.vendors.interface import VendorKey
-from modules.vendors.types import EngineHandle
+from plugins import VendorKey
 
 PaperTradingSessionId = NewType("PaperTradingSessionId", uuid.UUID)
 
@@ -38,17 +38,17 @@ class PaperTradingSession:
     id: PaperTradingSessionId = field(default_factory=lambda: PaperTradingSessionId(uuid.uuid4()))
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
-    def mark_running(self, handle: EngineHandle) -> None:
+    def mark_running(self, handle: DeploymentHandle) -> None:
         self.engine_handle = handle
         self.status = PaperTradingStatus.RUNNING
         self.started_at = datetime.now(UTC)
 
-    def begin_stopping(self) -> EngineHandle | None:
+    def begin_stopping(self) -> DeploymentHandle | None:
         """Claim the stop. Returns the handle to stop, or ``None`` if not running."""
         if self.status is not PaperTradingStatus.RUNNING or self.engine_handle is None:
             return None
         self.status = PaperTradingStatus.STOPPING
-        return EngineHandle(self.engine_handle)
+        return DeploymentHandle(self.engine_handle)
 
     def abort_stopping(self, error: str) -> None:
         self.status = PaperTradingStatus.RUNNING

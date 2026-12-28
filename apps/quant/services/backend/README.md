@@ -68,14 +68,25 @@ src/
     │   ├── manager.py          create_authenticator()
     │   └── dev_header/         Plugin: trusts X-User-Id (development only)
     │
-    ├── vendors/                ── Vendor component ───────────────────────────────
-    │   ├── interface.py        BacktestEngine, PaperTradingEngine, MarketData, HistorySource, VendorPlugin
-    │   ├── manager.py          VendorManager: vendor key → engine / history source
-    │   ├── types.py, errors.py Shared value types and errors
-    │   ├── quantconnect/       Plugin: backtests in QuantConnect's cloud
+    ├── data_sources/           ── Data source component: historical chains and series ───
+    │   ├── interface.py        ChainSource, HistorySource, DataSourcePlugin
+    │   ├── manager.py          DataSources: key → chain source / history source
+    │   ├── types.py            Coverage, ChainRequest, PriceBar, ContractListing
     │   ├── options_dataset_hist/  Plugin: daily SPY chains and history (Parquet in the object store)
     │   ├── mock/               Plugin: deterministic synthetic market for any ticker (history)
-    │   └── alpaca/, databento/, thetadata/, …   Planned plugins (declared, not built)
+    │   └── databento/, thetadata/, …   Planned plugins (declared, not built)
+    │
+    ├── backtesters/            ── Backtester component ───────────────────────────
+    │   ├── interface.py        Backtester, BacktesterPlugin
+    │   ├── manager.py          Backtesters: key → a backtester plugin, or the simulator on a data source
+    │   ├── types.py            BacktestSpec, BacktestResult, Statistics, Fill, EquityPoint
+    │   ├── simulator/          Our step-by-step simulation (BacktestSimulation, SimulatorBacktester)
+    │   └── quantconnect/       Plugin: backtests in QuantConnect's cloud (client, bundle, LEAN runtime)
+    │
+    ├── brokers/                ── Broker component: paper trading ────────────────
+    │   ├── interface.py        Broker, BrokerPlugin
+    │   ├── manager.py          Brokers: key → broker
+    │   └── alpaca/, tradier/, …   Planned plugins (declared, not built)
     │
     ├── pricing/                ── Option pricing component ───────────────────────
     │   ├── interface.py        OptionPricer (price, greeks, implied volatility)
@@ -83,7 +94,6 @@ src/
     │   └── black_scholes/      Plugin: Black-Scholes-Merton with dividend yield
     │
     ├── inference/              Gaussian state-space inference: Kalman / extended Kalman filtering
-    ├── engine/                 Local backtest engine (BacktestSimulation, LocalBacktestEngine)
     ├── algorithms/             Trading algorithms + config fingerprint
     │   ├── iron_condor.py      Rules-based options combo
     │   └── kalman/             Kalman filters: shared settings, model and base; windowed and running variants
@@ -115,16 +125,17 @@ Each extensible component follows the same three-part shape:
 | Database | `db.interface.Database` | `DATABASE_BACKEND` | `postgres` |
 | Storage | `storage.interface.ObjectStore` | `STORAGE_BACKEND` | `s3`, `local` |
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
-| Vendors | `vendors.interface` ports | The app's configuration (database), per capability; history sources per request | `quantconnect`, `options_dataset_hist`, `mock`; planned: `alpaca`, `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `interactive_brokers`, `massive`, `orats`, `tastytrade`, `thetadata`, `tradier` |
+| Data sources | `data_sources.interface` (`ChainSource`, `HistorySource`) | Backtests: the configured backtest key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
+| Backtesters | `backtesters.interface.Backtester` | The app's configuration (database) | `quantconnect`, plus the simulator on any data source with chains |
+| Brokers | `brokers.interface.Broker` | The app's configuration (database) | planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
 | Pricing | `pricing.interface.OptionPricer` | The algorithm's configuration (`pricing.model`) | `black_scholes` |
 
-**Vendors** declare capabilities rather than implementing one interface:
+A vendor (an outside company) appears in each component it supports, with one plugin per component: QuantConnect is a backtester (and a planned broker), Options dataset is a data source. A vendor spanning components shares its client between its plugins.
 
-- **`backtest_engine`:** the vendor runs backtests itself (QuantConnect).
-- **`market_data`:** the vendor supplies chains, and backtests run on the local engine. A data vendor can be a plain module: a `Coverage` value plus an async generator function `feed(request) -> AsyncIterator[ChainSnapshot]`.
-- **`paper_trading_engine`:** the vendor deploys algorithms against a paper account.
-- **`history`:** the vendor serves historical series (underlying bars, listed contracts, a contract's history) for charts and analysis.
-- **`planned`:** capabilities a vendor will offer but doesn't yet. They're listed in the UI and rejected if selected.
+- **Data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
+- **Backtesters** run a backtest themselves. The configured backtest key names a backtester plugin or a data source with chains, which the simulator replays.
+- **Brokers** deploy algorithms against a paper account. A broker without a `factory` is planned.
+- **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.
 
 Vendor keys are stored as plain strings, so adding a vendor needs no database migration.
 
@@ -137,7 +148,7 @@ Vendor keys are stored as plain strings, so adding a vendor needs no database mi
 | `models.py` | Domain entities as plain dataclasses, with their state transitions (e.g. `BacktestRun.mark_running`). No storage code. |
 | `repository.py` | The repository **interface** (`Protocol`) this feature needs from any database. |
 | `postgres.py` | Its Postgres tables, the imperative mapping of its entities, and its repository implementation, built on an open transaction by `repository(transaction)`. The only place its queries live. |
-| `service.py` | The feature's behaviour. Reaches storage only through a `TransactionScope` of its own repository, and vendors only through `VendorManager`. Other features are reached through their services. |
+| `service.py` | The feature's behaviour. Reaches storage only through a `TransactionScope` of its own repository, and vendors only through the `DataSources`, `Backtesters` and `Brokers` managers. Other features are reached through their services. |
 | `dependencies.py` | Its FastAPI dependencies: builds the service from the container (`<Name>ServiceDep`). `users` also provides `CurrentUser`. |
 | `schemas.py` | Pydantic request and response models. |
 | `router.py` | FastAPI routes. Thin: validate, call the service, serialize. |
@@ -148,17 +159,17 @@ The database plugin provides only connections and transactions. Each feature map
 ## Rules the structure enforces
 
 - **Database queries live only in a feature's `postgres.py`.** A service gets its own repository through a `TransactionScope`: one transaction per `async with`, committed on success and rolled back on error. A service never touches another feature's repository; it calls that feature's service.
-- **External calls live only in plugin packages** (`vendors/<vendor>/`, `storage/<store>/`) and `papers/download.py`. The rest of the app depends on the interfaces.
+- **External calls live only in plugin packages** (`data_sources/`, `backtesters/`, `brokers/`, `storage/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
-- **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each engine adapts its runtime to it. `algorithms/`, and what they import (`core/`, `inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
+- **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each backtester adapts its runtime to it. `algorithms/`, and what they import (`core/`, `inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 
-These are enforced in the shared algorithm template (`algorithms/base.py`) and the local engine (`engine/`):
+These are enforced in the shared algorithm template (`algorithms/base.py`) and the simulator (`backtesters/simulator/`):
 
 - **Positions trade premiums.** Algorithms buy and sell option contracts, and short legs (selling to open) are allowed.
-- **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`engine/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
+- **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`backtesters/simulator/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
 - **Nothing is held through expiry, and nothing is ever exercised.** Every trade is closed at market on its expiry day, whatever the strategy's own rules say. If it can't be closed because quotes are missing, it's settled without exercising: long legs lapse worthless, and short legs are assigned at intrinsic value (a counterparty's exercise can't be refused). This is logged.
 - **Fills cross the spread by default** (buy at the ask, sell at the bid), plus a per-contract commission.
 
@@ -189,11 +200,11 @@ Implement `ObjectStore`: `location(key)` returns a path DuckDB can read, `config
 
 Implement `Authenticator.authenticate(headers)`, e.g. by verifying a Supabase JWT and returning the user id. Expose `PLUGIN = AuthPlugin(...)` and select it with `AUTH_BACKEND=supabase`. No route changes.
 
-### Add or build a vendor (e.g. `vendors/databento/`)
+### Add or build a vendor (e.g. `data_sources/databento/`)
 
-- **Data vendor:** write a `feed(request)` async generator and a `Coverage` (tickers, date span, interval, quotes vs trades, intraday windows), then set `market_data=` on the plugin to a factory returning `MarketData(...)`. Backtests then run on the local engine. Bind credentials or the object store with `functools.partial`. `options_dataset_hist/` is the reference implementation.
-- **Engine vendor** (runs backtests itself, like `quantconnect/`) or **paper broker:** implement `BacktestEngine` or `PaperTradingEngine` from `vendors/interface.py` and set the matching factory.
-- **Building a planned vendor:** replace its `planned` entry with the real factory. It then becomes selectable in the configuration API.
+- **Data source:** write a `feed(request)` async generator and a `Coverage` (tickers, date span, interval, quotes vs trades, intraday windows), then set `chains=` on the plugin to a factory returning `ChainSource(...)`. Backtests then run on the simulator. Bind credentials or the object store with `functools.partial`. `options_dataset_hist/` is the reference implementation.
+- **Backtester** (runs backtests itself, like `backtesters/quantconnect/`): implement `Backtester` and expose a `BacktesterPlugin`. **Broker:** implement `Broker` and set `factory` on its `BrokerPlugin`.
+- **Building a planned vendor:** replace its `planned` entry (or missing `factory`) with the real factory. It then becomes selectable in the configuration API.
 
 ### Add a feature module
 
@@ -214,7 +225,7 @@ All settings come from `backend/.env`, read by absolute path. Credentials live o
 | `DATABASE_URL` | `db/postgres` | `postgresql+asyncpg://…` |
 | `AWS__ACCOUNT_ID`, `AWS__ACCESS_KEY_ID`, `AWS__SECRET_ACCESS_KEY`, `AWS__REGION`, `AWS__BUCKET` | `storage/s3` | The project's own AWS account; see [docs/aws.md](../docs/aws.md) |
 | `LOCAL_STORAGE__ROOT` | `storage/local` | Directory for market-data files and archived papers (`papers/`) |
-| `QUANTCONNECT__USER_ID`, `QUANTCONNECT__API_TOKEN`, `QUANTCONNECT__ORGANIZATION_ID` | `vendors/quantconnect` | API access (Researcher tier) |
+| `QUANTCONNECT__USER_ID`, `QUANTCONNECT__API_TOKEN`, `QUANTCONNECT__ORGANIZATION_ID` | `backtesters/quantconnect` | API access (Researcher tier) |
 
 Run AWS CLI commands through `.venv/bin/bayes-broker-aws …`. It refuses to run unless the credentials belong to `AWS__ACCOUNT_ID`.
 
@@ -228,7 +239,7 @@ Run AWS CLI commands through `.venv/bin/bayes-broker-aws …`. It refuses to run
 
 ## Known gaps
 
-- QuantConnect's API needs the paid Researcher tier, so `vendors/quantconnect` hasn't run against the live API; its response models follow the docs.
+- QuantConnect's API needs the paid Researcher tier, so `backtesters/quantconnect` hasn't run against the live API; its response models follow the docs.
 - Background runs are in-process (`BackgroundTasks`): a restart strands runs in `queued`/`running`. A job queue is the fix once that matters.
 - The local engine fills orders against the snapshot that triggered them and runs inside the API process. Long intraday replays should move to a worker.
 - `dev_header` auth trusts the caller. Replace it with a real auth plugin before exposing the API.

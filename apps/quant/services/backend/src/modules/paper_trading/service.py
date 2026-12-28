@@ -3,11 +3,11 @@ from collections.abc import Sequence
 
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.algorithms.serialization import to_json
+from modules.brokers.manager import Brokers
+from modules.brokers.types import DeploymentSpec
 from modules.configuration.service import ConfigurationService
 from modules.db.interface import TransactionScope
 from modules.users.models import UserId
-from modules.vendors.manager import VendorManager
-from modules.vendors.types import PaperTradingSpec
 
 from .errors import (
     PaperTradingNotConfiguredError,
@@ -26,12 +26,12 @@ class PaperTradingService:
         self,
         repository: TransactionScope[PaperTradingRepository],
         configuration: ConfigurationService,
-        vendors: VendorManager,
+        brokers: Brokers,
         algorithms: AlgorithmCatalog,
     ) -> None:
         self._repository = repository
         self._configuration = configuration
-        self._vendors = vendors
+        self._brokers = brokers
         self._algorithms = algorithms
 
     async def create(
@@ -44,7 +44,7 @@ class PaperTradingService:
             vendor = configuration.paper_trading_vendor
             if vendor is None:
                 raise PaperTradingNotConfiguredError("No paper trading vendor is configured")
-            self._vendors.paper_trading_engine(vendor)
+            self._brokers.get(vendor)
             trading_session = PaperTradingSession(
                 created_by_id=created_by,
                 algorithm_key=request.algorithm,
@@ -60,8 +60,8 @@ class PaperTradingService:
         try:
             async with self._repository() as repository:
                 trading_session = await _require(repository, session_id)
-                engine = self._vendors.paper_trading_engine(trading_session.vendor)
-                spec = PaperTradingSpec(
+                broker = self._brokers.get(trading_session.vendor)
+                spec = DeploymentSpec(
                     name=f"{trading_session.algorithm_key}-{trading_session.id}",
                     algorithm_key=trading_session.algorithm_key,
                     parameters=self._algorithms.parse_parameters(
@@ -69,7 +69,7 @@ class PaperTradingService:
                     ),
                     initial_cash=trading_session.initial_cash,
                 )
-            handle = await engine.deploy(spec)
+            handle = await broker.deploy(spec)
             async with self._repository() as repository:
                 (await _require(repository, session_id)).mark_running(handle)
         except Exception as error:
@@ -89,9 +89,9 @@ class PaperTradingService:
             handle = trading_session.begin_stopping()
             if handle is None:
                 raise SessionNotRunningError(f"Session {session_id} is not running")
-            engine = self._vendors.paper_trading_engine(trading_session.vendor)
+            broker = self._brokers.get(trading_session.vendor)
         try:
-            await engine.stop(handle)
+            await broker.stop(handle)
         except Exception as error:
             async with self._repository() as repository:
                 (await _require(repository, session_id)).abort_stopping(str(error))

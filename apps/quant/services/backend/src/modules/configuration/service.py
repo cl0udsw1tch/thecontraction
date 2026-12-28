@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 
+from modules.backtesters.manager import Backtesters
+from modules.brokers.manager import Brokers
 from modules.db.interface import TransactionScope
 from modules.users.models import UserId
-from modules.vendors.interface import VendorKey
-from modules.vendors.manager import VendorManager, VendorOption
+from plugins import VendorKey, VendorOption
 
 from .errors import VendorUnavailableError
 from .models import AppConfiguration
@@ -13,21 +14,25 @@ from .schemas import ConfigurationWrite, VendorOptionsRead, VendorRead
 
 class ConfigurationService:
     def __init__(
-        self, repository: TransactionScope[ConfigurationRepository], vendors: VendorManager
+        self,
+        repository: TransactionScope[ConfigurationRepository],
+        backtesters: Backtesters,
+        brokers: Brokers,
     ) -> None:
         self._repository = repository
-        self._vendors = vendors
+        self._backtesters = backtesters
+        self._brokers = brokers
 
     async def get(self) -> AppConfiguration:
         async with self._repository() as repository:
             return await repository.get()
 
     async def replace(self, new: ConfigurationWrite, updated_by: UserId) -> AppConfiguration:
-        backtest_vendor = _require_available(new.backtest_vendor, self._vendors.backtest_options())
+        backtest_vendor = _require_available(new.backtest_vendor, self._backtesters.options())
         paper_trading_vendor = (
             None
             if new.paper_trading_vendor is None
-            else _require_available(new.paper_trading_vendor, self._vendors.paper_trading_options())
+            else _require_available(new.paper_trading_vendor, self._brokers.options())
         )
         async with self._repository() as repository:
             configuration = await repository.get()
@@ -41,10 +46,8 @@ class ConfigurationService:
 
     def vendor_options(self) -> VendorOptionsRead:
         return VendorOptionsRead(
-            backtest=[VendorRead.model_validate(v) for v in self._vendors.backtest_options()],
-            paper_trading=[
-                VendorRead.model_validate(v) for v in self._vendors.paper_trading_options()
-            ],
+            backtest=[VendorRead.model_validate(v) for v in self._backtesters.options()],
+            paper_trading=[VendorRead.model_validate(v) for v in self._brokers.options()],
         )
 
 

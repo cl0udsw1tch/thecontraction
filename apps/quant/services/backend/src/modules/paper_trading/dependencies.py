@@ -18,7 +18,7 @@ def get_paper_trading_service(
     return PaperTradingService(
         scope(container.database, postgres.repository),
         configuration,
-        container.vendors,
+        container.brokers,
         container.algorithms,
     )
 

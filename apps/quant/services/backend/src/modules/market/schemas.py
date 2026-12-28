@@ -3,7 +3,7 @@ from datetime import date, datetime
 from pydantic import BaseModel
 
 from core.market import ContractObservation, OptionContract, OptionRight
-from modules.vendors.types import ContractListing, PriceBar
+from modules.data_sources.types import ContractListing, PriceBar
 
 from .service import MarketSource
 

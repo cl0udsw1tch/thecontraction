@@ -19,7 +19,7 @@ def get_backtest_service(
     return BacktestService(
         scope(container.database, postgres.repository),
         configuration,
-        container.vendors,
+        container.backtesters,
         container.algorithms,
         poll_interval=timedelta(seconds=container.settings.engine_poll_seconds),
     )

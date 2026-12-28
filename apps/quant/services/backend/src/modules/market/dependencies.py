@@ -10,7 +10,7 @@ from .service import MarketService
 
 
 def get_market_service(container: ContainerDep) -> MarketService:
-    return MarketService(container.vendors)
+    return MarketService(container.data_sources)
 
 
 MarketServiceDep = Annotated[MarketService, Depends(get_market_service)]

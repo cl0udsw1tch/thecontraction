@@ -8,8 +8,8 @@ from core.market import OptionContract
 from json_types import JsonValue
 from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.algorithms.analysis import Analysis, BayesianAlgorithm
-from modules.vendors.interface import VendorKey
-from modules.vendors.manager import VendorManager
+from modules.data_sources.manager import DataSources
+from plugins import VendorKey
 
 from .errors import InvalidAnalysisRequestError
 
@@ -28,8 +28,8 @@ class AnalysisReport:
 class AnalysisService:
     """Runs a Bayesian algorithm over a contract's history, for the algorithm page."""
 
-    def __init__(self, vendors: VendorManager, algorithms: AlgorithmCatalog) -> None:
-        self._vendors = vendors
+    def __init__(self, data_sources: DataSources, algorithms: AlgorithmCatalog) -> None:
+        self._data_sources = data_sources
         self._algorithms = algorithms
 
     async def analyze(
@@ -46,7 +46,7 @@ class AnalysisService:
         algorithm = self._algorithms.resolve(key)(parameters)
         if not isinstance(algorithm, BayesianAlgorithm):
             raise InvalidAnalysisRequestError(f"{key} can't be analysed")
-        history = self._vendors.history_source(VendorKey(algorithm.data_source))
+        history = self._data_sources.history(VendorKey(algorithm.data_source))
         observations = await history.contract_history(
             algorithm.contract, algorithm.history_start(start), end
         )
