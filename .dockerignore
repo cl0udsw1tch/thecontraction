@@ -1,0 +1,15 @@
+# Allowlist: the build context is the repo root, so keep secrets and junk out of images.
+*
+!package.json
+!package-lock.json
+!openapi-contracts
+!services
+**/node_modules
+**/dist
+**/.next
+**/.aws-sam
+**/.env
+**/.env.*
+**/*.pem
+**/*.tsbuildinfo
+services/tc-api/src/generated

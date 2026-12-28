@@ -1,0 +1,59 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider     = "postgresql"
+  relationMode = "prisma"
+}
+
+model User {
+  userId       String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  articles     Article[]
+}
+
+model Article {
+  articleId String        @id @default(uuid())
+  userId    String
+  title     String
+  slug      String        @unique
+  texSource String
+  status    ArticleStatus @default(source)
+  s3Url     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [userId])
+  tokens    Token[]
+}
+
+model Token {
+  token     String    @id
+  issuedBy  String
+  issuedTo  String[]
+  note      String?
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+  articles  Article[]
+}
+
+model ArticleToToken {
+  A String
+  B String
+
+  @@id([A, B], map: "_ArticleToToken_AB_pkey")
+  @@index([B], map: "_ArticleToToken_B_index")
+  @@map("_ArticleToToken")
+}
+
+enum ArticleStatus {
+  pending
+  rendered
+  failed
+  source
+}
