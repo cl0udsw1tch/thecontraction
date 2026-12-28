@@ -19,6 +19,7 @@ def get_trading_job_service(
         scope(container.database, postgres.repository),
         configuration,
         container.historical_sources,
+        container.live_sources,
         container.strategies,
     )
 

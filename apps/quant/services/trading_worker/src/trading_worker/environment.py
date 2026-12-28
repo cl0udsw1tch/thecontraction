@@ -11,7 +11,7 @@ from typing import Final
 
 from dotenv import load_dotenv
 
-# services/trading_worker/, found from this file's place in the source tree (src/backtests/).
+# services/trading_worker/, found from this file's place in the source tree (src/trading_worker/).
 SERVICE_ROOT: Final = Path(__file__).resolve().parents[2]
 ENV_FILE: Final = SERVICE_ROOT / ".env"
 

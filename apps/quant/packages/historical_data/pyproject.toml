@@ -13,7 +13,6 @@ dependencies = [
     "numpy>=2.3",
 ]
 
-
 [tool.uv.sources]
 quant-errors = { workspace = true }
 quant-market-types = { workspace = true }

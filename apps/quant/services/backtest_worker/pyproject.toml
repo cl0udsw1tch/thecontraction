@@ -24,7 +24,6 @@ dependencies = [
 [project.scripts]
 quant-backtest-worker = "backtest_worker.main:main"
 
-
 [tool.uv.sources]
 quant-backtest-jobs = { workspace = true }
 quant-database = { workspace = true }

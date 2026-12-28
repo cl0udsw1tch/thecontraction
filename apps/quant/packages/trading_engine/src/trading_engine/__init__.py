@@ -5,6 +5,8 @@ over held data) and the trading worker (paper: the same; live: a broker).
 
 from .engine import TradingEngine
 from .execution import CrossSpread, ExecutionModel, FillModel, MidpointWithSlippage
+from .guard import Guard
+from .portfolio import Portfolio
 from .types import EquityPoint, Fill, Statistics, TradingResult
 from .venue import Execution, OrderTicket, SimulatedVenue, Venue
 
@@ -15,8 +17,10 @@ __all__ = [
     "ExecutionModel",
     "Fill",
     "FillModel",
+    "Guard",
     "MidpointWithSlippage",
     "OrderTicket",
+    "Portfolio",
     "SimulatedVenue",
     "Statistics",
     "TradingEngine",

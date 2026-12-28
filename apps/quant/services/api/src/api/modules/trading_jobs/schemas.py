@@ -19,10 +19,11 @@ class TradingJobCreate(BaseModel):
     strategy: str
     parameters: dict[str, JsonValue] = Field(default_factory=dict)
     account_mode: AccountMode = AccountMode.PAPER
-    # A data source with option chains: replayed over the window (paper) or streamed (live).
+    # Paper: a historical data source with option chains, replayed over the window. Live: a
+    # live data source, streamed.
     data_source: str = Field(min_length=1)
-    # A broker plugin key; None: the trading worker's default for the mode (paper: the
-    # simulated account).
+    # A broker plugin key. Paper: None means the worker's default, the simulated account.
+    # Live: required (no account is assumed for real money).
     broker: str | None = Field(default=None, min_length=1)
     start_date: date | None = None  # The replay window; required for paper, not for live.
     end_date: date | None = None

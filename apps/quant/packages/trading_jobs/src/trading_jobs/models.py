@@ -57,6 +57,9 @@ class TradingJob:
     claimed_by: WorkerId | None = None
     lease_expires_at: datetime | None = None
     attempts: int = 0
+    # What a live trading job's worker needs to resume it after a restart (the engine's
+    # books at its last checkpoint). Not kept for paper replays, which start over.
+    state: JsonObject | None = None
     error: str | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None
@@ -96,6 +99,9 @@ class TradingJob:
     def record_broker(self, broker: str) -> None:
         self.broker = broker
 
+    def save_state(self, state: JsonObject) -> None:
+        self.state = state
+
     def report_progress(self, progress: float) -> None:
         self.progress = min(max(progress, 0.0), 1.0)
 
@@ -111,8 +117,11 @@ class TradingJob:
         self._finish(TradingJobStatus.COMPLETED)
         self.progress = 1.0
 
-    def mark_stopped(self) -> None:
+    def mark_stopped(self, warning: str | None = None) -> None:
+        """Stopped on request. ``warning`` is kept in ``error`` for something the stop
+        left behind (e.g. trades that couldn't be closed)."""
         self._finish(TradingJobStatus.STOPPED)
+        self.error = warning
 
     def mark_failed(self, error: str) -> None:
         self._finish(TradingJobStatus.FAILED)

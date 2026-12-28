@@ -8,7 +8,6 @@ dependencies = [
     "quant-strategies",
 ]
 
-
 [tool.uv.sources]
 quant-market-types = { workspace = true }
 quant-strategies = { workspace = true }

@@ -6,13 +6,14 @@ requires-python = ">=3.12"
 dependencies = [
     "quant-backtest-jobs",
     "quant-database",
-    "quant-trading-jobs",
     "quant-errors",
     "quant-historical-data",
+    "quant-live-data",
     "quant-market-types",
     "quant-object-store",
     "quant-plugin-framework",
     "quant-strategies",
+    "quant-trading-jobs",
     "quant-trained-models",
     "alembic>=1.20",
     "email-validator>=2.2",
@@ -31,17 +32,17 @@ quant-aws = "api.aws_cli:main"
 quant-import-papers = "api.modules.papers.cli:main"
 quant-models = "api.modules.trained_models.cli:main"
 
-
 [tool.uv.sources]
 quant-backtest-jobs = { workspace = true }
 quant-database = { workspace = true }
-quant-trading-jobs = { workspace = true }
 quant-errors = { workspace = true }
 quant-historical-data = { workspace = true }
+quant-live-data = { workspace = true }
 quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
 quant-plugin-framework = { workspace = true }
 quant-strategies = { workspace = true }
+quant-trading-jobs = { workspace = true }
 quant-trained-models = { workspace = true }
 
 [build-system]

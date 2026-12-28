@@ -13,7 +13,6 @@ dependencies = [
     "pydantic>=2.14",
 ]
 
-
 [tool.uv.sources]
 quant-errors = { workspace = true }
 quant-inference = { workspace = true }

@@ -20,6 +20,7 @@ from api.settings import Settings
 from api.tables import load_tables
 from database.manager import create_database
 from historical_data.manager import HistoricalSources
+from live_data.manager import LiveSources
 from object_store.manager import create_store
 from strategies.registry import StrategyRegistry
 
@@ -34,11 +35,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Vendor clients register on ``resources`` and are closed on shutdown.
         async with AsyncExitStack() as resources:
             historical_sources = HistoricalSources.discover(store, resources)
+            live_sources = LiveSources.discover(resources)
             app.state.container = Container(
                 settings=settings,
                 database=database,
                 store=store,
                 historical_sources=historical_sources,
+                live_sources=live_sources,
                 strategies=StrategyRegistry(),
                 authenticator=create_authenticator(settings.auth_backend),
             )

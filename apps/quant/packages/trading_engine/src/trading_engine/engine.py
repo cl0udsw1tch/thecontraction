@@ -3,13 +3,16 @@ from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Any, Final
 
+from market_types.json_types import JsonObject, JsonValue
 from market_types.market import ChainSnapshot, OptionChain, OptionQuote
 from market_types.orders import ComboOrder, Trade
 from strategies import Strategy, Universe
 
 from .context import StepContext
+from .guard import Guard
 from .margin import collateral, intrinsic
 from .portfolio import CONTRACT_MULTIPLIER, CloseReason, Portfolio
+from .state import VERSION, CorruptStateError, array, decode_equity, encode_equity, obj, text
 from .statistics import compute_statistics
 from .types import EquityPoint, TradingResult
 from .venue import OrderTicket, Venue
@@ -44,14 +47,18 @@ class TradingEngine:
         *,
         window: tuple[date, date] | None = None,
         order_prefix: str = "",
+        guard: Guard | None = None,
     ) -> None:
         """``window`` (first and last day) lets ``progress`` report how far a replay is;
-        ``order_prefix`` makes order ids unique beyond this loop (e.g. a trading job id)."""
+        ``order_prefix`` makes order ids unique beyond this loop (e.g. a trading job id);
+        ``guard`` vetoes entries and can halt trading (live trading's safeguards)."""
         self._strategy = strategy
         self._universe = strategy.universe()
         self._venue = venue
         self._window = window
         self._order_prefix = order_prefix
+        self._guard = guard
+        self._halted: str | None = None
         self._portfolio = Portfolio(float(initial_cash))
         self._daily_equity: dict[date, EquityPoint] = {}
         self._previous_chain: OptionChain | None = None
@@ -81,6 +88,49 @@ class TradingEngine:
     def logs(self) -> Sequence[str]:
         return tuple(self._logs)
 
+    @property
+    def halt_reason(self) -> str | None:
+        """Why trading was halted, or ``None``. A halted engine sends no new entries; the
+        strategy's exits and ``flatten`` still go through."""
+        return self._halted
+
+    def halt(self, reason: str) -> None:
+        if self._halted is None:
+            self._halted = reason
+            self._log(f"Trading halted: {reason}")
+
+    def state(self) -> JsonObject:
+        """The books as JSON, for ``restore`` after a restart."""
+        curve: list[JsonValue] = [
+            encode_equity(self._daily_equity[day]) for day in sorted(self._daily_equity)
+        ]
+        return {
+            "version": VERSION,
+            "portfolio": self._portfolio.state(),
+            "daily_equity": curve,
+            "now": None if self._now is None else self._now.isoformat(),
+        }
+
+    def restore(self, state: JsonObject) -> None:
+        """Continue from ``state`` (see ``state``). Call before the first ``step``."""
+        if self._now is not None or self._started:
+            raise RuntimeError("Restore before the first step")
+        if state.get("version") != VERSION:
+            raise CorruptStateError(f"Unsupported state version {state.get('version')!r}")
+        self._portfolio = Portfolio.from_state(obj(state["portfolio"]))
+        points = [decode_equity(point) for point in array(state["daily_equity"])]
+        self._daily_equity = {point.time.date(): point for point in points}
+        now = state["now"]
+        self._now = None if now is None else datetime.fromisoformat(text(now))
+
+    async def flatten(self) -> int:
+        """Try to close every open trade at the last chain seen; how many remain open
+        (a trade without quotes can't be closed)."""
+        if self._previous_chain is not None and self._now is not None:
+            for trade in self._portfolio.open_trades:
+                await self._close(trade, self._previous_chain, self._now)
+        return len(self._portfolio.open_trades)
+
     async def step(self, snapshot: ChainSnapshot) -> None:
         if self._now is not None and snapshot.time <= self._now:
             raise ValueError("Snapshots must arrive in strictly increasing time order")
@@ -99,6 +149,10 @@ class TradingEngine:
             await self._open(order, chain, snapshot.time)
 
         self._portfolio.mark(chain)
+        if self._guard is not None and self._halted is None:
+            reason = self._guard.check_halt(self._portfolio)
+            if reason is not None:
+                self.halt(reason)
         # Statistics use daily returns, so keep only each day's last equity reading.
         self._daily_equity[snapshot.time.date()] = EquityPoint(
             snapshot.time, self._portfolio.equity
@@ -117,6 +171,9 @@ class TradingEngine:
         )
 
     async def _open(self, order: ComboOrder, chain: OptionChain, time: datetime) -> None:
+        if self._halted is not None:
+            self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, trading halted")
+            return
         estimate = self._venue.estimate(order.legs, order.quantity, chain, closing=False)
         if estimate is None:
             self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, a leg has no quote")
@@ -126,6 +183,11 @@ class TradingEngine:
             self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, unbounded risk isn't supported")
             return
         entry_cost = sum(leg.ratio * p for leg, p in zip(order.legs, estimate.prices, strict=True))
+        if self._guard is not None:
+            refusal = self._guard.check_open(order, reserve, self._portfolio)
+            if refusal is not None:
+                self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, {refusal}")
+                return
         if not self._portfolio.can_open(
             entry_cost * order.quantity * CONTRACT_MULTIPLIER + estimate.commission, reserve
         ):

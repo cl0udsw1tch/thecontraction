@@ -8,7 +8,6 @@ dependencies = [
     "quant-plugin-framework",
 ]
 
-
 [tool.uv.sources]
 quant-market-types = { workspace = true }
 quant-plugin-framework = { workspace = true }

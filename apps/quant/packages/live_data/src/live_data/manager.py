@@ -44,3 +44,12 @@ class LiveSources:
                 raise VendorNotImplementedError(plugin.name, "live option chains")
             self._streams[key] = plugin.streams(self._context)
         return self._streams[key]
+
+    def require(self, key: VendorKey) -> None:
+        """Raise unless ``key`` is a live source that's built; nothing is connected."""
+        try:
+            plugin = self._plugins[key]
+        except KeyError:
+            raise UnknownVendorError(f"Unknown live data source {key!r}") from None
+        if not plugin.implemented:
+            raise VendorNotImplementedError(plugin.name, "live option chains")

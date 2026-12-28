@@ -71,6 +71,7 @@ trading_jobs: Final = Table(
     Column("claimed_by", String(255)),
     Column("lease_expires_at", DateTime(timezone=True)),
     Column("attempts", Integer, nullable=False, server_default="0"),
+    Column("state", JSONB),
     Column("error", Text),
     Column("started_at", DateTime(timezone=True)),
     Column("finished_at", DateTime(timezone=True)),

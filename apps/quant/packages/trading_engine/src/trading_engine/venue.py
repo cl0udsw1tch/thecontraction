@@ -41,7 +41,12 @@ class Venue(Protocol):
         ...
 
     async def execute(self, ticket: OrderTicket, chain: OptionChain) -> Execution | None:
-        """Send the order; what filled, or ``None`` if it didn't."""
+        """Send the order; what filled, or ``None`` if it didn't.
+
+        A live venue must be idempotent in ``ticket.order_id``: a ticket it has already
+        sent (the worker restarted before recording the fill) must not place a second
+        order, but report the first one's outcome. Brokers do this with a client order id.
+        """
         ...
 
 

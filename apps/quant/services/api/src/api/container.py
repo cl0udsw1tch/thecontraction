@@ -7,6 +7,7 @@ from api.modules.auth.interface import Authenticator
 from api.settings import Settings
 from database.interface import Database
 from historical_data.manager import HistoricalSources
+from live_data.manager import LiveSources
 from object_store.interface import ObjectStore
 from strategies.registry import StrategyRegistry
 
@@ -20,6 +21,7 @@ class Container:
     database: Database
     store: ObjectStore
     historical_sources: HistoricalSources
+    live_sources: LiveSources
     strategies: StrategyRegistry
     authenticator: Authenticator
 

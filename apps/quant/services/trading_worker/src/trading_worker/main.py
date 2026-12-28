@@ -1,9 +1,9 @@
 """``quant-trading-worker``: runs trading jobs of one account mode (``ACCOUNT_MODE``).
 
 Run any number of these against the API's database, paper and live workers as separate
-trading jobs. ``--drain`` runs whatever is queued and exits (paper trading jobs are
+deployments. ``--drain`` runs whatever is queued and exits (paper trading jobs are
 batches); without it the worker waits for work until SIGINT or SIGTERM, then hands its
-in-flight trading jobs back to the queue.
+in-flight trading jobs back to the queue (a live one is resumed by the next worker).
 """
 
 import argparse
@@ -18,6 +18,7 @@ from database.interface import scope
 from database.manager import create_database
 from database.queue import QueueOptions, WorkerId
 from historical_data.manager import HistoricalSources
+from live_data.manager import LiveSources
 from object_store.manager import create_store
 from strategies.registry import StrategyRegistry
 from trading_jobs import postgres
@@ -39,8 +40,10 @@ def queue_options(settings: Settings) -> QueueOptions:
 
 
 async def serve(settings: Settings, *, drain: bool) -> None:
-    if settings.account_mode is AccountMode.LIVE:
-        raise SystemExit("Live trading isn't available yet: it needs the worker's safeguards")
+    if settings.account_mode is AccountMode.LIVE and not settings.live_trading_enabled:
+        raise SystemExit(
+            "ACCOUNT_MODE=live trades real money: set LIVE_TRADING_ENABLED=true to confirm"
+        )
     load_tables()
     database = create_database(settings.database_backend)
     stop = asyncio.Event()
@@ -54,11 +57,15 @@ async def serve(settings: Settings, *, drain: bool) -> None:
                 scope(database, partial(postgres.repository, account_mode=settings.account_mode)),
                 Brokers.discover(resources),
                 HistoricalSources.discover(create_store(settings.storage_backend), resources),
+                LiveSources.discover(resources),
                 StrategyRegistry(),
                 queue=queue_options(settings),
                 options=WorkerOptions(
                     default_broker=settings.default_broker,
                     checkpoint=timedelta(seconds=settings.checkpoint_seconds),
+                    flatten_timeout=timedelta(seconds=settings.flatten_timeout_seconds),
+                    limits=settings.risk_limits,
+                    kill_switch=settings.kill_switch,
                 ),
             )
             logging.getLogger(__name__).info(

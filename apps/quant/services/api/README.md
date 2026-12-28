@@ -86,7 +86,7 @@ apps/quant/
 └── services/
     ├── web/                  Next.js
     ├── backtest_worker/      Worker: claims backtest jobs, runs them on a backtester, records results
-    ├── trading_worker/       Worker: runs trading jobs (paper replays; live later) through a broker
+    ├── trading_worker/       Worker: runs trading jobs (paper replays; live, guarded) through a broker
     └── api/                  This service
         ├── migrations/       Alembic: the one migration history for the database every service shares
         └── src/api/
@@ -130,13 +130,13 @@ Each extensible component follows the same three-part shape:
 | Historical data | `historical_data.interface` (`ChainSource`, `HistorySource`) | Backtests: the run's backtester key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
 | Backtesters (backtest worker) | `backtest_worker.modules.backtesters.interface.Backtester` | The run's `backtester`, else the worker's `DEFAULT_BACKTESTER` | `quantconnect`, plus the simulator on any data source with chains |
 | Brokers (trading worker) | `trading_worker.modules.brokers.interface.BrokerPlugin` (a `trading_engine.Venue` per account mode) | The trading job's `broker`, else the worker's `DEFAULT_BROKER` | `paper` (simulated); planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
-| Live data (trading worker, later) | `live_data.interface.ChainStream` | The live trading job | planned: `alpaca`, `databento`, `interactive_brokers`, `thetadata` |
+| Live data (trading worker) | `live_data.interface.ChainStream` | The live trading job's `data_source` | planned: `alpaca`, `databento`, `interactive_brokers`, `thetadata` |
 | Pricing | `pricing.interface.OptionPricer` | The strategy's configuration (`pricing.model`) | `black_scholes` |
 
 A vendor (an outside company) appears in each component it supports, with one plugin per component: QuantConnect is a backtester (and a planned broker), Options dataset is a historical data source. A vendor spanning components shares its client between its plugins.
 
 - **Historical data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator and by paper trading jobs) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
-- **Live data sources** stream real-time chains to live trading jobs. None is built yet.
+- **Live data sources** stream real-time chains to live trading jobs. None is built yet, so the API rejects live trading jobs until one is; it also requires a live job to name its broker.
 - **Backtesters** run a backtest themselves. A run's backtester key names a backtester plugin or a historical source with chains, which the simulator replays.
 - **Brokers** are accounts the trading worker's orders execute in: a `trading_engine.Venue` for paper and/or live. A broker with neither is planned.
 - **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.

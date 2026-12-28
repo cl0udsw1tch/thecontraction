@@ -4,11 +4,23 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
-from typing import Final
+from typing import Final, Self
 
+from market_types.json_types import JsonObject, JsonValue
 from market_types.market import OptionChain, OptionContract, OptionRight
 from market_types.orders import ComboOrder, Leg, Trade
 
+from .state import (
+    array,
+    decode_fill,
+    decode_trade,
+    encode_fill,
+    encode_trade,
+    integer,
+    number,
+    obj,
+    text,
+)
 from .types import Fill
 
 CONTRACT_MULTIPLIER: Final = 100  # Shares per US equity option contract.
@@ -133,6 +145,60 @@ class Portfolio:
         self._closed.append(closed)
         self._orders += 1
         return closed
+
+    def state(self) -> JsonObject:
+        """The books as JSON; ``from_state`` reads them back."""
+        open_trades: list[JsonValue] = [
+            {
+                "trade": encode_trade(trade),
+                "entry_commission": self._entry_commission[trade.id],
+                "collateral": self._collateral[trade.id],
+                "mark": self._marks[trade.id],
+            }
+            for trade in self._open.values()
+        ]
+        closed: list[JsonValue] = [
+            {
+                "trade": encode_trade(closed_trade.trade),
+                "exit_price": closed_trade.exit_price,
+                "closed_at": closed_trade.closed_at.isoformat(),
+                "commission": closed_trade.commission,
+                "reason": closed_trade.reason.value,
+            }
+            for closed_trade in self._closed
+        ]
+        return {
+            "cash": self._cash,
+            "next_id": self._next_id,
+            "orders": self._orders,
+            "open": open_trades,
+            "closed": closed,
+            "fills": [encode_fill(fill) for fill in self._fills],
+        }
+
+    @classmethod
+    def from_state(cls, state: JsonObject) -> Self:
+        portfolio = cls(number(state["cash"]))
+        portfolio._next_id = integer(state["next_id"])
+        portfolio._orders = integer(state["orders"])
+        for entry in map(obj, array(state["open"])):
+            trade = decode_trade(entry["trade"])
+            portfolio._open[trade.id] = trade
+            portfolio._entry_commission[trade.id] = number(entry["entry_commission"])
+            portfolio._collateral[trade.id] = number(entry["collateral"])
+            portfolio._marks[trade.id] = number(entry["mark"])
+        for entry in map(obj, array(state["closed"])):
+            portfolio._closed.append(
+                ClosedTrade(
+                    decode_trade(entry["trade"]),
+                    number(entry["exit_price"]),
+                    datetime.fromisoformat(text(entry["closed_at"])),
+                    number(entry["commission"]),
+                    CloseReason(text(entry["reason"])),
+                )
+            )
+        portfolio._fills.extend(decode_fill(fill) for fill in array(state["fills"]))
+        return portfolio
 
     def can_open(self, entry_cost: float, collateral: float) -> bool:
         """Whether cash covers the entry cost plus every open trade's collateral."""

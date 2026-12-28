@@ -5,13 +5,15 @@ description = "Quant's trading worker: runs trading jobs (paper replays, live tr
 requires-python = ">=3.12"
 dependencies = [
     "quant-database",
-    "quant-trading-jobs",
     "quant-errors",
     "quant-historical-data",
+    "quant-live-data",
+    "quant-market-types",
     "quant-object-store",
     "quant-plugin-framework",
     "quant-strategies",
     "quant-trading-engine",
+    "quant-trading-jobs",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
     "python-dotenv>=1.1",
@@ -20,16 +22,17 @@ dependencies = [
 [project.scripts]
 quant-trading-worker = "trading_worker.main:main"
 
-
 [tool.uv.sources]
 quant-database = { workspace = true }
-quant-trading-jobs = { workspace = true }
 quant-errors = { workspace = true }
 quant-historical-data = { workspace = true }
+quant-live-data = { workspace = true }
+quant-market-types = { workspace = true }
 quant-object-store = { workspace = true }
 quant-plugin-framework = { workspace = true }
 quant-strategies = { workspace = true }
 quant-trading-engine = { workspace = true }
+quant-trading-jobs = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
