@@ -1,4 +1,4 @@
-"""The trading loop: one strategy over a stream of option chains, its orders executed at
+"""The trading engine: one strategy over a stream of option chains, its orders executed at
 a venue, accounted in a portfolio. Shared by the backtests simulator (a simulated venue
 over held data) and the trading worker (paper: the same; live: a broker).
 """

@@ -1,6 +1,6 @@
 # Trading worker
 
-Worker service that runs deployments: a strategy in the shared trading loop (`packages/trading_loop`), fed option chains, its orders executed in a broker account. The API only records deployments and stop requests; workers claim pending deployments from the shared Postgres database, the same way backtest workers claim backtest jobs (`database.queue`).
+Worker service that runs deployments: a strategy in the shared trading engine (`packages/trading_engine`), fed option chains, its orders executed in a broker account. The API only records deployments and stop requests; workers claim pending deployments from the shared Postgres database, the same way backtest workers claim backtest jobs (`database.queue`).
 
 Each worker runs one account mode (`ACCOUNT_MODE`), so paper and live are separate deployments of this service: live credentials, IAM and risk limits stay away from paper.
 
@@ -34,9 +34,9 @@ src/trading_worker/
 ├── environment.py     Loads services/trading_worker/.env into the environment
 ├── tables.py          The tables this service uses (deployments; users by key only)
 └── modules/
-    ├── deployments/   DeploymentWorker: claim, replay through the trading loop, checkpoint, finish
+    ├── deployments/   DeploymentWorker: claim, replay through the trading engine, checkpoint, finish
     └── brokers/       ── Broker component ───────────────────────────────
-        ├── interface.py   BrokerPlugin: a trading_loop.Venue factory per account mode (paper, live)
+        ├── interface.py   BrokerPlugin: a trading_engine.Venue factory per account mode (paper, live)
         ├── manager.py     Brokers: key and mode → venue
         ├── paper/         Plugin: our simulated paper account (SimulatedVenue)
         └── alpaca/, interactive_brokers/, quantconnect/, tastytrade/, tradier/   Planned plugins

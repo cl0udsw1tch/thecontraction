@@ -21,8 +21,8 @@ members = [
     "quant-plugin-framework",
     "quant-pricing",
     "quant-strategies",
+    "quant-trading-engine",
     "quant-trading-jobs",
-    "quant-trading-loop",
     "quant-trading-worker",
     "quant-trained-models",
 ]
@@ -1247,7 +1247,7 @@ dependencies = [
     { name = "quant-plugin-framework" },
     { name = "quant-pricing" },
     { name = "quant-strategies" },
-    { name = "quant-trading-loop" },
+    { name = "quant-trading-engine" },
 ]
 
 [package.metadata]
@@ -1266,7 +1266,7 @@ requires-dist = [
     { name = "quant-plugin-framework", editable = "packages/plugin_framework" },
     { name = "quant-pricing", editable = "packages/pricing" },
     { name = "quant-strategies", editable = "packages/strategies" },
-    { name = "quant-trading-loop", editable = "packages/trading_loop" },
+    { name = "quant-trading-engine", editable = "packages/trading_engine" },
 ]
 
 [[package]]
@@ -1424,30 +1424,9 @@ requires-dist = [
 ]
 
 [[package]]
-name = "quant-trading-jobs"
+name = "quant-trading-engine"
 version = "0.1.0"
-source = { editable = "packages/trading_jobs" }
-dependencies = [
-    { name = "quant-database" },
-    { name = "quant-errors" },
-    { name = "quant-market-types" },
-    { name = "quant-trading-loop" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "quant-database", editable = "packages/database" },
-    { name = "quant-errors", editable = "packages/errors" },
-    { name = "quant-market-types", editable = "packages/market_types" },
-    { name = "quant-trading-loop", editable = "packages/trading_loop" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
-]
-
-[[package]]
-name = "quant-trading-loop"
-version = "0.1.0"
-source = { editable = "packages/trading_loop" }
+source = { editable = "packages/trading_engine" }
 dependencies = [
     { name = "quant-market-types" },
     { name = "quant-strategies" },
@@ -1457,6 +1436,27 @@ dependencies = [
 requires-dist = [
     { name = "quant-market-types", editable = "packages/market_types" },
     { name = "quant-strategies", editable = "packages/strategies" },
+]
+
+[[package]]
+name = "quant-trading-jobs"
+version = "0.1.0"
+source = { editable = "packages/trading_jobs" }
+dependencies = [
+    { name = "quant-database" },
+    { name = "quant-errors" },
+    { name = "quant-market-types" },
+    { name = "quant-trading-engine" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "quant-database", editable = "packages/database" },
+    { name = "quant-errors", editable = "packages/errors" },
+    { name = "quant-market-types", editable = "packages/market_types" },
+    { name = "quant-trading-engine", editable = "packages/trading_engine" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1" },
 ]
 
 [[package]]
@@ -1473,8 +1473,8 @@ dependencies = [
     { name = "quant-object-store" },
     { name = "quant-plugin-framework" },
     { name = "quant-strategies" },
+    { name = "quant-trading-engine" },
     { name = "quant-trading-jobs" },
-    { name = "quant-trading-loop" },
 ]
 
 [package.metadata]
@@ -1488,8 +1488,8 @@ requires-dist = [
     { name = "quant-object-store", editable = "packages/object_store" },
     { name = "quant-plugin-framework", editable = "packages/plugin_framework" },
     { name = "quant-strategies", editable = "packages/strategies" },
+    { name = "quant-trading-engine", editable = "packages/trading_engine" },
     { name = "quant-trading-jobs", editable = "packages/trading_jobs" },
-    { name = "quant-trading-loop", editable = "packages/trading_loop" },
 ]
 
 [[package]]

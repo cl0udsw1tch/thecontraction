@@ -3,8 +3,8 @@ quotes (the same execution model as the backtests simulator). Paper deployments 
 unless they name another broker.
 """
 
-from trading_loop.execution import ExecutionModel
-from trading_loop.venue import SimulatedVenue
+from trading_engine.execution import ExecutionModel
+from trading_engine.venue import SimulatedVenue
 from trading_worker.modules.brokers.interface import BrokerContext, BrokerPlugin
 
 

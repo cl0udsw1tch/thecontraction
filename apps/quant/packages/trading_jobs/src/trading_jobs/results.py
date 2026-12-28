@@ -1,6 +1,6 @@
-"""A trading loop's result, as the deployment record stores it."""
+"""A trading engine's result, as the deployment record stores it."""
 
-from trading_loop.types import TradingResult
+from trading_engine.types import TradingResult
 
 from .models import DeploymentId, DeploymentResult, EquityPointJson, FillJson
 

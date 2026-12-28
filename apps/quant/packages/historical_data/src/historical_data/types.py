@@ -48,7 +48,7 @@ class Coverage:
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ChainRequest:
     """What the simulator asks a data source for. Sources should send no more than
-    this, though the trading loop filters to the strategy's universe regardless."""
+    this, though the trading engine filters to the strategy's universe regardless."""
 
     underlying: str
     start: date

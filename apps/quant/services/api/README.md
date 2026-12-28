@@ -76,7 +76,7 @@ apps/quant/
 │   ├── live_data/            ── Live data component: real-time chain streams for live trading ───
 │   │   ├── interface.py      ChainStream, ChainSubscription, LiveSourcePlugin; manager.py: LiveSources
 │   │   └── alpaca/, databento/, interactive_brokers/, thetadata/   Planned plugins
-│   ├── trading_loop/         The loop shared by backtests, paper and live trading: TradingLoop, Venue
+│   ├── trading_engine/         The loop shared by backtests, paper and live trading: TradingLoop, Venue
 │   │                         (SimulatedVenue), Portfolio, margin, execution models, statistics
 │   ├── trained_models/       Trained model files in the object store: entity, service, table and
 │   │                         repository, format plugins (formats/), git provenance
@@ -129,7 +129,7 @@ Each extensible component follows the same three-part shape:
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
 | Historical data | `historical_data.interface` (`ChainSource`, `HistorySource`) | Backtests: the run's backtester key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
 | Backtesters (backtest worker) | `backtest_worker.modules.backtesters.interface.Backtester` | The run's `backtester`, else the worker's `DEFAULT_BACKTESTER` | `quantconnect`, plus the simulator on any data source with chains |
-| Brokers (trading worker) | `trading_worker.modules.brokers.interface.BrokerPlugin` (a `trading_loop.Venue` per account mode) | The deployment's `broker`, else the worker's `DEFAULT_BROKER` | `paper` (simulated); planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
+| Brokers (trading worker) | `trading_worker.modules.brokers.interface.BrokerPlugin` (a `trading_engine.Venue` per account mode) | The deployment's `broker`, else the worker's `DEFAULT_BROKER` | `paper` (simulated); planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
 | Live data (trading worker, later) | `live_data.interface.ChainStream` | The live deployment | planned: `alpaca`, `databento`, `interactive_brokers`, `thetadata` |
 | Pricing | `pricing.interface.OptionPricer` | The strategy's configuration (`pricing.model`) | `black_scholes` |
 
@@ -138,7 +138,7 @@ A vendor (an outside company) appears in each component it supports, with one pl
 - **Historical data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator and by paper deployments) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
 - **Live data sources** stream real-time chains to live deployments. None is built yet.
 - **Backtesters** run a backtest themselves. A run's backtester key names a backtester plugin or a historical source with chains, which the simulator replays.
-- **Brokers** are accounts the trading worker's orders execute in: a `trading_loop.Venue` for paper and/or live. A broker with neither is planned.
+- **Brokers** are accounts the trading worker's orders execute in: a `trading_engine.Venue` for paper and/or live. A broker with neither is planned.
 - **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.
 
 Vendor keys are stored as plain strings, so adding a vendor needs no database migration.
@@ -170,7 +170,7 @@ The database plugin provides only connections and transactions. Each feature map
 
 ## Trading rules
 
-These are enforced in the shared strategy template (`strategies/interface.py`) and the trading loop (`packages/trading_loop`), which the backtests simulator and paper deployments share:
+These are enforced in the shared strategy template (`strategies/interface.py`) and the trading engine (`packages/trading_engine`), which the backtests simulator and paper deployments share:
 
 - **Positions trade premiums.** Strategies buy and sell option contracts, and short legs (selling to open) are allowed.
 - **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`trading/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.

@@ -15,7 +15,7 @@ from errors import VendorRequestError
 from historical_data.interface import ChainSource
 from historical_data.types import ChainRequest
 from strategies.plugin import discover_strategies
-from trading_loop import ExecutionModel, SimulatedVenue, TradingLoop
+from trading_engine import ExecutionModel, SimulatedVenue, TradingLoop
 
 # Snapshots processed between yields to the event loop, so a long replay doesn't
 # starve the worker's other runs and its lease renewals.

@@ -1,7 +1,7 @@
-"""The broker contract: an account the trading loop's orders execute in.
+"""The broker contract: an account the trading engine's orders execute in.
 
 A broker plugin is a subpackage of ``brokers`` exposing ``PLUGIN: BrokerPlugin``. For
-each account mode it supports it builds a ``trading_loop.Venue``: ``paper`` a simulated
+each account mode it supports it builds a ``trading_engine.Venue``: ``paper`` a simulated
 account over held data, ``live`` the broker's real account. A plugin with neither is
 planned: listed so the UI can show it as coming.
 """
@@ -11,7 +11,7 @@ from contextlib import AsyncExitStack
 from dataclasses import dataclass
 
 from plugin_framework import Plugin
-from trading_loop.venue import Venue
+from trading_engine.venue import Venue
 
 
 @dataclass(frozen=True, slots=True)

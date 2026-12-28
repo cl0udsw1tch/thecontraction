@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import NewType
 
 from strategies import StrategyParameters
-from trading_loop.types import EquityPoint, Fill, Statistics, TradingResult
+from trading_engine.types import EquityPoint, Fill, Statistics, TradingResult
 
 RunHandle = NewType("RunHandle", str)
 """Opaque identifier for a submitted run. Only the backtester that issued it interprets it."""
@@ -35,7 +35,7 @@ class BacktestProgress:
     error: str | None = None
 
 
-# Backtesters report what a trading loop reports.
+# Backtesters report what a trading engine reports.
 BacktestResult = TradingResult
 
 __all__ = [

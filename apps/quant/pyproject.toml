@@ -42,7 +42,7 @@ mypy_path = [
     "packages/object_store/src",
     "packages/historical_data/src",
     "packages/live_data/src",
-    "packages/trading_loop/src",
+    "packages/trading_engine/src",
     "packages/trained_models/src",
     "packages/backtest_jobs/src",
     "packages/trading_jobs/src",

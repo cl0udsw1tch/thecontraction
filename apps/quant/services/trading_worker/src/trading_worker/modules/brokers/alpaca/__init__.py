@@ -2,7 +2,7 @@
 
 Free paper-only accounts with multi-leg options orders.
 
-See docs/vendors.md. To build it, add a ``trading_loop.Venue`` adapter in this package and
+See docs/vendors.md. To build it, add a ``trading_engine.Venue`` adapter in this package and
 set ``live`` on ``PLUGIN``.
 """
 

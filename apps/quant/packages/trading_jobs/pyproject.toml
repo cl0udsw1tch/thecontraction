@@ -7,7 +7,7 @@ dependencies = [
     "quant-database",
     "quant-errors",
     "quant-market-types",
-    "quant-trading-loop",
+    "quant-trading-engine",
     "sqlalchemy[asyncio]>=2.1",
 ]
 
@@ -16,7 +16,7 @@ dependencies = [
 quant-database = { workspace = true }
 quant-errors = { workspace = true }
 quant-market-types = { workspace = true }
-quant-trading-loop = { workspace = true }
+quant-trading-engine = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

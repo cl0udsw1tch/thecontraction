@@ -1,4 +1,4 @@
-"""What a trading loop reports: fills, a daily equity curve and headline statistics."""
+"""What a trading engine reports: fills, a daily equity curve and headline statistics."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field

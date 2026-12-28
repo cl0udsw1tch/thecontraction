@@ -6,8 +6,8 @@ from typing import Self
 
 from errors import UnknownVendorError, VendorNotImplementedError
 from plugin_framework import VendorKey, VendorOption, discover
+from trading_engine.venue import Venue
 from trading_jobs.models import AccountMode
-from trading_loop.venue import Venue
 from trading_worker.modules import brokers
 
 from .interface import BrokerContext, BrokerPlugin, VenueFactory

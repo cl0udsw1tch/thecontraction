@@ -14,7 +14,7 @@ dependencies = [
     "quant-plugin-framework",
     "quant-pricing",
     "quant-strategies",
-    "quant-trading-loop",
+    "quant-trading-engine",
     "httpx>=0.29",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
@@ -36,7 +36,7 @@ quant-object-store = { workspace = true }
 quant-plugin-framework = { workspace = true }
 quant-pricing = { workspace = true }
 quant-strategies = { workspace = true }
-quant-trading-loop = { workspace = true }
+quant-trading-engine = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

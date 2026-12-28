@@ -1,4 +1,4 @@
-"""Runs claimed deployments: a strategy in the shared trading loop, its orders executed at
+"""Runs claimed deployments: a strategy in the shared trading engine, its orders executed at
 the deployment's broker.
 
 Claiming, the lease and handing deployments back are ``database.queue.LeasedWorker``'s.
@@ -24,10 +24,10 @@ from historical_data.manager import HistoricalSources
 from historical_data.types import ChainRequest
 from plugin_framework import VendorKey
 from strategies.registry import StrategyRegistry
+from trading_engine import TradingLoop, Venue
 from trading_jobs.models import AccountMode, Deployment, DeploymentId
 from trading_jobs.repository import DeploymentRepository
 from trading_jobs.results import result_record
-from trading_loop import TradingLoop, Venue
 from trading_worker.modules.brokers.manager import Brokers
 
 # Snapshots between yields to the event loop, so a replay doesn't starve lease renewals.
