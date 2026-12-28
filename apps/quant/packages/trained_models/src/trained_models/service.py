@@ -4,9 +4,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from typing import Final
 
-from core.plugins import PluginNotFoundError
-from persistence.db.interface import TransactionScope
-from persistence.storage.interface import ObjectStore
+from database.interface import TransactionScope
+from domain.plugins import PluginNotFoundError
+from object_store.interface import ObjectStore
 
 from .errors import InvalidModelError, ModelFileMismatchError, ModelNotFoundError
 from .formats.interface import ModelFormatPlugin

@@ -1,7 +1,7 @@
 """Runs claimed deployments: a strategy in the shared trading loop, its orders executed at
 the deployment's broker.
 
-Claiming, the lease and handing deployments back are ``persistence.queue.LeasedWorker``'s.
+Claiming, the lease and handing deployments back are ``database.queue.LeasedWorker``'s.
 A paper deployment replays its data source's held chains over its window as fast as it
 can, as a batch, through the broker's paper account; every ``checkpoint`` it records
 progress and results so far and checks for a stop request. A reclaimed paper deployment
@@ -16,19 +16,19 @@ from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from typing import Final
 
-from core.errors import VendorNotImplementedError
-from core.plugins import VendorKey
-from data_sources.interface import ChainSource
-from data_sources.manager import DataSources
-from data_sources.types import ChainRequest
-from deployments.models import AccountMode, Deployment, DeploymentId
-from deployments.repository import DeploymentRepository
-from deployments.results import result_record
-from persistence.db.interface import TransactionScope
-from persistence.queue import LeasedWorker, QueueOptions
-from portable.strategies.registry import StrategyRegistry
-from trading import TradingLoop, Venue
+from database.interface import TransactionScope
+from database.queue import LeasedWorker, QueueOptions
+from deployment_jobs.models import AccountMode, Deployment, DeploymentId
+from deployment_jobs.repository import DeploymentRepository
+from deployment_jobs.results import result_record
+from domain.errors import VendorNotImplementedError
+from domain.plugins import VendorKey
+from historical_data.interface import ChainSource
+from historical_data.manager import HistoricalSources
+from historical_data.types import ChainRequest
+from strategies.registry import StrategyRegistry
 from trading_engine.modules.brokers.manager import Brokers
+from trading_loop import TradingLoop, Venue
 
 # Snapshots between yields to the event loop, so a replay doesn't starve lease renewals.
 _STEPS_PER_YIELD: Final = 50
@@ -45,7 +45,7 @@ class DeploymentWorker(LeasedWorker[Deployment]):
         self,
         deployments: TransactionScope[DeploymentRepository],
         brokers: Brokers,
-        data_sources: DataSources,
+        historical_sources: HistoricalSources,
         strategies: StrategyRegistry,
         *,
         queue: QueueOptions,
@@ -55,7 +55,7 @@ class DeploymentWorker(LeasedWorker[Deployment]):
         super().__init__(deployments, queue, clock=clock)
         self._deployments = deployments
         self._brokers = brokers
-        self._data_sources = data_sources
+        self._historical_sources = historical_sources
         self._strategies = strategies
         self._options = options
 
@@ -70,7 +70,9 @@ class DeploymentWorker(LeasedWorker[Deployment]):
         venue = self._brokers.venue(broker, item.account_mode)
         if item.broker is None:
             await self.update(item.id, partial(Deployment.record_broker, broker=broker))
-        await self._replay(item, self._data_sources.chains(VendorKey(item.data_source)), venue)
+        await self._replay(
+            item, self._historical_sources.chains(VendorKey(item.data_source)), venue
+        )
 
     async def _replay(self, item: Deployment, source: ChainSource, venue: Venue) -> None:
         start, end = _window(item)

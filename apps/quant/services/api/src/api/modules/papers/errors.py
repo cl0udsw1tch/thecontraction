@@ -1,4 +1,4 @@
-from core.errors import AppError, ConflictError, InvalidRequestError, NotFoundError
+from domain.errors import AppError, ConflictError, InvalidRequestError, NotFoundError
 
 
 class PaperNotFoundError(NotFoundError):

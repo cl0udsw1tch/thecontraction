@@ -18,10 +18,10 @@ from pydantic import ValidationError
 from api.environment import APP_ROOT
 from api.settings import Settings
 from api.tables import load_tables
-from core.errors import AppError
-from persistence.db.interface import scope
-from persistence.db.manager import create_database
-from persistence.storage.manager import create_store
+from database.interface import scope
+from database.manager import create_database
+from domain.errors import AppError
+from object_store.manager import create_store
 from trained_models import git, postgres
 from trained_models.errors import InvalidModelError
 from trained_models.formats.manager import model_formats

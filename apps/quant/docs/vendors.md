@@ -16,7 +16,7 @@ Research behind the vendor choices for backtesting, underlying price data and pa
 
 ## Current decisions
 
-- **Backtest engine:** QuantConnect is a backtester plugin (`backtesters/quantconnect` in the backtests service). Its free cloud tier works for manual backtests. Driving it from our backend needs its API, which needs the Researcher tier.
+- **Backtest engine:** QuantConnect is a backtester plugin (`backtesters/quantconnect` in the backtest worker). Its free cloud tier works for manual backtests. Driving it from our backend needs its API, which needs the Researcher tier.
 - **Free testing path:**
   1. Build the local engine on [options-dataset-hist](#options-dataset-hist-github) (daily, free, no signup).
   2. Then add Alpaca for intraday trades (free signup).
@@ -193,7 +193,7 @@ Research behind the vendor choices for backtesting, underlying price data and pa
 - **Columns:** bid/ask with sizes, mark, last, volume, open interest, IV and greeks. Expired contracts are included, as is `underlying_prices.parquet` with daily OHLCV.
 - **Provenance:** a preservation mirror of Philipp Dubach's dataset, whose original went offline in 2026. Its columns match Alpha Vantage's response exactly, so it's likely an Alpha Vantage bulk pull (*inferred*): expect raw-IV outliers, and the rights to redistribute are unclear. Fine for internal testing.
 - **Not intraday.**
-- **Implemented:** the `data_sources/options_dataset_hist/` plugin streams it from the object store (`s3://bayes-broker-market-data/options-dataset-hist/`) via DuckDB. Loaded so far: **SPY 2024-01-02 to 2025-12-12** (491 trading-day snapshots; one, 2024-01-15, is a market holiday and is dropped by the join on underlying prices).
+- **Implemented:** the `historical_data/options_dataset_hist/` plugin streams it from the object store (`s3://bayes-broker-market-data/options-dataset-hist/`) via DuckDB. Loaded so far: **SPY 2024-01-02 to 2025-12-12** (491 trading-day snapshots; one, 2024-01-15, is a market holiday and is dropped by the join on underlying prices).
 
 ### DoltHub
 
@@ -261,12 +261,13 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Each vendor is a plugin in every component it supports, in `packages/data_sources/src/data_sources/<key>/`, `services/backtests/src/backtests/modules/backtesters/<key>/` or `services/trading_engine/src/trading_engine/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). A run or deployment that names a planned vendor fails with the reason.
+Each vendor is a plugin in every component it supports, in `packages/historical_data/src/historical_data/<key>/`, `packages/live_data/src/live_data/<key>/`, `services/backtest_worker/src/backtest_worker/modules/backtesters/<key>/` or `services/trading_engine/src/trading_engine/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). A run or deployment that names a planned vendor fails with the reason.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |
-| Backtesting | `backtesters/quantconnect` (runs in QuantConnect's cloud); `data_sources/options_dataset_hist` (chains for the simulator) | `thetadata`, `databento`, `massive`, `orats`, `alpha_vantage`, `dolthub`, `cutemarkets`: data sources; each becomes a `ChainSource` (a coverage plus a feed function) replayed by the simulator |
+| Backtesting | `backtesters/quantconnect` (runs in QuantConnect's cloud); `historical_data/options_dataset_hist` (chains for the simulator) | `thetadata`, `databento`, `massive`, `orats`, `alpha_vantage`, `dolthub`, `cutemarkets`: data sources; each becomes a `ChainSource` (a coverage plus a feed function) replayed by the simulator |
 | Paper trading (replaying held data) | brokers: `paper` (simulated account) | — |
+| Live data | — | live data: `thetadata`, `databento`, `alpaca`, `interactive_brokers` |
 | Live trading | — | brokers: `quantconnect`, `alpaca`, `interactive_brokers`, `tradier`, `tastytrade` |
 
 Discussed but not yet a plugin: Alpaca as a data provider, lse-data.

@@ -1,7 +1,7 @@
 # The quant Python workspace (uv): one distribution per package and service, one lockfile.
 # Shared tool configuration (ruff, mypy) lives here; run them from apps/quant/.
 [tool.uv.workspace]
-members = ["packages/*", "services/api", "services/backtests", "services/trading_engine"]
+members = ["packages/*", "services/api", "services/backtest_worker", "services/trading_engine"]
 
 [dependency-groups]
 dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]
@@ -23,28 +23,32 @@ ban-relative-imports = "parents"
 
 # Code uploaded into QuantConnect (Python 3.11): strategies and everything they import.
 [tool.ruff.per-file-target-version]
-# core/errors.py and core/json_types.py are server-side only (see bundle.py).
-"packages/core/src/core/{__init__,market,orders,plugins}.py" = "py311"
-"packages/portable/**" = "py311"
-"services/backtests/src/backtests/modules/backtesters/quantconnect/runtime/**" = "py311"
+# domain/errors.py and domain/json_types.py are server-side only (see bundle.py).
+"packages/domain/src/domain/{__init__,market,orders,plugins}.py" = "py311"
+"packages/{strategies,pricing,inference}/**" = "py311"
+"services/backtest_worker/src/backtest_worker/modules/backtesters/quantconnect/runtime/**" = "py311"
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 mypy_path = [
-    "packages/core/src",
-    "packages/portable/src",
-    "packages/persistence/src",
-    "packages/data_sources/src",
+    "packages/domain/src",
+    "packages/strategies/src",
+    "packages/pricing/src",
+    "packages/inference/src",
+    "packages/database/src",
+    "packages/object_store/src",
+    "packages/historical_data/src",
+    "packages/live_data/src",
+    "packages/trading_loop/src",
     "packages/trained_models/src",
-    "packages/backtest_runs/src",
-    "packages/trading/src",
-    "packages/deployments/src",
+    "packages/backtest_jobs/src",
+    "packages/deployment_jobs/src",
     "services/api/src",
-    "services/backtests/src",
+    "services/backtest_worker/src",
     "services/trading_engine/src",
 ]
-files = ["packages/*/src", "services/api/src", "services/backtests/src", "services/trading_engine/src"]
+files = ["packages/*/src", "services/api/src", "services/backtest_worker/src", "services/trading_engine/src"]
 # Services' modules/ folders have no __init__.py (namespace packages), so names come from src/.
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
@@ -61,5 +65,5 @@ module = ["AlgorithmImports", "run_config"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "backtests.modules.backtesters.quantconnect.runtime.*"
+module = "backtest_worker.modules.backtesters.quantconnect.runtime.*"
 disallow_subclassing_any = false

@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from api.schema_types import CommitSha, Slug
-from core.json_types import JsonObject
+from domain.json_types import JsonObject
 from trained_models.models import ModelId, ModelOrigin, ModelSpec
 
 

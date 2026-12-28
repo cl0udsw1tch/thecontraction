@@ -9,7 +9,7 @@ adding a package.
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from core.plugins import Plugin
+from domain.plugins import Plugin
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

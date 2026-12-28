@@ -14,14 +14,14 @@ from contextlib import AsyncExitStack
 from datetime import timedelta
 from functools import partial
 
-from data_sources.manager import DataSources
-from deployments import postgres
-from deployments.models import AccountMode
-from persistence.db.interface import scope
-from persistence.db.manager import create_database
-from persistence.queue import QueueOptions, WorkerId
-from persistence.storage.manager import create_store
-from portable.strategies.registry import StrategyRegistry
+from database.interface import scope
+from database.manager import create_database
+from database.queue import QueueOptions, WorkerId
+from deployment_jobs import postgres
+from deployment_jobs.models import AccountMode
+from historical_data.manager import HistoricalSources
+from object_store.manager import create_store
+from strategies.registry import StrategyRegistry
 from trading_engine.modules.brokers.manager import Brokers
 from trading_engine.modules.deployments.service import DeploymentWorker, EngineOptions
 from trading_engine.settings import Settings
@@ -53,7 +53,7 @@ async def serve(settings: Settings, *, drain: bool) -> None:
             worker = DeploymentWorker(
                 scope(database, partial(postgres.repository, account_mode=settings.account_mode)),
                 Brokers.discover(resources),
-                DataSources.discover(create_store(settings.storage_backend), resources),
+                HistoricalSources.discover(create_store(settings.storage_backend), resources),
                 StrategyRegistry(),
                 queue=queue_options(settings),
                 options=EngineOptions(

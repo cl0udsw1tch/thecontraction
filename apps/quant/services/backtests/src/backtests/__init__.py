@@ -1,1 +1,0 @@
-"""Quant's backtests service."""

@@ -21,9 +21,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import enum_column, mapper_registry, metadata
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.schema import enum_column, mapper_registry, metadata
+from database.postgres.transaction import session_of
 from trained_models.errors import ModelVersionConflictError
 from trained_models.models import ModelId, ModelOrigin, TrainedModel
 from trained_models.repository import ModelRepository

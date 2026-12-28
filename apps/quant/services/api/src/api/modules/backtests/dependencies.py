@@ -6,8 +6,8 @@ from fastapi import Depends
 
 from api.container import ContainerDep
 from api.modules.configuration.dependencies import ConfigurationServiceDep
-from backtest_runs import postgres
-from persistence.db.interface import scope
+from backtest_jobs import postgres
+from database.interface import scope
 
 from .service import BacktestService
 

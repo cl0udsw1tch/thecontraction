@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from persistence.db.interface import TransactionScope
+from database.interface import TransactionScope
 
 from .repository import HealthRepository
 

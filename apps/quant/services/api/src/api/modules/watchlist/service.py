@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from api.modules.market_history.service import normalize_ticker
 from api.modules.users.models import UserId
-from persistence.db.interface import TransactionScope
+from database.interface import TransactionScope
 
 from .errors import TickerNotTrackedError
 from .models import TrackedTicker

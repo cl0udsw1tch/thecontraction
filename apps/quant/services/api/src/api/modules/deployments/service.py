@@ -3,21 +3,21 @@ from datetime import UTC, datetime
 
 from api.modules.configuration.service import ConfigurationService
 from api.modules.users.models import UserId
-from core.errors import InvalidRequestError
-from core.plugins import VendorKey
-from data_sources.manager import DataSources
-from deployments.errors import DeploymentFinishedError, DeploymentNotFoundError
-from deployments.models import (
+from database.interface import TransactionScope
+from deployment_jobs.errors import DeploymentFinishedError, DeploymentNotFoundError
+from deployment_jobs.models import (
     AccountMode,
     Deployment,
     DeploymentDetail,
     DeploymentId,
     DeploymentStatus,
 )
-from deployments.repository import DeploymentRepository
-from persistence.db.interface import TransactionScope
-from portable.strategies.registry import StrategyRegistry
-from portable.strategies.serialization import to_json
+from deployment_jobs.repository import DeploymentRepository
+from domain.errors import InvalidRequestError
+from domain.plugins import VendorKey
+from historical_data.manager import HistoricalSources
+from strategies.registry import StrategyRegistry
+from strategies.serialization import to_json
 
 from .schemas import DeploymentCreate
 
@@ -34,12 +34,12 @@ class DeploymentService:
         self,
         repository: TransactionScope[DeploymentRepository],
         configuration: ConfigurationService,
-        data_sources: DataSources,
+        historical_sources: HistoricalSources,
         strategies: StrategyRegistry,
     ) -> None:
         self._repository = repository
         self._configuration = configuration
-        self._data_sources = data_sources
+        self._historical_sources = historical_sources
         self._strategies = strategies
 
     async def create(self, request: DeploymentCreate, created_by: UserId) -> Deployment:
@@ -49,7 +49,7 @@ class DeploymentService:
                 "Live deployments aren't available yet: they need the trading engine's safeguards"
             )
         parameters = self._strategies.validate_parameters(request.strategy, request.parameters)
-        chains = self._data_sources.chains(VendorKey(request.data_source))
+        chains = self._historical_sources.chains(VendorKey(request.data_source))
         if request.start_date is not None and request.end_date is not None:
             chains.coverage.require(
                 parameters.underlying, request.start_date, request.end_date, chains.name

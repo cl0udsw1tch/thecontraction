@@ -4,11 +4,11 @@ from collections.abc import Mapping, Sequence
 from contextlib import AsyncExitStack
 from typing import Self
 
-from core.errors import UnknownVendorError, VendorNotImplementedError
-from core.plugins import VendorKey, VendorOption, discover
-from deployments.models import AccountMode
-from trading.venue import Venue
+from deployment_jobs.models import AccountMode
+from domain.errors import UnknownVendorError, VendorNotImplementedError
+from domain.plugins import VendorKey, VendorOption, discover
 from trading_engine.modules import brokers
+from trading_loop.venue import Venue
 
 from .interface import BrokerContext, BrokerPlugin, VenueFactory
 

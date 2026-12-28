@@ -4,7 +4,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, PositiveInt, model_validator
 
 from api.modules.users.models import UserId
-from deployments.models import (
+from deployment_jobs.models import (
     AccountMode,
     DeploymentId,
     DeploymentStatus,

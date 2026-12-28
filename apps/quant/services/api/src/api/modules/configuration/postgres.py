@@ -17,9 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.modules.configuration.models import SINGLETON_ID, AppConfiguration
 from api.modules.configuration.repository import ConfigurationRepository
-from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import mapper_registry, metadata
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.schema import mapper_registry, metadata
+from database.postgres.transaction import session_of
 
 app_configuration: Final = Table(
     "app_configuration",

@@ -25,9 +25,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.modules.papers.errors import PaperAlreadyExistsError
 from api.modules.papers.models import Paper, PaperCategory, PaperId, PaperKind, SummaryBasis
 from api.modules.papers.repository import PaperRepository
-from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import enum_column, mapper_registry, metadata
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.schema import enum_column, mapper_registry, metadata
+from database.postgres.transaction import session_of
 
 paper_categories: Final = Table(
     "paper_categories",

@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.modules.watchlist.errors import TickerAlreadyTrackedError
 from api.modules.watchlist.models import TrackedTicker
 from api.modules.watchlist.repository import WatchlistRepository
-from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import mapper_registry, metadata
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.schema import mapper_registry, metadata
+from database.postgres.transaction import session_of
 
 tracked_tickers: Final = Table(
     "tracked_tickers",

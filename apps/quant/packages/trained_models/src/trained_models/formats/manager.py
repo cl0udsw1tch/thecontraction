@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 
-from core.plugins import discover, select
+from domain.plugins import discover, select
 from trained_models import formats
 
 from .interface import ModelFormatPlugin

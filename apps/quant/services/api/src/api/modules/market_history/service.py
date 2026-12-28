@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Final
 
-from core.market import ContractObservation, OptionContract
-from core.plugins import VendorKey
-from data_sources.manager import DataSources
-from data_sources.types import ContractListing, Coverage, PriceBar
+from domain.market import ContractObservation, OptionContract
+from domain.plugins import VendorKey
+from historical_data.manager import HistoricalSources
+from historical_data.types import ContractListing, Coverage, PriceBar
 
 from .errors import InvalidMarketRequestError
 
@@ -24,22 +24,24 @@ class MarketSource:
 class MarketHistoryService:
     """Historical market data for charts, from data sources that serve history."""
 
-    def __init__(self, data_sources: DataSources) -> None:
-        self._data_sources = data_sources
+    def __init__(self, historical_sources: HistoricalSources) -> None:
+        self._historical_sources = historical_sources
 
     def sources(self) -> Sequence[MarketSource]:
         return [
-            MarketSource(option.key, option.name, self._data_sources.history(option.key).coverage)
-            for option in self._data_sources.history_options()
+            MarketSource(
+                option.key, option.name, self._historical_sources.history(option.key).coverage
+            )
+            for option in self._historical_sources.history_options()
         ]
 
     async def bars(self, source: str, ticker: str, start: date, end: date) -> Sequence[PriceBar]:
         _require_range(start, end)
-        history = self._data_sources.history(VendorKey(source))
+        history = self._historical_sources.history(VendorKey(source))
         return await history.underlying_bars(normalize_ticker(ticker), start, end)
 
     async def contracts(self, source: str, ticker: str, as_of: date) -> Sequence[ContractListing]:
-        history = self._data_sources.history(VendorKey(source))
+        history = self._historical_sources.history(VendorKey(source))
         return await history.option_contracts(normalize_ticker(ticker), as_of)
 
     async def contract_history(
@@ -47,7 +49,7 @@ class MarketHistoryService:
     ) -> tuple[OptionContract, Sequence[ContractObservation]]:
         _require_range(start, end)
         contract = parse_contract(symbol)
-        history = self._data_sources.history(VendorKey(source))
+        history = self._historical_sources.history(VendorKey(source))
         return contract, await history.contract_history(contract, start, end)
 
 

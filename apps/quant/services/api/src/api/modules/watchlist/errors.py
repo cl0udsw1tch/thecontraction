@@ -1,4 +1,4 @@
-from core.errors import ConflictError, NotFoundError
+from domain.errors import ConflictError, NotFoundError
 
 
 class TickerAlreadyTrackedError(ConflictError):

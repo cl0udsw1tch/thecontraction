@@ -7,9 +7,9 @@ Research platform for measuring the efficacy of options trading strategies throu
 | Path | What it is | Docs |
 | --- | --- | --- |
 | `services/api/` | Python HTTP API (FastAPI, Python 3.12+) that owns the database schema and serves the web app: strategies, market history, papers; queues backtests and deployments. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/api/README.md](services/api/README.md)** |
-| `services/backtests/` | Python worker that claims queued backtest runs from Postgres and executes them (simulator or QuantConnect). Run any number. | **[services/backtests/README.md](services/backtests/README.md)** |
+| `services/backtest_worker/` | Python worker that claims queued backtest jobs from Postgres and runs them (simulator or QuantConnect). Run any number. | **[services/backtest_worker/README.md](services/backtest_worker/README.md)** |
 | `services/trading_engine/` | Python worker that runs deployments: paper replays of held data through a broker's paper account (our simulated one by default); live trading later. | **[services/trading_engine/README.md](services/trading_engine/README.md)** |
-| `packages/` | Python libraries the services share, in one uv workspace (`pyproject.toml`): `core` (domain types, plugins, errors), `portable` (strategies, inference, pricing; uploaded to QuantConnect), `persistence` (database and object storage), `data_sources`, `trained_models`, `backtest_runs` and `deployments` (the work queues), `trading` (the trading loop shared by backtests, paper and live). | [Layout](services/api/README.md#layout) |
+| `packages/` | Python libraries the services share, in one uv workspace (`pyproject.toml`): `domain` (market and order types, plugins, errors), `strategies`, `pricing` and `inference` (uploaded to QuantConnect), `database` (plus the work queue mechanism) and `object_store`, `historical_data` (held chains and series) and `live_data` (real-time streams), `trading_loop` (shared by backtests, paper and live), `trained_models`, and `backtest_jobs` and `deployment_jobs` (work queued for the workers, with status and results). | [Layout](services/api/README.md#layout) |
 | `services/web/` | Next.js 16 app (React 19, TypeScript, Tailwind CSS 4). Talks only to the API's HTTP API, server-side. | [Web](#web) below |
 | `docs/` | Decisions and setup: vendor research, AWS setup. | [vendors.md](docs/vendors.md), [aws.md](docs/aws.md) |
 | `papers/` | The paper library behind the Papers tab: categories, tags and a LaTeX summary per paper, imported into the database by the API. | [papers/README.md](papers/README.md) |
@@ -18,9 +18,9 @@ How the pieces connect:
 
 - **Database:** PostgreSQL 18; the API owns its schema (migrations). The web app never touches it.
 - **Market data:** Parquet files in S3 (`bayes-broker-market-data`), queried in place with DuckDB.
-- **Backtests:** the API queues a run in Postgres; backtests workers claim it and run it on the simulator (over a data source's option chains) or on QuantConnect.
+- **Backtests:** the API queues a backtest job in Postgres; backtest workers claim it and run it on the simulator (over a historical data source's option chains) or on QuantConnect.
 
-**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/api/.env`, `services/backtests/.env`, `services/trading_engine/.env` and `services/web/.env`, never in global config such as `~/.aws`.
+**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/api/.env`, `services/backtest_worker/.env`, `services/trading_engine/.env` and `services/web/.env`, never in global config such as `~/.aws`.
 
 ## Web
 

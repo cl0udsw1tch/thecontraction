@@ -4,7 +4,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, PositiveInt, model_validator
 
 from api.modules.users.models import UserId
-from backtest_runs.models import BacktestRunId, BacktestStatus, EquityPointJson, FillJson
+from backtest_jobs.models import BacktestRunId, BacktestStatus, EquityPointJson, FillJson
 
 
 class BacktestCreate(BaseModel):

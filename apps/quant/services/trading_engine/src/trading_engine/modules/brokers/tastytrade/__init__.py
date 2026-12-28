@@ -2,7 +2,7 @@
 
 Cert sandbox that resets daily; fills at mid.
 
-See docs/vendors.md. To build it, add a ``trading.Venue`` adapter in this package and
+See docs/vendors.md. To build it, add a ``trading_loop.Venue`` adapter in this package and
 set ``live`` on ``PLUGIN``.
 """
 

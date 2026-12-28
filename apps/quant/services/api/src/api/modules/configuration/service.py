@@ -1,5 +1,5 @@
 from api.modules.users.models import UserId
-from persistence.db.interface import TransactionScope
+from database.interface import TransactionScope
 
 from .models import AppConfiguration
 from .repository import ConfigurationRepository

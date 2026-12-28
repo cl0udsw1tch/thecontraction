@@ -5,10 +5,10 @@ from fastapi import Depends, Request
 
 from api.modules.auth.interface import Authenticator
 from api.settings import Settings
-from data_sources.manager import DataSources
-from persistence.db.interface import Database
-from persistence.storage.interface import ObjectStore
-from portable.strategies.registry import StrategyRegistry
+from database.interface import Database
+from historical_data.manager import HistoricalSources
+from object_store.interface import ObjectStore
+from strategies.registry import StrategyRegistry
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +19,7 @@ class Container:
     settings: Settings
     database: Database
     store: ObjectStore
-    data_sources: DataSources
+    historical_sources: HistoricalSources
     strategies: StrategyRegistry
     authenticator: Authenticator
 

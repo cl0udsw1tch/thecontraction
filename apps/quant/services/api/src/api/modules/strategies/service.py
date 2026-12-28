@@ -5,13 +5,13 @@ from datetime import UTC, date, datetime, time
 from typing import Final
 from zoneinfo import ZoneInfo
 
-from core.json_types import JsonObject, JsonValue
-from core.market import OptionContract
-from core.plugins import VendorKey
-from data_sources.manager import DataSources
-from portable.strategies.analysis import Analysis, BayesianStrategy
-from portable.strategies.registry import StrategyRegistry
-from portable.strategies.serialization import to_json
+from domain.json_types import JsonObject, JsonValue
+from domain.market import OptionContract
+from domain.plugins import VendorKey
+from historical_data.manager import HistoricalSources
+from strategies.analysis import Analysis, BayesianStrategy
+from strategies.registry import StrategyRegistry
+from strategies.serialization import to_json
 
 from .errors import InvalidAnalysisRequestError
 
@@ -48,8 +48,8 @@ class StrategyDescriptor:
 class StrategyService:
     """Strategies as the UI sees them: listed, described, and analysed over history."""
 
-    def __init__(self, data_sources: DataSources, registry: StrategyRegistry) -> None:
-        self._data_sources = data_sources
+    def __init__(self, historical_sources: HistoricalSources, registry: StrategyRegistry) -> None:
+        self._historical_sources = historical_sources
         self._registry = registry
 
     def all(self) -> Sequence[StrategyDescriptor]:
@@ -83,7 +83,7 @@ class StrategyService:
         strategy = self._registry.get(key)(parameters)
         if not isinstance(strategy, BayesianStrategy):
             raise InvalidAnalysisRequestError(f"{key} can't be analysed")
-        history = self._data_sources.history(VendorKey(strategy.data_source))
+        history = self._historical_sources.history(VendorKey(strategy.data_source))
         observations = await history.contract_history(
             strategy.contract, strategy.history_start(start), end
         )

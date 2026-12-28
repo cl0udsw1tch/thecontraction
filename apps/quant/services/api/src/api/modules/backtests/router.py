@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from api.modules.users.dependencies import CurrentUser
-from backtest_runs.models import BacktestRunId
+from backtest_jobs.models import BacktestRunId
 
 from .dependencies import BacktestServiceDep
 from .schemas import BacktestCreate, BacktestRunDetailRead, BacktestRunRead
@@ -17,7 +17,7 @@ async def create_backtest(
     user: CurrentUser,
     backtests: BacktestServiceDep,
 ) -> BacktestRunRead:
-    """Queue a run; a backtests worker claims and executes it. Poll it for status."""
+    """Queue a run; a backtest worker claims and runs it. Poll it for status."""
     return BacktestRunRead.model_validate(await backtests.create(body, created_by=user.id))
 
 

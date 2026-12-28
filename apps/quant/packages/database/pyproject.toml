@@ -1,0 +1,22 @@
+[project]
+name = "quant-database"
+version = "0.1.0"
+description = "The database component (plugins: postgres): transactions, repository scopes, and queue.py, the claim-and-lease work queue kept in database rows."
+requires-python = ">=3.12"
+dependencies = [
+    "quant-domain",
+    "asyncpg>=0.32",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "sqlalchemy[asyncio]>=2.1",
+]
+
+[tool.uv.sources]
+quant-domain = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/database"]

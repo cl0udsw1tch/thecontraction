@@ -10,7 +10,7 @@ from pydantic import Field, PositiveFloat, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 import trading_engine.environment  # noqa: F401  (loads services/trading_engine/.env)
-from deployments.models import AccountMode
+from deployment_jobs.models import AccountMode
 
 
 def _default_worker_id() -> str:

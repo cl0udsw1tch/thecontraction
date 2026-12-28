@@ -10,7 +10,7 @@ from .service import StrategyService
 
 
 def get_strategy_service(container: ContainerDep) -> StrategyService:
-    return StrategyService(container.data_sources, container.strategies)
+    return StrategyService(container.historical_sources, container.strategies)
 
 
 StrategyServiceDep = Annotated[StrategyService, Depends(get_strategy_service)]

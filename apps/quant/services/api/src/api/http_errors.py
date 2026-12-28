@@ -3,7 +3,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from core.errors import (
+from domain.errors import (
     ConflictError,
     CoverageError,
     InvalidRequestError,

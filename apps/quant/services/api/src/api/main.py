@@ -18,10 +18,10 @@ from api.modules.users.router import router as users_router
 from api.modules.watchlist.router import router as watchlist_router
 from api.settings import Settings
 from api.tables import load_tables
-from data_sources.manager import DataSources
-from persistence.db.manager import create_database
-from persistence.storage.manager import create_store
-from portable.strategies.registry import StrategyRegistry
+from database.manager import create_database
+from historical_data.manager import HistoricalSources
+from object_store.manager import create_store
+from strategies.registry import StrategyRegistry
 
 
 @asynccontextmanager
@@ -33,12 +33,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         # Vendor clients register on ``resources`` and are closed on shutdown.
         async with AsyncExitStack() as resources:
-            data_sources = DataSources.discover(store, resources)
+            historical_sources = HistoricalSources.discover(store, resources)
             app.state.container = Container(
                 settings=settings,
                 database=database,
                 store=store,
-                data_sources=data_sources,
+                historical_sources=historical_sources,
                 strategies=StrategyRegistry(),
                 authenticator=create_authenticator(settings.auth_backend),
             )

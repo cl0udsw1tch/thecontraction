@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.modules.users.errors import EmailAlreadyRegisteredError
 from api.modules.users.models import User, UserId
 from api.modules.users.repository import UserRepository
-from persistence.db.interface import Transaction
-from persistence.db.postgres.schema import created_at_column, mapper_registry, metadata
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.schema import created_at_column, mapper_registry, metadata
+from database.postgres.transaction import session_of
 
 users: Final = Table(
     "users",

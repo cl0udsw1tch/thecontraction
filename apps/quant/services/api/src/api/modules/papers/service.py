@@ -2,8 +2,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from persistence.db.interface import TransactionScope
-from persistence.storage.interface import ObjectStore
+from database.interface import TransactionScope
+from object_store.interface import ObjectStore
 
 from .download import download
 from .errors import (

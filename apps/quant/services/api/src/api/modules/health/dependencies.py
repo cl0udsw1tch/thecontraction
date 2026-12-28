@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Depends
 
 from api.container import ContainerDep
-from persistence.db.interface import scope
+from database.interface import scope
 
 from . import postgres
 from .service import HealthService

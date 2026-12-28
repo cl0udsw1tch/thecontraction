@@ -3,9 +3,9 @@ quotes (the same execution model as the backtests simulator). Paper deployments 
 unless they name another broker.
 """
 
-from trading.execution import ExecutionModel
-from trading.venue import SimulatedVenue
 from trading_engine.modules.brokers.interface import BrokerContext, BrokerPlugin
+from trading_loop.execution import ExecutionModel
+from trading_loop.venue import SimulatedVenue
 
 
 def _paper(_: BrokerContext) -> SimulatedVenue:

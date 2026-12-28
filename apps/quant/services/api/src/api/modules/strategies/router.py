@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from api.modules.users.dependencies import CurrentUser
-from portable.strategies.registry import UnknownStrategyError
+from strategies.registry import UnknownStrategyError
 
 from .dependencies import StrategyServiceDep
 from .errors import StrategyNotFoundError

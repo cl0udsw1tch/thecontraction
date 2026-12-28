@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from api.modules.users.dependencies import CurrentUser
-from deployments.models import DeploymentId
+from deployment_jobs.models import DeploymentId
 
 from .dependencies import DeploymentServiceDep
 from .schemas import DeploymentCreate, DeploymentDetailRead, DeploymentRead

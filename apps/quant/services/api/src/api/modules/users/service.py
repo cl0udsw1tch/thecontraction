@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from persistence.db.interface import TransactionScope
+from database.interface import TransactionScope
 
 from .errors import UserNotFoundError
 from .models import User, UserId

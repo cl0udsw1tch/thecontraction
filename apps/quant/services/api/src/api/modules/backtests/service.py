@@ -2,18 +2,18 @@ from collections.abc import Sequence
 
 from api.modules.configuration.service import ConfigurationService
 from api.modules.users.models import UserId
-from backtest_runs.errors import BacktestRunNotFoundError
-from backtest_runs.models import BacktestRun, BacktestRunDetail, BacktestRunId, BacktestStatus
-from backtest_runs.repository import BacktestRepository
-from persistence.db.interface import TransactionScope
-from portable.strategies.registry import StrategyRegistry
-from portable.strategies.serialization import to_json
+from backtest_jobs.errors import BacktestRunNotFoundError
+from backtest_jobs.models import BacktestRun, BacktestRunDetail, BacktestRunId, BacktestStatus
+from backtest_jobs.repository import BacktestRepository
+from database.interface import TransactionScope
+from strategies.registry import StrategyRegistry
+from strategies.serialization import to_json
 
 from .schemas import BacktestCreate
 
 
 class BacktestService:
-    """Queues backtest runs and reads them back. The backtests service executes them:
+    """Queues backtest runs and reads them back. The backtest workers run them:
     its workers claim queued runs from the database, so nothing runs in the API."""
 
     def __init__(

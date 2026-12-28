@@ -7,8 +7,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.modules.health.repository import HealthRepository
-from persistence.db.interface import Transaction
-from persistence.db.postgres.transaction import session_of
+from database.interface import Transaction
+from database.postgres.transaction import session_of
 
 
 class PostgresHealthRepository(HealthRepository):
