@@ -73,7 +73,8 @@ services:
       dockerfile: apps/journal/services/render/lambda/Dockerfile
       target: dev
     ports:
-      - "4000:4000"
+      # host port for debugging only; journal-api uses journal-render:4000 inside the network
+      - "${JOURNAL_RENDER_PORT:-4001}:4000"
     environment:
       PORT: 4000
       HOST: 0.0.0.0
