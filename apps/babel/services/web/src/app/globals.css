@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "@thecontraction/ui/palette-reset.css";
+@import "@thecontraction/ui/theme.css";
+
+/* Colors come from @thecontraction/ui: palette-reset.css removes Tailwind's default palette, so use its semantic tokens. */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent/70;
+  }
+}

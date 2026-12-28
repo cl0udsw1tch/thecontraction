@@ -7,6 +7,13 @@
     "apps/journal/services/web",
     "apps/journal/services/render/lambda",
     "apps/quant/services/web",
+    "apps/babel/contracts",
+    "apps/babel/packages/db",
+    "apps/babel/packages/blobs",
+    "apps/babel/services/api",
+    "apps/babel/services/web",
+    "apps/paper-renderer/services/api",
+    "apps/paper-renderer/services/web",
     "packages/ui"
   ],
   "scripts": {
