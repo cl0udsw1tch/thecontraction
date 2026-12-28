@@ -96,10 +96,10 @@ src/
     │   ├── manager.py          Brokers: key → broker
     │   └── alpaca/, tradier/, …   Planned plugins (declared, not built)
     │
-    ├── users/  configuration/  backtesting/  paper_trading/  health/  watchlist/   ── Feature modules
+    ├── users/  configuration/  backtests/  deployments/  health/  watchlist/   ── Feature modules
     ├── papers/                 The paper library (categories, tags, summaries) imported from the repo's papers/ folder; archived PDFs in the object store
-    ├── models/                 Trained model files in the object store, with format plugins (formats/) and provenance in Postgres
-    ├── market/                 Historical series for charts: bars, contracts, contract history
+    ├── trained_models/         Trained model files in the object store, with format plugins (formats/) and provenance in Postgres
+    ├── market_history/         Historical series for charts: bars, contracts, contract history
     └── strategies/             Strategies for the UI: list, describe, analyse over a contract's history
 ```
 
@@ -131,14 +131,14 @@ A vendor (an outside company) appears in each component it supports, with one pl
 
 - **Data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
 - **Backtesters** run a backtest themselves. The configured backtest key names a backtester plugin or a data source with chains, which the simulator replays.
-- **Brokers** deploy algorithms against a paper account. A broker without a `factory` is planned.
+- **Brokers** deploy strategies against a paper account. A broker without a `factory` is planned.
 - **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.
 
 Vendor keys are stored as plain strings, so adding a vendor needs no database migration.
 
 ## Feature modules
 
-`users`, `configuration`, `backtesting`, `paper_trading`, `health`, `watchlist`, `papers` and `models` share one anatomy:
+`users`, `configuration`, `backtests`, `deployments`, `health`, `watchlist`, `papers` and `trained_models` share one anatomy:
 
 | File | Holds |
 | --- | --- |
@@ -159,13 +159,13 @@ The database plugin provides only connections and transactions. Each feature map
 - **External calls live only in plugin packages** (`data_sources/`, `backtesters/`, `brokers/`, `storage/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
-- **Algorithms never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `portable/` and what it imports (`core/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
+- **Strategies never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `portable/` and what it imports (`core/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 
-These are enforced in the shared algorithm template (`portable/strategies/interface.py`) and the simulator (`backtesters/simulator/`):
+These are enforced in the shared strategy template (`portable/strategies/interface.py`) and the simulator (`backtesters/simulator/`):
 
-- **Positions trade premiums.** Algorithms buy and sell option contracts, and short legs (selling to open) are allowed.
+- **Positions trade premiums.** Strategies buy and sell option contracts, and short legs (selling to open) are allowed.
 - **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`backtesters/simulator/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
 - **Nothing is held through expiry, and nothing is ever exercised.** Every trade is closed at market on its expiry day, whatever the strategy's own rules say. If it can't be closed because quotes are missing, it's settled without exercising: long legs lapse worthless, and short legs are assigned at intrinsic value (a counterparty's exercise can't be refused). This is logged.
 - **Fills cross the spread by default** (buy at the ask, sell at the bid), plus a per-contract commission.
@@ -177,7 +177,7 @@ These are enforced in the shared algorithm template (`portable/strategies/interf
 
 A strategy is a plugin: a subpackage of `portable/strategies/` exposing `PLUGIN = strategy_plugin(MyStrategy)`. Backtesters, QuantConnect's runtime and the API discover it automatically, the API including a JSON schema for its parameters.
 
-**Configured algorithms.** An algorithm plus its entire configuration is a fixed algorithm, identified by a **fingerprint**: a SHA-256 over the algorithm's key and version and the canonical JSON of the configuration (`portable/strategies/fingerprint.py`). Change any setting and the fingerprint changes. A configured algorithm will become an immutable record once committed from the (planned) creation page.
+**Configured strategies.** A strategy plus its entire configuration is a fixed strategy, identified by a **fingerprint**: a SHA-256 over the strategy's key and version and the canonical JSON of the configuration (`portable/strategies/fingerprint.py`). Change any setting and the fingerprint changes. A configured strategy will become an immutable record once committed from the (planned) creation page.
 
 ## Extending
 

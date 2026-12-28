@@ -10,7 +10,7 @@ export const equationSchema = z.object({ label: z.string(), latex: z.string() })
 
 export const jsonObjectSchema = z.record(z.string(), z.unknown());
 
-export const algorithmSchema = z.object({
+export const strategySchema = z.object({
   key: z.string(),
   name: z.string(),
   description: z.string(),
@@ -20,8 +20,8 @@ export const algorithmSchema = z.object({
   parameters_schema: jsonObjectSchema,
   defaults: jsonObjectSchema,
 });
-export type Algorithm = z.infer<typeof algorithmSchema>;
-export const algorithmListSchema = z.array(algorithmSchema);
+export type Strategy = z.infer<typeof strategySchema>;
+export const strategyListSchema = z.array(strategySchema);
 
 export const coverageSchema = z.object({
   underlyings: z.array(z.string()).nullable(),
@@ -128,7 +128,7 @@ const decisionSchema = z.enum(["buy", "sell", "hold"]);
 export type Decision = z.infer<typeof decisionSchema>;
 
 export const analysisSchema = z.object({
-  algorithm: z.string(),
+  strategy: z.string(),
   fingerprint: z.string(),
   source: z.string(),
   contract: contractSchema,

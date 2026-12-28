@@ -22,7 +22,7 @@ dependencies = [
 bayes-broker-register-user = "modules.users.cli:main"
 bayes-broker-aws = "modules.storage.s3.cli:main"
 bayes-broker-import-papers = "modules.papers.cli:main"
-bayes-broker-models = "modules.models.cli:main"
+bayes-broker-models = "modules.trained_models.cli:main"
 
 [dependency-groups]
 dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]

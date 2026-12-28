@@ -21,8 +21,8 @@ export default function Home() {
           Backtest and paper-trade options strategies, then compare how each scheme actually performs.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/algorithms" className={buttonVariants()}>
-            Algorithms
+          <Link href="/strategies" className={buttonVariants()}>
+            Strategies
           </Link>
           <Link href="/history" className={buttonVariants({ variant: "outline" })}>
             History

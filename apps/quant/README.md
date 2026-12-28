@@ -42,8 +42,8 @@ The app runs at <http://localhost:3000>. The home page shows whether the backend
 
 | Route | What it shows |
 | --- | --- |
-| `/algorithms` | Every algorithm in the backend's registry, by name. |
-| `/algorithms/[key]` | One algorithm. A Bayesian one gets the analysis workbench: its chart over a contract's history (mock or real data), the decision at the current tick (premium, MAP forecast, forecast σ, buy/sell/hold, state estimates, fingerprint), its configuration, and its equations. Drag across the chart to set the prior window; click a bar to make it the current tick. Others show their default configuration. |
+| `/strategies` | Every strategy in the backend's registry, by name. |
+| `/strategies/[key]` | One strategy. A Bayesian one gets the analysis workbench: its chart over a contract's history (mock or real data), the decision at the current tick (premium, MAP forecast, forecast σ, buy/sell/hold, state estimates, fingerprint), its configuration, and its equations. Drag across the chart to set the prior window; click a bar to make it the current tick. Others show their default configuration. |
 | `/history` | One price chart per tracked ticker, each with its own data source and range. Track and untrack tickers here. |
 | `/papers` | The paper library, grouped by category, with a tag filter. A paper with a summary or a PDF opens its page; one without opens its link. |
 | `/papers/[id]` | A paper: its summary of the key mathematical results (LaTeX), the PDF in a frame (our archived copy from the object store, or a PDF its links lead to), and its links. |
@@ -57,7 +57,7 @@ Every chart takes range presets, zoom (shrink/expand around the centre), pan, an
 - **Client Components** read through `/api/*` (`src/app/api/[...path]/route.ts`), a Route Handler proxy that adds the server-side credentials, so neither the backend URL nor the user id reaches the browser. Route Handlers are used rather than Server Actions because actions run one at a time per client, and charts load in parallel.
 - **Mutations** (tracking a ticker) are Server Actions that call `refresh()`.
 - **Everything is validated with Zod.** Every response is parsed against its schema in `src/lib/api/schemas.ts` (types are inferred from these, not written by hand), and forms validate before anything is sent.
-- **Algorithm configuration forms are generated.** `src/lib/parameters.ts` turns the JSON Schema the backend publishes for an algorithm's parameters into both the form and its Zod validator, so a new algorithm or parameter needs no frontend change. A handful of conventional paths (`instrument.contract`, `data.source`, `forecast.horizon_steps`, `schedule.weekdays`) get richer controls in the workbench. Rules the schema can't express (such as `horizon_steps` between 1 and 3) are checked by the backend, whose message is shown under the chart.
+- **Strategy configuration forms are generated.** `src/lib/parameters.ts` turns the JSON Schema the backend publishes for a strategy's parameters into both the form and its Zod validator, so a new strategy or parameter needs no frontend change. A handful of conventional paths (`instrument.contract`, `data.source`, `forecast.horizon_steps`, `schedule.weekdays`) get richer controls in the workbench. Rules the schema can't express (such as `horizon_steps` between 1 and 3) are checked by the backend, whose message is shown under the chart.
 
 ### Scripts
 
@@ -73,13 +73,13 @@ Every chart takes range presets, zoom (shrink/expand around the centre), pan, an
 ```
 services/frontend/src/
 ├── app/                    # Routes (App Router)
-│   ├── algorithms/         # /algorithms and /algorithms/[key]
+│   ├── strategies/         # /strategies and /strategies/[key]
 │   ├── history/            # /history, plus its Server Actions
 │   ├── papers/             # /papers and the reader at /papers/[id]
 │   ├── api/[...path]/      # Proxy to the backend for client-side reads
 │   └── ui/                 # Component showcase at /ui
 ├── components/
-│   ├── algorithms/         # Analysis workbench, chart, readout, generated parameter form
+│   ├── strategies/         # Analysis workbench, chart, readout, generated parameter form
 │   ├── charts/             # Chart.js theme, range controls, price chart
 │   ├── history/            # Ticker chart card, track form
 │   ├── papers/             # Paper card, PDF reader
@@ -129,4 +129,4 @@ Connection URL for `backend/.env`: `postgresql+asyncpg://<your macOS username>@l
 
 ## Backend
 
-See **[services/backend/README.md](services/backend/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or algorithm, configuration, and the trading rules.
+See **[services/backend/README.md](services/backend/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or strategy, configuration, and the trading rules.

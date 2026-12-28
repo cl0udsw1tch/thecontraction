@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-from modules.market.schemas import ContractRead
+from modules.market_history.schemas import ContractRead
 
 from .service import AnalysisReport
 
@@ -52,7 +52,7 @@ class StateEstimateRead(BaseModel):
 
 
 class AnalysisRead(BaseModel):
-    algorithm: str
+    strategy: str
     fingerprint: str
     source: str
     contract: ContractRead
@@ -72,7 +72,7 @@ class AnalysisRead(BaseModel):
     def of(cls, report: AnalysisReport) -> "AnalysisRead":
         a = report.analysis
         return cls(
-            algorithm=report.algorithm,
+            strategy=report.strategy,
             fingerprint=report.fingerprint,
             source=report.source,
             contract=ContractRead.of(report.contract),
@@ -97,7 +97,7 @@ class EquationRead(BaseModel):
     latex: str
 
 
-class AlgorithmRead(BaseModel):
+class StrategyRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     key: str

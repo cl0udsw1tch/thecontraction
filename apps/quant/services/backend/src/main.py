@@ -7,18 +7,18 @@ from container import Container
 from http_errors import register_exception_handlers
 from modules.auth.manager import create_authenticator
 from modules.backtesters.manager import Backtesters
-from modules.backtesting.router import router as backtesting_router
+from modules.backtests.router import router as backtesting_router
 from modules.brokers.manager import Brokers
 from modules.configuration.router import router as configuration_router
 from modules.data_sources.manager import DataSources
 from modules.db.manager import create_database
+from modules.deployments.router import router as paper_trading_router
 from modules.health.router import router as health_router
-from modules.market.router import router as market_router
-from modules.models.router import router as models_router
-from modules.paper_trading.router import router as paper_trading_router
+from modules.market_history.router import router as market_router
 from modules.papers.router import router as papers_router
 from modules.storage.manager import create_store
 from modules.strategies.router import router as strategies_router
+from modules.trained_models.router import router as models_router
 from modules.users.router import router as users_router
 from modules.watchlist.router import router as watchlist_router
 from portable.strategies.registry import StrategyRegistry

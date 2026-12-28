@@ -25,7 +25,7 @@ export function NavLink({ href, children }: NavLinkProps) {
 
 function ActiveNavLink({ href, children }: NavLinkProps) {
   const pathname = usePathname();
-  // Sections stay highlighted on their nested pages (/algorithms/kalman_filter).
+  // Sections stay highlighted on their nested pages (/strategies/kalman_filter).
   const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (

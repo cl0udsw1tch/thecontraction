@@ -69,7 +69,7 @@ class QuantConnectBacktester(Backtester):
 
     @override
     async def submit(self, spec: BacktestSpec) -> RunHandle:
-        project_name = f"bayes-broker/{spec.algorithm_key}"
+        project_name = f"bayes-broker/{spec.strategy_key}"
         # Runs of one algorithm share a project, and each run rewrites run_config.py.
         # Hold the lock from upload until compile snapshots the files so a concurrent
         # submission can't swap in its config first. (Process-local: a multi-worker

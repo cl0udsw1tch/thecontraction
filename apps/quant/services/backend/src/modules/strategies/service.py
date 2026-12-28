@@ -20,8 +20,8 @@ _NEW_YORK: Final = ZoneInfo("America/New_York")
 
 @dataclass(frozen=True, slots=True)
 class AnalysisReport:
-    algorithm: str
-    fingerprint: str  # Identity of this algorithm under this exact configuration.
+    strategy: str
+    fingerprint: str  # Identity of this strategy under this exact configuration.
     source: str
     contract: OptionContract
     analysis: Analysis
@@ -80,17 +80,17 @@ class StrategyService:
         if end <= start:
             raise InvalidAnalysisRequestError("end must be after start")
         parameters = self._registry.validate_parameters(key, raw_parameters)
-        algorithm = self._registry.get(key)(parameters)
-        if not isinstance(algorithm, BayesianStrategy):
+        strategy = self._registry.get(key)(parameters)
+        if not isinstance(strategy, BayesianStrategy):
             raise InvalidAnalysisRequestError(f"{key} can't be analysed")
-        history = self._data_sources.history(VendorKey(algorithm.data_source))
+        history = self._data_sources.history(VendorKey(strategy.data_source))
         observations = await history.contract_history(
-            algorithm.contract, algorithm.history_start(start), end
+            strategy.contract, strategy.history_start(start), end
         )
         if len(observations) < 3:
             raise InvalidAnalysisRequestError(
-                f"{algorithm.data_source} has too little data for "
-                f"{algorithm.contract.symbol} between {start} and {end}"
+                f"{strategy.data_source} has too little data for "
+                f"{strategy.contract.symbol} between {start} and {end}"
             )
         until = (
             datetime.combine(current, time.max, _NEW_YORK).astimezone(UTC)
@@ -99,16 +99,16 @@ class StrategyService:
         )
         try:
             # CPU-bound: off the event loop, so other requests aren't blocked meanwhile.
-            analysis = await asyncio.to_thread(algorithm.analyze, observations, until)
+            analysis = await asyncio.to_thread(strategy.analyze, observations, until)
         except ValueError as error:
             raise InvalidAnalysisRequestError(str(error)) from error
         # Show the requested range, widened to include the prior window.
         first = min(start, analysis.prior_start.date())
         visible = tuple(point for point in analysis.points if point.time.date() >= first)
         return AnalysisReport(
-            algorithm=key,
+            strategy=key,
             fingerprint=self._registry.fingerprint(key, parameters),
-            source=algorithm.data_source,
-            contract=algorithm.contract,
+            source=strategy.data_source,
+            contract=strategy.contract,
             analysis=replace(analysis, points=visible),
         )

@@ -21,11 +21,11 @@ export type AnalysisRequest = z.infer<typeof analysisRequestSchema>;
 
 const segment = encodeURIComponent;
 
-export function analyze(algorithm: string, request: AnalysisRequest, signal?: AbortSignal) {
+export function analyze(strategy: string, request: AnalysisRequest, signal?: AbortSignal) {
   const { current, ...body } = analysisRequestSchema.parse(request);
   return apiSend(
     "POST",
-    `/algorithms/${segment(algorithm)}/analysis`,
+    `/strategies/${segment(strategy)}/analysis`,
     current === null ? body : { ...body, current },
     analysisSchema,
     signal,
@@ -34,13 +34,13 @@ export function analyze(algorithm: string, request: AnalysisRequest, signal?: Ab
 
 export function underlyingBars(source: string, ticker: string, range: DateRange, signal?: AbortSignal) {
   const query = new URLSearchParams(range);
-  return apiGet(`/market/${segment(source)}/tickers/${segment(ticker)}/bars?${query}`, priceBarListSchema, signal);
+  return apiGet(`/market-history/${segment(source)}/tickers/${segment(ticker)}/bars?${query}`, priceBarListSchema, signal);
 }
 
 export function contractListings(source: string, ticker: string, asOf: string, signal?: AbortSignal) {
   const query = new URLSearchParams({ as_of: asOf });
   return apiGet(
-    `/market/${segment(source)}/tickers/${segment(ticker)}/contracts?${query}`,
+    `/market-history/${segment(source)}/tickers/${segment(ticker)}/contracts?${query}`,
     contractListingListSchema,
     signal,
   );

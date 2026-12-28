@@ -10,7 +10,7 @@ DeploymentHandle = NewType("DeploymentHandle", str)
 """Opaque identifier for a deployment. Only the broker that issued it interprets it."""
 
 
-class DeploymentStatus(StrEnum):
+class BrokerStatus(StrEnum):
     RUNNING = "running"
     STOPPED = "stopped"
     FAILED = "failed"
@@ -19,12 +19,12 @@ class DeploymentStatus(StrEnum):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DeploymentSpec:
     name: str
-    algorithm_key: str
+    strategy_key: str
     parameters: StrategyParameters
     initial_cash: int
 
 
 @dataclass(frozen=True, slots=True)
 class DeploymentProgress:
-    status: DeploymentStatus
+    status: BrokerStatus
     error: str | None = None

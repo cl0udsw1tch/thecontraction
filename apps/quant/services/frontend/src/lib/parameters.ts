@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// An algorithm's parameters are described by the JSON Schema the backend derives from
+// A strategy's parameters are described by the JSON Schema the backend derives from
 // its parameters dataclass. The frontend builds both the form and its Zod validator from
-// that schema, so a new algorithm, or a new parameter, needs no frontend changes.
+// that schema, so a new strategy, or a new parameter, needs no frontend changes.
 
 export type JsonObject = Record<string, unknown>;
 

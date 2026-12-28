@@ -43,7 +43,7 @@ def build_bundle(spec: BacktestSpec) -> Mapping[str, str]:
 
 def _render_run_config(spec: BacktestSpec) -> str:
     run = {
-        "strategy": spec.algorithm_key,
+        "strategy": spec.strategy_key,
         "parameters": to_json(spec.parameters),
         "start": spec.start.isoformat(),
         "end": spec.end.isoformat(),

@@ -28,7 +28,7 @@ export default function HistoryPage() {
 async function TrackedTickers() {
   const [tracked, sources] = await Promise.all([
     backendFetch("/watchlist", trackedTickerListSchema),
-    backendFetch("/market/sources", marketSourceListSchema),
+    backendFetch("/market-history/sources", marketSourceListSchema),
   ]);
 
   if (tracked.length === 0) {

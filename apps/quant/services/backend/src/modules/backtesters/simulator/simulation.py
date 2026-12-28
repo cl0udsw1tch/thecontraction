@@ -37,7 +37,7 @@ class BacktestSimulation:
     """
 
     def __init__(self, spec: BacktestSpec, execution: ExecutionModel) -> None:
-        strategy_type = discover_strategies()[spec.algorithm_key]
+        strategy_type = discover_strategies()[spec.strategy_key]
         self._strategy: Strategy[Any] = strategy_type(spec.parameters)
         self._universe = self._strategy.universe()
         self._spec = spec

@@ -11,7 +11,7 @@ export function SiteHeader() {
         </Link>
         <nav className="-mr-6 flex min-w-0 items-center gap-1 overflow-x-auto pr-6 [scrollbar-width:none]">
           <NavLink href="/">Overview</NavLink>
-          <NavLink href="/algorithms">Algorithms</NavLink>
+          <NavLink href="/strategies">Strategies</NavLink>
           <NavLink href="/history">History</NavLink>
           <NavLink href="/papers">Papers</NavLink>
           <NavLink href="/ui">Components</NavLink>

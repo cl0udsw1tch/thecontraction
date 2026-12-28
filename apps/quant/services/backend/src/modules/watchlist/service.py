@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 from modules.db.interface import TransactionScope
-from modules.market.service import normalize_ticker
+from modules.market_history.service import normalize_ticker
 from modules.users.models import UserId
 
 from .errors import TickerNotTrackedError

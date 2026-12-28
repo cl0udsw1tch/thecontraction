@@ -13,8 +13,8 @@ import hashlib
 from .serialization import canonical_json
 
 
-def fingerprint(algorithm_key: str, version: str, parameters: object) -> str:
+def fingerprint(strategy_key: str, version: str, parameters: object) -> str:
     payload = canonical_json(
-        {"algorithm": algorithm_key, "version": version, "parameters": parameters}
+        {"algorithm": strategy_key, "version": version, "parameters": parameters}
     )
     return hashlib.sha256(payload.encode()).hexdigest()

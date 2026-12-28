@@ -21,7 +21,7 @@ class RunStatus(StrEnum):
 @dataclass(frozen=True, slots=True, kw_only=True)
 class BacktestSpec:
     name: str
-    algorithm_key: str
+    strategy_key: str
     parameters: StrategyParameters
     start: date
     end: date

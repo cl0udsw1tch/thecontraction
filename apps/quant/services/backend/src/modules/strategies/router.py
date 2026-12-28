@@ -5,26 +5,26 @@ from portable.strategies.registry import UnknownStrategyError
 
 from .dependencies import StrategyServiceDep
 from .errors import StrategyNotFoundError
-from .schemas import AlgorithmRead, AnalysisRead, AnalysisRequest
+from .schemas import AnalysisRead, AnalysisRequest, StrategyRead
 
-router = APIRouter(prefix="/algorithms")
-
-
-@router.get("", tags=["algorithms"])
-async def list_algorithms(_: CurrentUser, strategies: StrategyServiceDep) -> list[AlgorithmRead]:
-    return [AlgorithmRead.model_validate(strategy) for strategy in strategies.all()]
+router = APIRouter(prefix="/strategies", tags=["strategies"])
 
 
-@router.get("/{key}", tags=["algorithms"])
-async def read_algorithm(key: str, _: CurrentUser, strategies: StrategyServiceDep) -> AlgorithmRead:
+@router.get("")
+async def list_strategies(_: CurrentUser, strategies: StrategyServiceDep) -> list[StrategyRead]:
+    return [StrategyRead.model_validate(strategy) for strategy in strategies.all()]
+
+
+@router.get("/{key}")
+async def read_strategy(key: str, _: CurrentUser, strategies: StrategyServiceDep) -> StrategyRead:
     try:
-        return AlgorithmRead.model_validate(strategies.describe(key))
+        return StrategyRead.model_validate(strategies.describe(key))
     except UnknownStrategyError as error:
         raise StrategyNotFoundError(str(error)) from error
 
 
-@router.post("/{key}/analysis", tags=["analysis"])
-async def analyze(
+@router.post("/{key}/analysis")
+async def analyze_strategy(
     key: str, body: AnalysisRequest, _: CurrentUser, strategies: StrategyServiceDep
 ) -> AnalysisRead:
     try:
