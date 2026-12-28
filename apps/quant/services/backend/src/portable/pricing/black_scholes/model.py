@@ -6,7 +6,7 @@ import math
 from typing import Final
 
 from core.market import Greeks, OptionRight
-from modules.pricing.interface import OptionPricer, PricingInputs
+from portable.pricing.interface import OptionPricer, PricingInputs
 
 _DAYS_PER_YEAR: Final = 365.0
 _VOL_BOUNDS: Final = (1e-4, 5.0)

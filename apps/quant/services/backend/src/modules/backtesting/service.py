@@ -4,14 +4,14 @@ import uuid
 from collections.abc import Sequence
 from datetime import timedelta
 
-from modules.algorithm_catalog.service import AlgorithmCatalog
-from modules.algorithms.serialization import to_json
 from modules.backtesters.interface import Backtester
 from modules.backtesters.manager import Backtesters
 from modules.backtesters.types import BacktestSpec, RunHandle, RunStatus
 from modules.configuration.service import ConfigurationService
 from modules.db.interface import TransactionScope
 from modules.users.models import UserId
+from portable.strategies.registry import StrategyRegistry
+from portable.strategies.serialization import to_json
 
 from .errors import BacktestRunNotFoundError
 from .models import (
@@ -33,18 +33,18 @@ class BacktestService:
         repository: TransactionScope[BacktestRepository],
         configuration: ConfigurationService,
         backtesters: Backtesters,
-        algorithms: AlgorithmCatalog,
+        strategies: StrategyRegistry,
         poll_interval: timedelta,
     ) -> None:
         self._repository = repository
         self._configuration = configuration
         self._backtesters = backtesters
-        self._algorithms = algorithms
+        self._strategies = strategies
         self._poll_interval = poll_interval
 
     async def create(self, request: BacktestCreate, created_by: UserId) -> BacktestRun:
         """Validate and queue a run. Call ``execute`` afterwards to actually run it."""
-        parameters = self._algorithms.parse_parameters(request.algorithm, request.parameters)
+        parameters = self._strategies.validate_parameters(request.algorithm, request.parameters)
         configuration = await self._configuration.get()
         async with self._repository() as repository:
             run = BacktestRun(
@@ -99,7 +99,7 @@ class BacktestService:
         return BacktestSpec(
             name=f"{run.algorithm_key}-{run.id}",
             algorithm_key=run.algorithm_key,
-            parameters=self._algorithms.parse_parameters(run.algorithm_key, run.parameters),
+            parameters=self._strategies.validate_parameters(run.algorithm_key, run.parameters),
             start=run.start_date,
             end=run.end_date,
             initial_cash=run.initial_cash,

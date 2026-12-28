@@ -15,8 +15,8 @@ from datetime import datetime
 from typing import ClassVar
 
 from core.market import ContractObservation
-from modules.algorithms.analysis import Decision
-from modules.algorithms.base import AlgorithmContext
+from portable.strategies.analysis import Decision
+from portable.strategies.interface import StrategyContext
 
 from .base import (
     DECISION,
@@ -29,12 +29,12 @@ from .base import (
     UPDATE,
     Filtered,
     FilterRun,
-    KalmanAlgorithm,
+    KalmanStrategy,
 )
 from .settings import KalmanFilterParameters
 
 
-class KalmanFilter(KalmanAlgorithm[KalmanFilterParameters]):
+class KalmanFilter(KalmanStrategy[KalmanFilterParameters]):
     key = "kalman_filter"
     name = "Kalman filter"
     description = (
@@ -72,7 +72,7 @@ class KalmanFilter(KalmanAlgorithm[KalmanFilterParameters]):
             states[index] = Filtered(model, state)
         return FilterRun(window, states, model.notes)
 
-    def _record(self, context: AlgorithmContext, observation: ContractObservation) -> None:
+    def _record(self, context: StrategyContext, observation: ContractObservation) -> None:
         self._history.append(observation)
         keep = self.parameters.prior.lookback_bars + 1
         del self._history[:-keep]

@@ -21,8 +21,8 @@ import numpy as np
 from core.market import ContractObservation, OptionContract, OptionRight
 from modules.data_sources.interface import HistorySource
 from modules.data_sources.types import ContractListing, Coverage, PriceBar
-from modules.pricing.black_scholes.model import BlackScholesMerton
-from modules.pricing.interface import PricingInputs
+from portable.pricing.black_scholes.model import BlackScholesMerton
+from portable.pricing.interface import PricingInputs
 
 COVERAGE: Final = Coverage(
     underlyings=None,

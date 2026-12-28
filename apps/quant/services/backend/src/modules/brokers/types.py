@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import NewType
 
-from modules.algorithms import AlgorithmParameters
+from portable.strategies import StrategyParameters
 
 DeploymentHandle = NewType("DeploymentHandle", str)
 """Opaque identifier for a deployment. Only the broker that issued it interprets it."""
@@ -20,7 +20,7 @@ class DeploymentStatus(StrEnum):
 class DeploymentSpec:
     name: str
     algorithm_key: str
-    parameters: AlgorithmParameters
+    parameters: StrategyParameters
     initial_cash: int
 
 

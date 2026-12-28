@@ -22,8 +22,8 @@ from datetime import datetime
 from typing import ClassVar
 
 from core.market import ContractObservation
-from modules.algorithms.analysis import Decision
-from modules.algorithms.base import AlgorithmContext
+from portable.strategies.analysis import Decision
+from portable.strategies.interface import StrategyContext
 
 from .base import (
     DECISION,
@@ -36,7 +36,7 @@ from .base import (
     UPDATE,
     Filtered,
     FilterRun,
-    KalmanAlgorithm,
+    KalmanStrategy,
 )
 from .model import ModelFitter, StateSpaceModel
 from .settings import KalmanFilterParameters, PriorSettings
@@ -165,7 +165,7 @@ class _Run:
         return refit
 
 
-class RunningKalmanFilter(KalmanAlgorithm[RunningKalmanFilterParameters]):
+class RunningKalmanFilter(KalmanStrategy[RunningKalmanFilterParameters]):
     key = "running_kalman_filter"
     name = "Running Kalman filter"
     description = (
@@ -201,7 +201,7 @@ class RunningKalmanFilter(KalmanAlgorithm[RunningKalmanFilterParameters]):
                 states[index] = filtered
         return FilterRun(tuple(run.prior_window), states, run.notes)
 
-    def _record(self, context: AlgorithmContext, observation: ContractObservation) -> None:
+    def _record(self, context: StrategyContext, observation: ContractObservation) -> None:
         try:
             filtered = self._run.push(observation)
         except ValueError as error:

@@ -21,16 +21,16 @@ from zoneinfo import ZoneInfo
 
 from core.market import ContractObservation, OptionChain, OptionContract
 from core.orders import ComboOrder, Leg, Trade
-from modules.algorithms.analysis import (
+from portable.inference.kalman import Gaussian
+from portable.pricing.manager import create_pricer
+from portable.strategies.analysis import (
     Analysis,
     AnalysisPoint,
     Decision,
     Estimate,
     StateEstimate,
 )
-from modules.algorithms.base import Algorithm, AlgorithmContext, Universe
-from modules.inference.kalman import Gaussian
-from modules.pricing.manager import create_pricer
+from portable.strategies.interface import Strategy, StrategyContext, Universe
 
 from .model import ModelFitter, StateSpaceModel
 from .settings import KalmanFilterParameters
@@ -98,7 +98,7 @@ class FilterRun:
     notes: tuple[str, ...]
 
 
-class KalmanAlgorithm(Algorithm[KalmanParametersT]):
+class KalmanStrategy(Strategy[KalmanParametersT]):
     """Base for the Kalman filters on one option contract's premium."""
 
     def __init__(self, parameters: KalmanParametersT) -> None:
@@ -204,7 +204,7 @@ class KalmanAlgorithm(Algorithm[KalmanParametersT]):
         # Wide enough that the fixed contract is always in the chain the engine streams.
         return Universe(self._contract.underlying, 0, 730, strikes_each_side=1000)
 
-    def observe(self, context: AlgorithmContext, chain: OptionChain) -> None:
+    def observe(self, context: StrategyContext, chain: OptionChain) -> None:
         self._flat_at_step = not context.open_trades()
         self._bars += 1
         quote = chain.quote(self._contract)
@@ -222,12 +222,12 @@ class KalmanAlgorithm(Algorithm[KalmanParametersT]):
             ),
         )
 
-    def should_exit(self, context: AlgorithmContext, chain: OptionChain, trade: Trade) -> bool:
+    def should_exit(self, context: StrategyContext, chain: OptionChain, trade: Trade) -> bool:
         decision = self._decision_now(context)
         is_long = trade.order.legs[0].ratio > 0
         return (is_long and decision == "sell") or (not is_long and decision == "buy")
 
-    def should_enter(self, context: AlgorithmContext, chain: OptionChain) -> bool:
+    def should_enter(self, context: StrategyContext, chain: OptionChain) -> bool:
         # "Sell" closes a long; only a step that started flat may open a position, so a
         # sell signal never closes a long and writes the contract in the same step.
         decision = self._decision_now(context)
@@ -235,19 +235,19 @@ class KalmanAlgorithm(Algorithm[KalmanParametersT]):
             return False
         return decision == "buy" or self.parameters.decision.allow_sell_to_open
 
-    def build_entry(self, context: AlgorithmContext, chain: OptionChain) -> ComboOrder | None:
+    def build_entry(self, context: StrategyContext, chain: OptionChain) -> ComboOrder | None:
         ratio = 1 if self._decision_now(context) == "buy" else -1
         return ComboOrder((Leg(self._contract, ratio),), self.parameters.instrument.quantity)
 
     @abstractmethod
-    def _record(self, context: AlgorithmContext, observation: ContractObservation) -> None:
+    def _record(self, context: StrategyContext, observation: ContractObservation) -> None:
         """Take in this bar's quote for the contract, before any decision."""
 
     @abstractmethod
     def _live_decision(self, now: datetime) -> Decision:
         """The decision at ``now`` from the bars recorded so far."""
 
-    def _decision_now(self, context: AlgorithmContext) -> Decision:
+    def _decision_now(self, context: StrategyContext) -> Decision:
         if self._decision_time != context.now:
             self._decision_time = context.now
             self._decision = self._live_decision(context.now)

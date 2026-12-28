@@ -4,10 +4,10 @@ from typing import override
 
 from core.market import OptionChain
 from core.orders import ComboOrder, Trade
-from modules.algorithms import AlgorithmContext
+from portable.strategies import StrategyContext
 
 
-class StepContext(AlgorithmContext):
+class StepContext(StrategyContext):
     """The algorithm's view of one simulation step.
 
     Orders aren't filled while the algorithm runs: they're collected here and the

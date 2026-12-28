@@ -44,6 +44,14 @@ src/
 ├── core/                   The domain vocabulary; depends on nothing else, uploaded to QuantConnect
 │   ├── market.py           OptionContract, OptionQuote, OptionChain, Greeks, ContractObservation
 │   └── orders.py           Leg, ComboOrder, Trade
+├── portable/               Uploaded to QuantConnect with every backtest: stdlib + numpy, Python 3.11
+│   ├── strategies/         Strategy plugins, discovered (discover_strategies); interface, analysis, fingerprint
+│   │   ├── iron_condor/    Plugin: rules-based options combo
+│   │   ├── kalman/         Kalman filter models: shared settings, model and base; windowed and running
+│   │   ├── kalman_filter/, running_kalman_filter/   Plugins for the two Kalman variants
+│   │   └── registry.py     StrategyRegistry: lookup, parameter validation (pydantic), fingerprints; not uploaded
+│   ├── inference/          Gaussian state-space inference: Kalman / extended Kalman filtering
+│   └── pricing/            Option pricing component: OptionPricer, create_pricer(key), black_scholes/ plugin
 │
 └── modules/                Components and features; a namespace package (no __init__.py)
     ├── db/                     ── Database component ─────────────────────────────
@@ -88,22 +96,11 @@ src/
     │   ├── manager.py          Brokers: key → broker
     │   └── alpaca/, tradier/, …   Planned plugins (declared, not built)
     │
-    ├── pricing/                ── Option pricing component ───────────────────────
-    │   ├── interface.py        OptionPricer (price, greeks, implied volatility)
-    │   ├── manager.py          create_pricer(key): algorithms select a pricer in their config
-    │   └── black_scholes/      Plugin: Black-Scholes-Merton with dividend yield
-    │
-    ├── inference/              Gaussian state-space inference: Kalman / extended Kalman filtering
-    ├── algorithms/             Trading algorithms + config fingerprint
-    │   ├── iron_condor.py      Rules-based options combo
-    │   └── kalman/             Kalman filters: shared settings, model and base; windowed and running variants
-    │
     ├── users/  configuration/  backtesting/  paper_trading/  health/  watchlist/   ── Feature modules
     ├── papers/                 The paper library (categories, tags, summaries) imported from the repo's papers/ folder; archived PDFs in the object store
     ├── models/                 Trained model files in the object store, with format plugins (formats/) and provenance in Postgres
     ├── market/                 Historical series for charts: bars, contracts, contract history
-    ├── analysis/               Runs a Bayesian algorithm over history for the algorithm page
-    └── algorithm_catalog/      Algorithm discovery, parameter validation, fingerprints
+    └── strategies/             Strategies for the UI: list, describe, analyse over a contract's history
 ```
 
 ## How plugins work
@@ -128,7 +125,7 @@ Each extensible component follows the same three-part shape:
 | Data sources | `data_sources.interface` (`ChainSource`, `HistorySource`) | Backtests: the configured backtest key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
 | Backtesters | `backtesters.interface.Backtester` | The app's configuration (database) | `quantconnect`, plus the simulator on any data source with chains |
 | Brokers | `brokers.interface.Broker` | The app's configuration (database) | planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
-| Pricing | `pricing.interface.OptionPricer` | The algorithm's configuration (`pricing.model`) | `black_scholes` |
+| Pricing | `portable.pricing.interface.OptionPricer` | The strategy's configuration (`pricing.model`) | `black_scholes` |
 
 A vendor (an outside company) appears in each component it supports, with one plugin per component: QuantConnect is a backtester (and a planned broker), Options dataset is a data source. A vendor spanning components shares its client between its plugins.
 
@@ -162,25 +159,25 @@ The database plugin provides only connections and transactions. Each feature map
 - **External calls live only in plugin packages** (`data_sources/`, `backtesters/`, `brokers/`, `storage/`) and `papers/download.py`. The rest of the app depends on the interfaces.
 - **No transaction stays open across a vendor call.** Backtests and paper deployments run as background tasks, taking short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; a paper session's stop is claimed under a row lock (`RUNNING → STOPPING`) before the broker call.
-- **Algorithms never import a vendor SDK.** They use `AlgorithmContext`, and each backtester adapts its runtime to it. `algorithms/`, and what they import (`core/`, `inference/`, `pricing/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
+- **Algorithms never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `portable/` and what it imports (`core/`, `plugins.py`), use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 
 ## Trading rules
 
-These are enforced in the shared algorithm template (`algorithms/base.py`) and the simulator (`backtesters/simulator/`):
+These are enforced in the shared algorithm template (`portable/strategies/interface.py`) and the simulator (`backtesters/simulator/`):
 
 - **Positions trade premiums.** Algorithms buy and sell option contracts, and short legs (selling to open) are allowed.
 - **Short legs are always cash-covered.** Each trade reserves its worst-case payout at expiry as collateral (`backtesters/simulator/margin.py`): a spread's width, a cash-secured put's strike. Unbounded-risk orders such as naked short calls are rejected. Entries beyond buying power are skipped.
 - **Nothing is held through expiry, and nothing is ever exercised.** Every trade is closed at market on its expiry day, whatever the strategy's own rules say. If it can't be closed because quotes are missing, it's settled without exercising: long legs lapse worthless, and short legs are assigned at intrinsic value (a counterparty's exercise can't be refused). This is logged.
 - **Fills cross the spread by default** (buy at the ask, sell at the bid), plus a per-contract commission.
 
-`algorithms/` holds the test algorithms. The **iron condor** is a rules-based options combo. The **Kalman filters** (`algorithms/kalman/`) are Bayesian models of one contract's premium: joint with the underlying and IV when the data has them, priced through the pricing component, and trading their forecast MAP against the current premium. They share their configuration, state-space model and plumbing, and differ in how the posterior reaches each tick:
+`portable/strategies/` holds the strategies. The **iron condor** is a rules-based options combo. The **Kalman filters** (`portable/strategies/kalman/`) are Bayesian models of one contract's premium: joint with the underlying and IV when the data has them, priced through the pricing component, and trading their forecast MAP against the current premium. They share their configuration, state-space model and plumbing, and differ in how the posterior reaches each tick:
 
 - **Kalman filter** (`kalman_filter`, `windowed.py`) refits the prior on the window before each tick, so each decision rests on a fresh prior and a single step of filtering.
 - **Running Kalman filter** (`running_kalman_filter`, `running.py`) fits the prior once and carries the posterior from bar to bar, optionally refitting Q and R on a trailing window every N bars without resetting the state. Analysis and trading feed bars through the same stepper, so the signals the analysis shows are the ones a backtest trades.
 
-New algorithms register in `algorithms/__init__.py` (`ALGORITHMS`), and the API picks them up automatically, including a JSON schema for their parameters.
+A strategy is a plugin: a subpackage of `portable/strategies/` exposing `PLUGIN = strategy_plugin(MyStrategy)`. Backtesters, QuantConnect's runtime and the API discover it automatically, the API including a JSON schema for its parameters.
 
-**Configured algorithms.** An algorithm plus its entire configuration is a fixed algorithm, identified by a **fingerprint**: a SHA-256 over the algorithm's key and version and the canonical JSON of the configuration (`algorithms/fingerprint.py`). Change any setting and the fingerprint changes. A configured algorithm will become an immutable record once committed from the (planned) creation page.
+**Configured algorithms.** An algorithm plus its entire configuration is a fixed algorithm, identified by a **fingerprint**: a SHA-256 over the algorithm's key and version and the canonical JSON of the configuration (`portable/strategies/fingerprint.py`). Change any setting and the fingerprint changes. A configured algorithm will become an immutable record once committed from the (planned) creation page.
 
 ## Extending
 
@@ -210,9 +207,9 @@ Implement `Authenticator.authenticate(headers)`, e.g. by verifying a Supabase JW
 
 Create `<feature>/` with the anatomy above, add an Alembic migration for its tables, then include its router in `main.py`.
 
-### Add an algorithm
+### Add a strategy
 
-Subclass `algorithms.base.Algorithm` with a frozen `parameters_type` dataclass, then implement `universe`, `build_entry` and `should_exit`. Register it in `ALGORITHMS`. Stdlib only.
+Subclass `portable.strategies.interface.Strategy` with a frozen `parameters_type` dataclass, then implement `universe`, `build_entry` and `should_exit`. Put it in a subpackage of `portable/strategies/` whose `__init__.py` sets `PLUGIN = strategy_plugin(YourStrategy)`. Stdlib + numpy only.
 
 ## Configuration
 

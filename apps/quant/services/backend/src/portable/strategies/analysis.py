@@ -63,7 +63,7 @@ class Analysis:
 
 
 @runtime_checkable
-class BayesianAlgorithm(Protocol):
+class BayesianStrategy(Protocol):
     """An algorithm that can be analysed over a contract's history."""
 
     @property

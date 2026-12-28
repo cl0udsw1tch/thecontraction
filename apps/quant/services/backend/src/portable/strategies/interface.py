@@ -1,6 +1,6 @@
 """The algorithm interface every strategy implements, and the context engines provide.
 
-Algorithms depend only on ``AlgorithmContext``, never on a vendor SDK, so the same
+Algorithms depend only on ``StrategyContext``, never on a vendor SDK, so the same
 class runs inside QuantConnect's LEAN, the local engine, or a paper trading runtime.
 Portable: stdlib only, Python 3.11 (no PEP 695 syntax).
 """
@@ -18,14 +18,14 @@ from core.orders import ComboOrder, Trade
 
 
 @dataclass(frozen=True, kw_only=True)
-class AlgorithmParameters:
+class StrategyParameters:
     """Tunable inputs shared by every algorithm. Subclasses add their own fields."""
 
     underlying: str = "SPY"
     max_open_trades: int = 1
 
 
-ParametersT = TypeVar("ParametersT", bound=AlgorithmParameters)
+ParametersT = TypeVar("ParametersT", bound=StrategyParameters)
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +38,7 @@ class Universe:
     strikes_each_side: int
 
 
-class AlgorithmContext(Protocol):
+class StrategyContext(Protocol):
     """What an algorithm may observe and do. Each execution engine implements this."""
 
     @property
@@ -55,7 +55,7 @@ class AlgorithmContext(Protocol):
     def log(self, message: str) -> None: ...
 
 
-class Algorithm(ABC, Generic[ParametersT]):
+class Strategy(ABC, Generic[ParametersT]):
     """Base class for every trading algorithm.
 
     ``on_data`` is a template method that fixes the decision order for all
@@ -66,7 +66,7 @@ class Algorithm(ABC, Generic[ParametersT]):
     key: ClassVar[str]
     name: ClassVar[str]
     description: ClassVar[str]
-    parameters_type: ClassVar[type[AlgorithmParameters]]
+    parameters_type: ClassVar[type[StrategyParameters]]
     # Bump when behaviour changes, so configurations fingerprinted under the old
     # behaviour stay distinct (see fingerprint.py).
     version: ClassVar[str] = "1"
@@ -78,11 +78,11 @@ class Algorithm(ABC, Generic[ParametersT]):
     def universe(self) -> Universe:
         """Contracts the engine must stream for this algorithm."""
 
-    def on_start(self, context: AlgorithmContext) -> None:
+    def on_start(self, context: StrategyContext) -> None:
         """Called once before the first data point."""
 
     @final
-    def on_data(self, context: AlgorithmContext) -> None:
+    def on_data(self, context: StrategyContext) -> None:
         chain = context.option_chain(self.parameters.underlying)
         if chain is None:
             return
@@ -99,17 +99,17 @@ class Algorithm(ABC, Generic[ParametersT]):
         if self.should_enter(context, chain) and (order := self.build_entry(context, chain)):
             context.open(order)
 
-    def observe(self, context: AlgorithmContext, chain: OptionChain) -> None:
+    def observe(self, context: StrategyContext, chain: OptionChain) -> None:
         """Record this step's data before any decision. For stateful algorithms."""
 
-    def should_enter(self, context: AlgorithmContext, chain: OptionChain) -> bool:
+    def should_enter(self, context: StrategyContext, chain: OptionChain) -> bool:
         """Entry filter (e.g. an IV-rank gate). Defaults to always eligible."""
         return True
 
     @abstractmethod
-    def build_entry(self, context: AlgorithmContext, chain: OptionChain) -> ComboOrder | None:
+    def build_entry(self, context: StrategyContext, chain: OptionChain) -> ComboOrder | None:
         """The order to open now, or ``None`` when the chain offers no suitable trade."""
 
     @abstractmethod
-    def should_exit(self, context: AlgorithmContext, chain: OptionChain, trade: Trade) -> bool:
+    def should_exit(self, context: StrategyContext, chain: OptionChain, trade: Trade) -> bool:
         """Whether an open trade should be closed at this data point."""

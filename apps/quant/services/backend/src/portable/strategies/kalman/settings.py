@@ -10,7 +10,7 @@ from datetime import date, time
 from typing import Literal
 
 from core.market import OptionContract
-from modules.algorithms.base import AlgorithmParameters
+from portable.strategies.interface import StrategyParameters
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -122,7 +122,7 @@ class PricingSettings:
 
 
 @dataclass(frozen=True, kw_only=True)
-class KalmanFilterParameters(AlgorithmParameters):
+class KalmanFilterParameters(StrategyParameters):
     instrument: InstrumentSettings = field(default_factory=InstrumentSettings)
     data: DataSettings = field(default_factory=DataSettings)
     schedule: ScheduleSettings = field(default_factory=ScheduleSettings)

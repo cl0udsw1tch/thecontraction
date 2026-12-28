@@ -5,8 +5,9 @@ from typing import Any, Final
 
 from core.market import ChainSnapshot, OptionChain, OptionQuote
 from core.orders import ComboOrder, Leg, Trade
-from modules.algorithms import ALGORITHMS, Algorithm, Universe
 from modules.backtesters.types import BacktestResult, BacktestSpec, EquityPoint
+from portable.strategies import Strategy, Universe
+from portable.strategies.plugin import discover_strategies
 
 from .context import StepContext
 from .execution import ExecutionModel, Side
@@ -36,9 +37,9 @@ class BacktestSimulation:
     """
 
     def __init__(self, spec: BacktestSpec, execution: ExecutionModel) -> None:
-        algorithm_type = ALGORITHMS[spec.algorithm_key]
-        self._algorithm: Algorithm[Any] = algorithm_type(spec.parameters)
-        self._universe = self._algorithm.universe()
+        strategy_type = discover_strategies()[spec.algorithm_key]
+        self._strategy: Strategy[Any] = strategy_type(spec.parameters)
+        self._universe = self._strategy.universe()
         self._spec = spec
         self._execution = execution
         self._portfolio = Portfolio(float(spec.initial_cash))
@@ -73,9 +74,9 @@ class BacktestSimulation:
 
         context = StepContext(snapshot.time, chain, self._portfolio.open_trades, self._log)
         if not self._started:
-            self._algorithm.on_start(context)
+            self._strategy.on_start(context)
             self._started = True
-        self._algorithm.on_data(context)
+        self._strategy.on_data(context)
         for trade in context.closes:
             self._close(trade, chain, snapshot.time)
         for order in context.opens:
@@ -129,7 +130,7 @@ class BacktestSimulation:
     def _settle_expired(self, chain: OptionChain, time: datetime) -> None:
         """Settle trades whose expiry passed without the algorithm closing them.
 
-        Algorithms always close on expiry day (see ``Algorithm.on_data``), so this
+        Algorithms always close on expiry day (see ``Strategy.on_data``), so this
         only happens when quotes were missing then. Options are never exercised:
         expired long legs lapse worthless, and expired short legs are assigned at
         intrinsic value against the last underlying price seen on or before expiry,

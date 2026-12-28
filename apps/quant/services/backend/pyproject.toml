@@ -51,13 +51,10 @@ ignore = ["PLR0911", "PLR0913", "PLR2004"]
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "parents"
 
-# Code uploaded into vendor runtimes (QuantConnect runs Python 3.11): algorithms and
-# everything they import.
+# Code uploaded into QuantConnect (Python 3.11): strategies and everything they import.
 [tool.ruff.per-file-target-version]
 "src/core/**" = "py311"
-"src/modules/algorithms/**" = "py311"
-"src/modules/inference/**" = "py311"
-"src/modules/pricing/**" = "py311"
+"src/portable/**" = "py311"
 "src/plugins.py" = "py311"
 "src/modules/backtesters/quantconnect/runtime/**" = "py311"
 

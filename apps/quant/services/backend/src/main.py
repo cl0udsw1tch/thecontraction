@@ -5,9 +5,6 @@ from fastapi import FastAPI
 
 from container import Container
 from http_errors import register_exception_handlers
-from modules.algorithm_catalog.router import router as algorithms_router
-from modules.algorithm_catalog.service import AlgorithmCatalog
-from modules.analysis.router import router as analysis_router
 from modules.auth.manager import create_authenticator
 from modules.backtesters.manager import Backtesters
 from modules.backtesting.router import router as backtesting_router
@@ -21,8 +18,10 @@ from modules.models.router import router as models_router
 from modules.paper_trading.router import router as paper_trading_router
 from modules.papers.router import router as papers_router
 from modules.storage.manager import create_store
+from modules.strategies.router import router as strategies_router
 from modules.users.router import router as users_router
 from modules.watchlist.router import router as watchlist_router
+from portable.strategies.registry import StrategyRegistry
 from settings import Settings
 
 
@@ -42,7 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 data_sources=data_sources,
                 backtesters=Backtesters.discover(data_sources, resources),
                 brokers=Brokers.discover(resources),
-                algorithms=AlgorithmCatalog(),
+                strategies=StrategyRegistry(),
                 authenticator=create_authenticator(settings.auth_backend),
             )
             yield
@@ -57,8 +56,7 @@ def create_app() -> FastAPI:
         health_router,
         users_router,
         configuration_router,
-        algorithms_router,
-        analysis_router,
+        strategies_router,
         market_router,
         watchlist_router,
         papers_router,

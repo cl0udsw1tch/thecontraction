@@ -7,12 +7,11 @@ from datetime import date
 
 from core.market import OptionChain, OptionRight
 from core.orders import ComboOrder, Leg, Trade
-
-from .base import Algorithm, AlgorithmContext, AlgorithmParameters, Universe
+from portable.strategies.interface import Strategy, StrategyContext, StrategyParameters, Universe
 
 
 @dataclass(frozen=True, kw_only=True)
-class IronCondorParameters(AlgorithmParameters):
+class IronCondorParameters(StrategyParameters):
     target_dte: int = 45
     min_dte: int = 30
     max_dte: int = 60
@@ -23,7 +22,7 @@ class IronCondorParameters(AlgorithmParameters):
     exit_dte: int = 21
 
 
-class IronCondor(Algorithm[IronCondorParameters]):
+class IronCondor(Strategy[IronCondorParameters]):
     """Sell a put vertical and a call vertical around the underlying.
 
     Exits: take profit at a fraction of the credit, stop out at a multiple of it, or
@@ -45,7 +44,7 @@ class IronCondor(Algorithm[IronCondorParameters]):
         p = self.parameters
         return Universe(p.underlying, 0, p.max_dte, strikes_each_side=100)
 
-    def build_entry(self, context: AlgorithmContext, chain: OptionChain) -> ComboOrder | None:
+    def build_entry(self, context: StrategyContext, chain: OptionChain) -> ComboOrder | None:
         expiry = self._entry_expiry(context, chain)
         if expiry is None:
             return None
@@ -55,7 +54,7 @@ class IronCondor(Algorithm[IronCondorParameters]):
             return None
         return ComboOrder((*puts, *calls))
 
-    def should_exit(self, context: AlgorithmContext, chain: OptionChain, trade: Trade) -> bool:
+    def should_exit(self, context: StrategyContext, chain: OptionChain, trade: Trade) -> bool:
         days_left = (trade.order.nearest_expiry - context.now.date()).days
         if days_left <= self.parameters.exit_dte:
             return True
@@ -70,7 +69,7 @@ class IronCondor(Algorithm[IronCondorParameters]):
             or pnl <= -self.parameters.stop_loss * credit
         )
 
-    def _entry_expiry(self, context: AlgorithmContext, chain: OptionChain) -> date | None:
+    def _entry_expiry(self, context: StrategyContext, chain: OptionChain) -> date | None:
         today = context.now.date()
         expiry = chain.nearest_expiry(today, self.parameters.target_dte)
         if expiry is None:

@@ -3,13 +3,13 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from modules.algorithm_catalog.service import AlgorithmCatalog
 from modules.auth.interface import Authenticator
 from modules.backtesters.manager import Backtesters
 from modules.brokers.manager import Brokers
 from modules.data_sources.manager import DataSources
 from modules.db.interface import Database
 from modules.storage.interface import ObjectStore
+from portable.strategies.registry import StrategyRegistry
 from settings import Settings
 
 
@@ -24,7 +24,7 @@ class Container:
     data_sources: DataSources
     backtesters: Backtesters
     brokers: Brokers
-    algorithms: AlgorithmCatalog
+    strategies: StrategyRegistry
     authenticator: Authenticator
 
 

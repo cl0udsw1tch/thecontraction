@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from modules.pricing.interface import PricingPlugin
+from portable.pricing.interface import PricingPlugin
 
 from .model import BlackScholesMerton
 

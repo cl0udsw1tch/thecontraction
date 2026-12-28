@@ -1,13 +1,13 @@
 import logging
 from collections.abc import Sequence
 
-from modules.algorithm_catalog.service import AlgorithmCatalog
-from modules.algorithms.serialization import to_json
 from modules.brokers.manager import Brokers
 from modules.brokers.types import DeploymentSpec
 from modules.configuration.service import ConfigurationService
 from modules.db.interface import TransactionScope
 from modules.users.models import UserId
+from portable.strategies.registry import StrategyRegistry
+from portable.strategies.serialization import to_json
 
 from .errors import (
     PaperTradingNotConfiguredError,
@@ -27,18 +27,18 @@ class PaperTradingService:
         repository: TransactionScope[PaperTradingRepository],
         configuration: ConfigurationService,
         brokers: Brokers,
-        algorithms: AlgorithmCatalog,
+        strategies: StrategyRegistry,
     ) -> None:
         self._repository = repository
         self._configuration = configuration
         self._brokers = brokers
-        self._algorithms = algorithms
+        self._strategies = strategies
 
     async def create(
         self, request: PaperTradingSessionCreate, created_by: UserId
     ) -> PaperTradingSession:
         """Validate and record a session. Call ``deploy`` afterwards to start it."""
-        parameters = self._algorithms.parse_parameters(request.algorithm, request.parameters)
+        parameters = self._strategies.validate_parameters(request.algorithm, request.parameters)
         configuration = await self._configuration.get()
         async with self._repository() as repository:
             vendor = configuration.paper_trading_vendor
@@ -64,7 +64,7 @@ class PaperTradingService:
                 spec = DeploymentSpec(
                     name=f"{trading_session.algorithm_key}-{trading_session.id}",
                     algorithm_key=trading_session.algorithm_key,
-                    parameters=self._algorithms.parse_parameters(
+                    parameters=self._strategies.validate_parameters(
                         trading_session.algorithm_key, trading_session.parameters
                     ),
                     initial_cash=trading_session.initial_cash,

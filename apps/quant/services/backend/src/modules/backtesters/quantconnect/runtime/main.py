@@ -1,7 +1,7 @@
 """QuantConnect entry point that hosts one of our algorithms inside LEAN.
 
 Uploaded as the project's ``main.py`` (see ``bundle.py``); it never runs locally.
-``LeanContext`` adapts LEAN's data and order APIs to ``AlgorithmContext`` so
+``LeanContext`` adapts LEAN's data and order APIs to ``StrategyContext`` so
 algorithms stay free of any LEAN import. Python 3.11, like QuantConnect's runtime.
 """
 
@@ -26,8 +26,9 @@ from core.market import (
     OptionRight,
 )
 from core.orders import ComboOrder, Trade
-from modules.algorithms import ALGORITHMS, Algorithm
-from modules.algorithms.serialization import from_json
+from portable.strategies import Strategy
+from portable.strategies.plugin import discover_strategies
+from portable.strategies.serialization import from_json
 
 _OPEN_PREFIX = "open:"
 _CLOSE_PREFIX = "close:"
@@ -52,7 +53,7 @@ class _PendingCombo:
 
 
 class LeanContext:
-    """``AlgorithmContext`` backed by a running ``QCAlgorithm``."""
+    """``StrategyContext`` backed by a running ``QCAlgorithm``."""
 
     def __init__(self, host: QCAlgorithm, canonical_symbols: dict[str, Symbol]) -> None:
         self._host = host
@@ -150,26 +151,26 @@ class BayesBrokerAlgorithm(QCAlgorithm):
     """Configures LEAN from ``run_config.RUN`` and forwards events to the algorithm."""
 
     def initialize(self) -> None:
-        algorithm_type = ALGORITHMS[RUN["algorithm"]]
-        self._algorithm: Algorithm[Any] = algorithm_type(
-            from_json(algorithm_type.parameters_type, RUN["parameters"])
+        strategy_type = discover_strategies()[RUN["strategy"]]
+        self._strategy: Strategy[Any] = strategy_type(
+            from_json(strategy_type.parameters_type, RUN["parameters"])
         )
         self.set_start_date(date.fromisoformat(RUN["start"]))
         self.set_end_date(date.fromisoformat(RUN["end"]))
         self.set_cash(RUN["initial_cash"])
 
-        universe = self._algorithm.universe()
+        universe = self._strategy.universe()
         option = self.add_option(universe.underlying, Resolution.MINUTE)
         width = universe.strikes_each_side
         option.set_filter(
             lambda u: u.strikes(-width, width).expiration(universe.min_dte, universe.max_dte)
         )
         self._context = LeanContext(self, {universe.underlying: option.symbol})
-        self._algorithm.on_start(self._context)
+        self._strategy.on_start(self._context)
 
     def on_data(self, slice: Slice) -> None:
         self._context.update(slice)
-        self._algorithm.on_data(self._context)
+        self._strategy.on_data(self._context)
 
     def on_order_event(self, order_event: OrderEvent) -> None:
         self._context.record_fill(order_event)

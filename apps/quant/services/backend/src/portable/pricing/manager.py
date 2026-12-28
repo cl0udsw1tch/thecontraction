@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from modules import pricing
 from plugins import discover, select
+from portable import pricing
 
 from .interface import OptionPricer, PricingPlugin
 

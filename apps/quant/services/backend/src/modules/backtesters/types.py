@@ -6,7 +6,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import NewType
 
-from modules.algorithms import AlgorithmParameters
+from portable.strategies import StrategyParameters
 
 RunHandle = NewType("RunHandle", str)
 """Opaque identifier for a submitted run. Only the backtester that issued it interprets it."""
@@ -22,7 +22,7 @@ class RunStatus(StrEnum):
 class BacktestSpec:
     name: str
     algorithm_key: str
-    parameters: AlgorithmParameters
+    parameters: StrategyParameters
     start: date
     end: date
     initial_cash: int

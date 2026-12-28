@@ -19,8 +19,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from core.market import ContractObservation, OptionContract
-from modules.algorithms.analysis import Estimate, ForecastPoint
-from modules.inference.kalman import (
+from portable.inference.kalman import (
     Gaussian,
     Matrix,
     Observation,
@@ -28,8 +27,9 @@ from modules.inference.kalman import (
     predict,
     update,
 )
-from modules.inference.kalman import forecast as forecast_states
-from modules.pricing.interface import OptionPricer, PricingInputs
+from portable.inference.kalman import forecast as forecast_states
+from portable.pricing.interface import OptionPricer, PricingInputs
+from portable.strategies.analysis import Estimate, ForecastPoint
 
 from .settings import KalmanFilterParameters
 
