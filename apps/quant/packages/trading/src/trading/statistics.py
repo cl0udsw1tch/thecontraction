@@ -6,9 +6,8 @@ from itertools import pairwise
 from statistics import fmean, stdev
 from typing import Final
 
-from backtests.modules.backtesters.types import EquityPoint, Statistics
-
 from .portfolio import ClosedTrade
+from .types import EquityPoint, Statistics
 
 _TRADING_DAYS_PER_YEAR: Final = 252
 _DAYS_PER_YEAR: Final = 365.25

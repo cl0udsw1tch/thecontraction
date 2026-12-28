@@ -38,6 +38,7 @@ mypy_path = [
     "packages/data_sources/src",
     "packages/trained_models/src",
     "packages/backtest_runs/src",
+    "packages/trading/src",
     "services/api/src",
     "services/backtests/src",
 ]

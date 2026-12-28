@@ -9,6 +9,7 @@ dependencies = [
     "quant-persistence",
     "quant-data-sources",
     "quant-backtest-runs",
+    "quant-trading",
     "httpx>=0.29",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
@@ -24,6 +25,7 @@ quant-portable = { workspace = true }
 quant-persistence = { workspace = true }
 quant-data-sources = { workspace = true }
 quant-backtest-runs = { workspace = true }
+quant-trading = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

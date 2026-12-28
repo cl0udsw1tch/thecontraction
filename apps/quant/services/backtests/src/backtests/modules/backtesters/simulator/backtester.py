@@ -14,9 +14,8 @@ from backtests.modules.backtesters.types import (
 from core.errors import CoverageError, VendorRequestError
 from data_sources.interface import ChainSource
 from data_sources.types import ChainRequest
-
-from .execution import ExecutionModel
-from .simulation import BacktestSimulation
+from portable.strategies.plugin import discover_strategies
+from trading import ExecutionModel, SimulatedVenue, TradingLoop
 
 # Snapshots processed between yields to the event loop, so a long replay doesn't
 # starve the worker's other runs and its lease renewals.
@@ -25,13 +24,13 @@ _STEPS_PER_YIELD: Final = 50
 
 @dataclass(slots=True)
 class _Run:
-    simulation: BacktestSimulation
+    simulation: TradingLoop
     task: asyncio.Task[None]
 
 
 class SimulatorBacktester(Backtester):
-    """Runs backtests in-process by feeding a vendor's chain snapshots through a
-    ``BacktestSimulation``. This is how data-only vendors become usable for backtests.
+    """Runs backtests in-process by feeding a data source's chain snapshots through a
+    ``TradingLoop`` on a simulated venue. This is how data-only vendors become usable.
 
     Runs live in memory: a handle doesn't survive a process restart.
     """
@@ -62,7 +61,13 @@ class SimulatorBacktester(Backtester):
     @override
     async def submit(self, spec: BacktestSpec) -> RunHandle:
         self.validate(spec)
-        simulation = BacktestSimulation(spec, self._execution)
+        strategy = discover_strategies()[spec.strategy_key](spec.parameters)
+        simulation = TradingLoop(
+            strategy,
+            spec.initial_cash,
+            SimulatedVenue(self._execution),
+            window=(spec.start, spec.end),
+        )
         universe = simulation.universe
         request = ChainRequest(
             underlying=universe.underlying,
@@ -98,10 +103,10 @@ class SimulatorBacktester(Backtester):
         del self._runs[handle]
         return run.simulation.result()
 
-    async def _replay(self, simulation: BacktestSimulation, request: ChainRequest) -> None:
+    async def _replay(self, simulation: TradingLoop, request: ChainRequest) -> None:
         steps = 0
         async for snapshot in self._market_data.feed(request):
-            simulation.step(snapshot)
+            await simulation.step(snapshot)
             steps += 1
             if steps % _STEPS_PER_YIELD == 0:
                 await asyncio.sleep(0)

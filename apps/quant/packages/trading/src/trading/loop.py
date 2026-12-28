@@ -3,46 +3,56 @@ from collections.abc import Sequence
 from datetime import date, datetime
 from typing import Any, Final
 
-from backtests.modules.backtesters.types import BacktestResult, BacktestSpec, EquityPoint
 from core.market import ChainSnapshot, OptionChain, OptionQuote
-from core.orders import ComboOrder, Leg, Trade
+from core.orders import ComboOrder, Trade
 from portable.strategies import Strategy, Universe
-from portable.strategies.plugin import discover_strategies
 
 from .context import StepContext
-from .execution import ExecutionModel, Side
 from .margin import collateral, intrinsic
 from .portfolio import CONTRACT_MULTIPLIER, CloseReason, Portfolio
 from .statistics import compute_statistics
+from .types import EquityPoint, TradingResult
+from .venue import OrderTicket, Venue
 
 _LOG_LIMIT: Final = 1_000
 
 
-class BacktestSimulation:
-    """Replays option chain snapshots through one strategy and accounts for every fill.
+class TradingLoop:
+    """Runs one strategy over option chain snapshots and accounts for every fill.
 
-    The simulation is synchronous and vendor-agnostic: it never fetches data. Whoever
-    drives it feeds ``ChainSnapshot``s in time order through ``step``. Each step:
+    The loop never fetches data: whoever drives it (the backtests simulator, the trading
+    engine) feeds ``ChainSnapshot``s in time order through ``step``. Each step:
 
     1. restricts the chain to the strategy's universe (keeping held contracts),
     2. settles any trade the strategy failed to close before its expiry passed,
     3. runs the strategy, which places orders on a ``StepContext``,
-    4. fills its closes, then its opens, through the ``ExecutionModel``,
+    4. executes its closes, then its opens, at the ``Venue``,
     5. marks open trades to market and records the day's equity.
 
-    Orders fill against the same snapshot that triggered them, at the fill model's
-    price; with the default ``CrossSpread`` that is the quoted bid or ask. An entry
-    is skipped unless cash covers its cost plus collateral for every open trade
-    (see ``margin.collateral``), so short legs are always cash-covered.
+    With a ``SimulatedVenue``, orders fill against the same snapshot that triggered
+    them at the execution model's price; with the default ``CrossSpread`` that is the
+    quoted bid or ask. An entry is skipped unless cash covers its estimated cost plus
+    collateral for every open trade (see ``margin.collateral``), so short legs are
+    always cash-covered.
     """
 
-    def __init__(self, spec: BacktestSpec, execution: ExecutionModel) -> None:
-        strategy_type = discover_strategies()[spec.strategy_key]
-        self._strategy: Strategy[Any] = strategy_type(spec.parameters)
-        self._universe = self._strategy.universe()
-        self._spec = spec
-        self._execution = execution
-        self._portfolio = Portfolio(float(spec.initial_cash))
+    def __init__(
+        self,
+        strategy: Strategy[Any],
+        initial_cash: float,
+        venue: Venue,
+        *,
+        window: tuple[date, date] | None = None,
+        order_prefix: str = "",
+    ) -> None:
+        """``window`` (first and last day) lets ``progress`` report how far a replay is;
+        ``order_prefix`` makes order ids unique beyond this loop (e.g. a deployment id)."""
+        self._strategy = strategy
+        self._universe = strategy.universe()
+        self._venue = venue
+        self._window = window
+        self._order_prefix = order_prefix
+        self._portfolio = Portfolio(float(initial_cash))
         self._daily_equity: dict[date, EquityPoint] = {}
         self._previous_chain: OptionChain | None = None
         self._now: datetime | None = None
@@ -55,17 +65,23 @@ class BacktestSimulation:
 
     @property
     def progress(self) -> float:
-        if self._now is None:
+        """How far through ``window`` the last step was; 0 without a window."""
+        if self._now is None or self._window is None:
             return 0.0
-        total = (self._spec.end - self._spec.start).days
-        elapsed = (self._now.date() - self._spec.start).days
+        start, end = self._window
+        total = (end - start).days
+        elapsed = (self._now.date() - start).days
         return min(max(elapsed / total, 0.0), 1.0) if total > 0 else 1.0
+
+    @property
+    def portfolio(self) -> Portfolio:
+        return self._portfolio
 
     @property
     def logs(self) -> Sequence[str]:
         return tuple(self._logs)
 
-    def step(self, snapshot: ChainSnapshot) -> None:
+    async def step(self, snapshot: ChainSnapshot) -> None:
         if self._now is not None and snapshot.time <= self._now:
             raise ValueError("Snapshots must arrive in strictly increasing time order")
         self._now = snapshot.time
@@ -78,9 +94,9 @@ class BacktestSimulation:
             self._started = True
         self._strategy.on_data(context)
         for trade in context.closes:
-            self._close(trade, chain, snapshot.time)
+            await self._close(trade, chain, snapshot.time)
         for order in context.opens:
-            self._open(order, chain, snapshot.time)
+            await self._open(order, chain, snapshot.time)
 
         self._portfolio.mark(chain)
         # Statistics use daily returns, so keep only each day's last equity reading.
@@ -89,10 +105,10 @@ class BacktestSimulation:
         )
         self._previous_chain = chain
 
-    def result(self) -> BacktestResult:
+    def result(self) -> TradingResult:
         """Results so far. Trades still open are valued at their last mark."""
         curve = tuple(self._daily_equity[day] for day in sorted(self._daily_equity))
-        return BacktestResult(
+        return TradingResult(
             statistics=compute_statistics(
                 curve, self._portfolio.closed_trades, self._portfolio.order_count
             ),
@@ -100,37 +116,60 @@ class BacktestSimulation:
             fills=tuple(self._portfolio.fills),
         )
 
-    def _open(self, order: ComboOrder, chain: OptionChain, time: datetime) -> None:
-        prices = self._fill_prices(order.legs, chain, closing=False)
-        if prices is None:
+    async def _open(self, order: ComboOrder, chain: OptionChain, time: datetime) -> None:
+        estimate = self._venue.estimate(order.legs, order.quantity, chain, closing=False)
+        if estimate is None:
             self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, a leg has no quote")
             return
         reserve = collateral(order)
         if reserve is None:
             self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, unbounded risk isn't supported")
             return
-        commission = self._execution.commission(order.legs, order.quantity)
-        entry_cost = sum(leg.ratio * p for leg, p in zip(order.legs, prices, strict=True))
+        entry_cost = sum(leg.ratio * p for leg, p in zip(order.legs, estimate.prices, strict=True))
         if not self._portfolio.can_open(
-            entry_cost * order.quantity * CONTRACT_MULTIPLIER + commission, reserve
+            entry_cost * order.quantity * CONTRACT_MULTIPLIER + estimate.commission, reserve
         ):
             self._log(f"{time:%Y-%m-%d %H:%M}: entry skipped, insufficient buying power")
             return
-        self._portfolio.open(order, prices, commission, reserve, time)
+        ticket = self._ticket(self._portfolio.next_trade_id, "open", order, time, closing=False)
+        execution = await self._venue.execute(ticket, chain)
+        if execution is None:
+            self._log(f"{time:%Y-%m-%d %H:%M}: entry not filled ({ticket.order_id})")
+            return
+        self._portfolio.open(order, execution.prices, execution.commission, reserve, time)
 
-    def _close(self, trade: Trade, chain: OptionChain, time: datetime) -> None:
-        prices = self._fill_prices(trade.order.legs, chain, closing=True)
-        if prices is None:
+    async def _close(self, trade: Trade, chain: OptionChain, time: datetime) -> None:
+        if (
+            self._venue.estimate(trade.order.legs, trade.order.quantity, chain, closing=True)
+            is None
+        ):
             # The trade stays open, so the strategy's exit rule retries next step.
             self._log(f"{time:%Y-%m-%d %H:%M}: exit of trade {trade.id} deferred, no quote")
             return
-        commission = self._execution.commission(trade.order.legs, trade.order.quantity)
-        self._portfolio.close(trade, prices, commission, time, CloseReason.SIGNAL)
+        ticket = self._ticket(trade.id, "close", trade.order, time, closing=True)
+        execution = await self._venue.execute(ticket, chain)
+        if execution is None:
+            self._log(f"{time:%Y-%m-%d %H:%M}: exit of trade {trade.id} not filled, retrying")
+            return
+        self._portfolio.close(
+            trade, execution.prices, execution.commission, time, CloseReason.SIGNAL
+        )
+
+    def _ticket(
+        self, trade_id: str, side: str, order: ComboOrder, time: datetime, *, closing: bool
+    ) -> OrderTicket:
+        return OrderTicket(
+            order_id=f"{self._order_prefix}{trade_id}-{side}",
+            legs=tuple(order.legs),
+            quantity=order.quantity,
+            closing=closing,
+            time=time,
+        )
 
     def _settle_expired(self, chain: OptionChain, time: datetime) -> None:
         """Settle trades whose expiry passed without the strategy closing them.
 
-        Algorithms always close on expiry day (see ``Strategy.on_data``), so this
+        Strategies always close on expiry day (see ``Strategy.on_data``), so this
         only happens when quotes were missing then. Options are never exercised:
         expired long legs lapse worthless, and expired short legs are assigned at
         intrinsic value against the last underlying price seen on or before expiry,
@@ -147,34 +186,24 @@ class BacktestSimulation:
                 f"{time:%Y-%m-%d %H:%M}: trade {trade.id} was not closed before expiry "
                 "(no quotes); settled without exercising"
             )
+            quantity = trade.order.quantity
             prices: list[float] = []
-            market_legs: list[Leg] = []
+            market_legs = []
             for leg in trade.order.legs:
                 if leg.contract.expiry < today:
                     assigned = leg.ratio < 0
                     settled = intrinsic(leg.contract, reference_chain.underlying_price)
                     prices.append(settled if assigned else 0.0)
                     continue
-                quote = chain.quote(leg.contract)
-                if quote is None:
+                at_market = self._venue.estimate([leg], quantity, chain, closing=True)
+                if at_market is None:
                     prices.append(intrinsic(leg.contract, chain.underlying_price))
                 else:
-                    prices.append(self._execution.fill.price(quote, Side.of(-leg.ratio)))
+                    prices.append(at_market.prices[0])
                     market_legs.append(leg)
-            commission = self._execution.commission(market_legs, trade.order.quantity)
+            market = self._venue.estimate(market_legs, quantity, chain, closing=True)
+            commission = market.commission if market is not None else 0.0
             self._portfolio.close(trade, prices, commission, time, CloseReason.UNCLOSED_AT_EXPIRY)
-
-    def _fill_prices(
-        self, legs: Sequence[Leg], chain: OptionChain, *, closing: bool
-    ) -> list[float] | None:
-        prices: list[float] = []
-        for leg in legs:
-            quote = chain.quote(leg.contract)
-            if quote is None:
-                return None
-            signed_quantity = -leg.ratio if closing else leg.ratio
-            prices.append(self._execution.fill.price(quote, Side.of(signed_quantity)))
-        return prices
 
     def _restrict_to_universe(self, chain: OptionChain, today: date) -> OptionChain:
         """Limit the chain to the strategy's universe, as a live data subscription would.

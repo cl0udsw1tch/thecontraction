@@ -1,12 +1,12 @@
 """Value types exchanged between the runs module and backtesters."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field
-from datetime import date, datetime
+from dataclasses import dataclass
+from datetime import date
 from enum import StrEnum
 from typing import NewType
 
 from portable.strategies import StrategyParameters
+from trading.types import EquityPoint, Fill, Statistics, TradingResult
 
 RunHandle = NewType("RunHandle", str)
 """Opaque identifier for a submitted run. Only the backtester that issued it interprets it."""
@@ -35,36 +35,16 @@ class BacktestProgress:
     error: str | None = None
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Statistics:
-    """Headline metrics every backtester must report, plus whatever else it offers."""
+# Backtesters report what a trading loop reports.
+BacktestResult = TradingResult
 
-    total_return: float | None
-    cagr: float | None
-    sharpe_ratio: float | None
-    sortino_ratio: float | None
-    max_drawdown: float | None
-    win_rate: float | None
-    total_orders: int | None
-    extra: Mapping[str, str] = field(default_factory=dict)
-
-
-@dataclass(frozen=True, slots=True)
-class EquityPoint:
-    time: datetime
-    equity: float
-
-
-@dataclass(frozen=True, slots=True)
-class Fill:
-    time: datetime
-    symbol: str
-    quantity: float
-    price: float
-
-
-@dataclass(frozen=True, slots=True)
-class BacktestResult:
-    statistics: Statistics
-    equity_curve: tuple[EquityPoint, ...]
-    fills: tuple[Fill, ...]
+__all__ = [
+    "BacktestProgress",
+    "BacktestResult",
+    "BacktestSpec",
+    "EquityPoint",
+    "Fill",
+    "RunHandle",
+    "RunStatus",
+    "Statistics",
+]

@@ -6,9 +6,10 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Final
 
-from backtests.modules.backtesters.types import Fill
 from core.market import OptionChain, OptionContract, OptionRight
 from core.orders import ComboOrder, Leg, Trade
+
+from .types import Fill
 
 CONTRACT_MULTIPLIER: Final = 100  # Shares per US equity option contract.
 
@@ -66,6 +67,11 @@ class Portfolio:
     @property
     def fills(self) -> Sequence[Fill]:
         return tuple(self._fills)
+
+    @property
+    def next_trade_id(self) -> str:
+        """The id the next opened trade gets, so its order can be named before it fills."""
+        return str(self._next_id + 1)
 
     @property
     def order_count(self) -> int:
