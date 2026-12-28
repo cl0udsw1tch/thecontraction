@@ -1,0 +1,46 @@
+from datetime import date
+
+from fastapi import APIRouter
+
+from bayes_broker.api.deps import CurrentUser, MarketServiceDep
+
+from .schemas import (
+    ContractHistoryRead,
+    ContractListingRead,
+    ContractObservationRead,
+    ContractRead,
+    MarketSourceRead,
+    PriceBarRead,
+)
+
+router = APIRouter(prefix="/market", tags=["market"])
+
+
+@router.get("/sources")
+async def list_sources(_: CurrentUser, market: MarketServiceDep) -> list[MarketSourceRead]:
+    return [MarketSourceRead.of(source) for source in market.sources()]
+
+
+@router.get("/{source}/tickers/{ticker}/bars")
+async def read_bars(
+    source: str, ticker: str, start: date, end: date, _: CurrentUser, market: MarketServiceDep
+) -> list[PriceBarRead]:
+    return [PriceBarRead.of(bar) for bar in await market.bars(source, ticker, start, end)]
+
+
+@router.get("/{source}/tickers/{ticker}/contracts")
+async def list_contracts(
+    source: str, ticker: str, as_of: date, _: CurrentUser, market: MarketServiceDep
+) -> list[ContractListingRead]:
+    return [ContractListingRead.of(c) for c in await market.contracts(source, ticker, as_of)]
+
+
+@router.get("/{source}/contracts/{symbol}/history")
+async def read_contract_history(
+    source: str, symbol: str, start: date, end: date, _: CurrentUser, market: MarketServiceDep
+) -> ContractHistoryRead:
+    contract, observations = await market.contract_history(source, symbol, start, end)
+    return ContractHistoryRead(
+        contract=ContractRead.of(contract),
+        observations=[ContractObservationRead.of(o) for o in observations],
+    )

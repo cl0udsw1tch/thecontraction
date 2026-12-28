@@ -1,0 +1,11 @@
+{
+  "repos": [
+    {
+      "key": "quantitative-portfolio-management",
+      "url": "https://github.com/shivansh2310/Quantitative-Portfolio-Management",
+      "commit": "9509df932cd5556dcb21913299585f314244ef87",
+      "description": "Colab notebooks implementing Isichenko (2021), Quantitative Portfolio Management, chapters 1-10",
+      "license": null
+    }
+  ]
+}

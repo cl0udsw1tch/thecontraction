@@ -1,0 +1,101 @@
+[project]
+name = "bayes-broker"
+version = "0.1.0"
+description = "Options strategy research backend: backtesting and paper trading."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20",
+    "asyncpg>=0.32",
+    "boto3>=1.44",
+    "duckdb>=1.4",
+    "email-validator>=2.2",
+    "fastapi>=0.165",
+    "httpx>=0.29",
+    "numpy>=2.3",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "sqlalchemy[asyncio]>=2.1",
+    "uvicorn[standard]>=0.55",
+]
+
+[project.scripts]
+bayes-broker-register-user = "bayes_broker.users.cli:main"
+bayes-broker-aws = "bayes_broker.storage.s3.cli:main"
+bayes-broker-import-papers = "bayes_broker.papers.cli:main"
+bayes-broker-repos = "bayes_broker.subrepos.cli:main"
+bayes-broker-models = "bayes_broker.models.cli:main"
+
+[dependency-groups]
+dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bayes_broker"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "ANN", "PL", "PERF", "TID"]
+ignore = ["PLR0911", "PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/bayes_broker/db/postgres/migrations/versions/*" = ["E501"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
+# Code uploaded into vendor runtimes (QuantConnect runs Python 3.11): algorithms and
+# everything they import.
+[tool.ruff.per-file-target-version]
+"src/bayes_broker/algorithms/**" = "py311"
+"src/bayes_broker/inference/**" = "py311"
+"src/bayes_broker/pricing/**" = "py311"
+"src/bayes_broker/plugins.py" = "py311"
+"src/bayes_broker/vendors/quantconnect/runtime/**" = "py311"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["bayes_broker"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+# Alembic revision files aren't importable modules (their names start with digits).
+exclude = ["db/postgres/migrations/"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# LEAN's AlgorithmImports and the per-run config only exist inside QuantConnect.
+[[tool.mypy.overrides]]
+module = ["AlgorithmImports", "run_config"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "bayes_broker.vendors.quantconnect.runtime.*"
+disallow_subclassing_any = false
+
+[tool.alembic]
+script_location = "%(here)s/src/bayes_broker/db/postgres/migrations"
+file_template = "%%(year)d%%(month).2d%%(day).2d_%%(rev)s_%%(slug)s"
+prepend_sys_path = ["."]
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_fix"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"

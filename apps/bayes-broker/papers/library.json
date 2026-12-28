@@ -1,0 +1,863 @@
+{
+  "note": "Links were found via search results; not every PDF was opened to confirm it loads. Links of kind 'course_copy' are teaching copies on university course pages, not official open-access releases.",
+  "categories": [
+    {
+      "key": "order-flow-and-price-impact",
+      "name": "Market microstructure and price impact",
+      "description": "How markets are organised, how orders move prices and how that impact decays, and how much of the market's activity it generates itself."
+    },
+    {
+      "key": "volatility",
+      "name": "Volatility",
+      "description": "How volatility behaves across time scales, and the models that capture and forecast it."
+    },
+    {
+      "key": "filtering-and-stochastic-calculus",
+      "name": "Filtering and stochastic calculus",
+      "description": "State-space models, Bayesian filtering and smoothing, and the stochastic differential equations behind continuous-time models: the machinery under the app's Kalman filters."
+    },
+    {
+      "key": "financial-econometrics",
+      "name": "Financial econometrics",
+      "description": "Time-series and statistical methods for returns and volatility, and the tests behind claims of predictability."
+    },
+    {
+      "key": "high-frequency-measurement",
+      "name": "Measuring at high frequency",
+      "description": "Estimating spreads, covariances and correlations from noisy prices observed at irregular times."
+    },
+    {
+      "key": "return-predictability",
+      "name": "Return predictability",
+      "description": "Patterns in returns, across stocks and within the trading day, that can be turned into signals."
+    },
+    {
+      "key": "portfolio-construction",
+      "name": "Portfolio construction and trading costs",
+      "description": "Turning signals into positions: what skill and breadth are worth, and how to trade when costs bite."
+    }
+  ],
+  "papers": [
+    {
+      "authors": [
+        "Rama Cont",
+        "Arseniy Kukanov",
+        "Sasha Stoikov"
+      ],
+      "year": 2014,
+      "title": "The Price Impact of Order Book Events",
+      "journal": "Journal of Financial Econometrics",
+      "covers": "Order-flow imbalance",
+      "free": true,
+      "start_here": true,
+      "links": [
+        {
+          "kind": "arxiv",
+          "url": "https://arxiv.org/abs/1011.6402"
+        }
+      ],
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "order-flow-imbalance",
+        "limit-order-book",
+        "price-impact",
+        "high-frequency"
+      ]
+    },
+    {
+      "authors": [
+        "Jean-Philippe Bouchaud",
+        "Yuval Gefen",
+        "Marc Potters",
+        "Matthieu Wyart"
+      ],
+      "year": 2004,
+      "title": "Fluctuations and Response in Financial Markets: The Subtle Nature of 'Random' Price Changes",
+      "journal": "Quantitative Finance",
+      "covers": "Propagator model, efficiency paradox",
+      "free": true,
+      "start_here": true,
+      "links": [
+        {
+          "kind": "arxiv",
+          "url": "https://arxiv.org/abs/cond-mat/0307332"
+        }
+      ],
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "propagator",
+        "price-impact",
+        "long-memory",
+        "market-efficiency"
+      ]
+    },
+    {
+      "authors": [
+        "Jim Gatheral",
+        "Thibault Jaisson",
+        "Mathieu Rosenbaum"
+      ],
+      "year": 2018,
+      "title": "Volatility is Rough",
+      "journal": "Quantitative Finance",
+      "covers": "Rough volatility, H ≈ 0.1",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "arxiv",
+          "url": "https://arxiv.org/abs/1410.3394"
+        }
+      ],
+      "category": "volatility",
+      "tags": [
+        "rough-volatility",
+        "fractional-brownian-motion",
+        "realized-volatility",
+        "volatility-forecasting"
+      ]
+    },
+    {
+      "authors": [
+        "Stephen J. Hardiman",
+        "Nicolas Bercot",
+        "Jean-Philippe Bouchaud"
+      ],
+      "year": 2013,
+      "title": "Critical Reflexivity in Financial Markets: A Hawkes Process Analysis",
+      "journal": "European Physical Journal B",
+      "covers": "Hawkes branching ratio near 1",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "arxiv",
+          "url": "https://arxiv.org/abs/1302.1405"
+        }
+      ],
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "hawkes-processes",
+        "reflexivity",
+        "endogeneity",
+        "high-frequency"
+      ]
+    },
+    {
+      "authors": [
+        "Marco Avellaneda",
+        "Jeong-Hyun Lee"
+      ],
+      "year": 2010,
+      "title": "Statistical Arbitrage in the US Equities Market",
+      "journal": "Quantitative Finance",
+      "covers": "Residual mean reversion, s-score",
+      "free": true,
+      "start_here": true,
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://www.math.nyu.edu/faculty/avellane/AvellanedaLeeStatArb20090616.pdf",
+          "note": "2009 draft"
+        }
+      ],
+      "category": "return-predictability",
+      "tags": [
+        "statistical-arbitrage",
+        "mean-reversion",
+        "ornstein-uhlenbeck",
+        "factor-models"
+      ]
+    },
+    {
+      "authors": [
+        "Nicolae Gârleanu",
+        "Lasse Heje Pedersen"
+      ],
+      "year": 2013,
+      "title": "Dynamic Trading with Predictable Returns and Transaction Costs",
+      "journal": "Journal of Finance",
+      "covers": "Aim portfolio, signal decay vs cost",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "working_paper",
+          "url": "https://www.nber.org/system/files/working_papers/w15205/w15205.pdf",
+          "note": "NBER working paper w15205 (2009), the pre-publication version"
+        },
+        {
+          "kind": "repository",
+          "url": "https://archive.nyu.edu/handle/2451/28346"
+        }
+      ],
+      "category": "portfolio-construction",
+      "tags": [
+        "transaction-costs",
+        "signal-decay",
+        "dynamic-programming",
+        "mean-variance"
+      ]
+    },
+    {
+      "authors": [
+        "Andrew W. Lo",
+        "A. Craig MacKinlay"
+      ],
+      "year": 1990,
+      "title": "When Are Contrarian Profits Due to Stock Market Overreaction?",
+      "journal": "Review of Financial Studies",
+      "covers": "Reversal decomposition",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "working_paper",
+          "url": "https://www.nber.org/system/files/working_papers/w2977/w2977.pdf",
+          "note": "NBER working paper w2977 (1989), the pre-publication version"
+        },
+        {
+          "kind": "author",
+          "url": "https://web.mit.edu/Alo/www/Papers/lo-mackinlay-90b.html"
+        }
+      ],
+      "category": "return-predictability",
+      "tags": [
+        "contrarian",
+        "lead-lag",
+        "autocorrelation",
+        "mean-reversion"
+      ]
+    },
+    {
+      "authors": [
+        "Lei Gao",
+        "Yufeng Han",
+        "Sophia Zhengzi Li",
+        "Guofu Zhou"
+      ],
+      "year": 2018,
+      "title": "Market Intraday Momentum",
+      "journal": "Journal of Financial Economics",
+      "covers": "First half-hour return predicts last half-hour return",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1016/j.jfineco.2018.05.009"
+        }
+      ],
+      "category": "return-predictability",
+      "tags": [
+        "intraday-momentum",
+        "time-series-momentum",
+        "high-frequency",
+        "signal-construction"
+      ],
+      "fallback": "No official free copy found; the published version is paywalled."
+    },
+    {
+      "authors": [
+        "Guido Baltussen",
+        "Zhi Da",
+        "Sten Lammers",
+        "Martin Martens"
+      ],
+      "year": 2021,
+      "title": "Hedging Demand and Market Intraday Momentum",
+      "journal": "Journal of Financial Economics",
+      "covers": "Options market makers' gamma hedging drives end-of-day momentum",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://www3.nd.edu/~zda/intramom.pdf",
+          "note": "Hosted by co-author Zhi Da"
+        }
+      ],
+      "category": "return-predictability",
+      "tags": [
+        "intraday-momentum",
+        "gamma-hedging",
+        "options-market-making",
+        "high-frequency"
+      ]
+    },
+    {
+      "authors": [
+        "Takaki Hayashi",
+        "Nakahiro Yoshida"
+      ],
+      "year": 2005,
+      "title": "On Covariance Estimation of Non-synchronously Observed Diffusion Processes",
+      "journal": "Bernoulli",
+      "covers": "Lead–lag with asynchronous data",
+      "free": true,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://projecteuclid.org/euclid.bj/1116340299",
+          "note": "Probably free; search showed a direct PDF link, but not confirmed to load without a subscription"
+        }
+      ],
+      "category": "high-frequency-measurement",
+      "tags": [
+        "covariance-estimation",
+        "asynchronous-data",
+        "realized-covariance",
+        "high-frequency"
+      ]
+    },
+    {
+      "authors": [
+        "Albert S. Kyle"
+      ],
+      "year": 1985,
+      "title": "Continuous Auctions and Insider Trading",
+      "journal": "Econometrica",
+      "covers": "Kyle's lambda",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://econometricsociety.org/publications/econometrica/1985/11/01/continuous-auctions-and-insider-trading"
+        }
+      ],
+      "fallback": "No official free copy. Most market-microstructure lecture notes rederive the single-period model in a page or two.",
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "price-impact",
+        "informed-trading",
+        "market-making",
+        "equilibrium"
+      ]
+    },
+    {
+      "authors": [
+        "Richard Roll"
+      ],
+      "year": 1984,
+      "title": "A Simple Implicit Measure of the Effective Bid-Ask Spread in an Efficient Market",
+      "journal": "Journal of Finance",
+      "covers": "Spread from autocovariance",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "course_copy",
+          "url": "https://www.bauer.uh.edu/rsusmel/phd/roll1984.pdf",
+          "note": "Scanned; text layer partly garbled"
+        }
+      ],
+      "category": "high-frequency-measurement",
+      "tags": [
+        "bid-ask-spread",
+        "autocovariance",
+        "transaction-costs",
+        "market-microstructure"
+      ]
+    },
+    {
+      "authors": [
+        "Fulvio Corsi"
+      ],
+      "year": 2009,
+      "title": "A Simple Approximate Long-Memory Model of Realized Volatility",
+      "journal": "Journal of Financial Econometrics",
+      "covers": "HAR volatility model",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "course_copy",
+          "url": "https://statmath.wu.ac.at/~hauser/LVs/FinEtricsQF/References/Corsi2009JFinEtrics_LMmodelRealizedVola.pdf"
+        },
+        {
+          "kind": "abstract",
+          "url": "https://papers.ssrn.com/abstract=1365738"
+        }
+      ],
+      "category": "volatility",
+      "tags": [
+        "har-model",
+        "realized-volatility",
+        "long-memory",
+        "volatility-forecasting"
+      ]
+    },
+    {
+      "authors": [
+        "Peter K. Clark"
+      ],
+      "year": 1973,
+      "title": "A Subordinated Stochastic Process Model with Finite Variance for Speculative Prices",
+      "journal": "Econometrica",
+      "covers": "Business time",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://www.econometricsociety.org/publications/econometrica/1973/01/01/subordinated-stochastic-process-model-finite-variance"
+        }
+      ],
+      "fallback": "JSTOR only.",
+      "category": "volatility",
+      "tags": [
+        "subordination",
+        "business-time",
+        "fat-tails",
+        "trading-volume"
+      ]
+    },
+    {
+      "authors": [
+        "Thomas W. Epps"
+      ],
+      "year": 1979,
+      "title": "Comovements in Stock Prices in the Very Short Run",
+      "journal": "Journal of the American Statistical Association",
+      "covers": "Epps effect",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "summary",
+          "url": "https://en.wikipedia.org/wiki/Epps_effect"
+        }
+      ],
+      "fallback": "JSTOR only; the Wikipedia page is a reasonable free summary.",
+      "category": "high-frequency-measurement",
+      "tags": [
+        "epps-effect",
+        "correlation",
+        "asynchronous-data",
+        "high-frequency"
+      ]
+    },
+    {
+      "authors": [
+        "Richard C. Grinold"
+      ],
+      "year": 1989,
+      "title": "The Fundamental Law of Active Management",
+      "journal": "Journal of Portfolio Management",
+      "covers": "IR ≈ IC × √breadth",
+      "free": false,
+      "start_here": false,
+      "links": [
+        {
+          "kind": "derivation",
+          "url": "https://www.cfainstitute.org/-/media/documents/support/programs/cfa/technical-append-to-analysis-of-active-portfolio-mgmt.pdf",
+          "note": "CFA Institute technical appendix that derives the law"
+        }
+      ],
+      "category": "portfolio-construction",
+      "tags": [
+        "information-ratio",
+        "information-coefficient",
+        "breadth",
+        "active-management"
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Simo Särkkä",
+        "Arno Solin"
+      ],
+      "year": 2019,
+      "title": "Applied Stochastic Differential Equations",
+      "publisher": "Cambridge University Press",
+      "covers": "Itô calculus, solving and simulating SDEs, and continuous-discrete filtering",
+      "free": true,
+      "start_here": false,
+      "category": "filtering-and-stochastic-calculus",
+      "tags": [
+        "stochastic-differential-equations",
+        "ito-calculus",
+        "kalman-filter",
+        "numerical-methods"
+      ],
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://users.aalto.fi/~ssarkka/pub/sde_book.pdf",
+          "note": "Authors' free PDF for personal use"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1017/9781108186735"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Simo Särkkä",
+        "Lennart Svensson"
+      ],
+      "year": 2023,
+      "title": "Bayesian Filtering and Smoothing",
+      "publisher": "Cambridge University Press",
+      "edition": "2nd",
+      "covers": "Kalman, extended and unscented filters, particle filters, RTS smoothing and parameter estimation",
+      "free": true,
+      "start_here": false,
+      "category": "filtering-and-stochastic-calculus",
+      "tags": [
+        "kalman-filter",
+        "bayesian-filtering",
+        "particle-filters",
+        "smoothing"
+      ],
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf",
+          "note": "Authors' free pre-publication PDF for personal use"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1017/9781108917407"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Ruey S. Tsay"
+      ],
+      "year": 2010,
+      "title": "Analysis of Financial Time Series",
+      "publisher": "Wiley",
+      "edition": "3rd",
+      "covers": "ARMA and GARCH models, stochastic volatility, state-space models and MCMC",
+      "free": false,
+      "start_here": false,
+      "category": "financial-econometrics",
+      "tags": [
+        "time-series",
+        "garch",
+        "stochastic-volatility",
+        "kalman-filter"
+      ],
+      "fallback": "No official free copy; Wiley sells it. The author's page has the data sets and errata.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://www.wiley.com/en-us/shop/general-introductory-statistics/analysis-of-financial-time-series-3rd-edition-p-9780470414354"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1002/9780470644560",
+          "note": "Wiley Online Library e-book"
+        },
+        {
+          "kind": "author",
+          "url": "https://faculty.chicagobooth.edu/ruey-s-tsay/research/analysis-of-financial-time-series-3rd-edition",
+          "note": "Data sets and errata"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "John Y. Campbell",
+        "Andrew W. Lo",
+        "A. Craig MacKinlay"
+      ],
+      "year": 1997,
+      "title": "The Econometrics of Financial Markets",
+      "publisher": "Princeton University Press",
+      "covers": "Random-walk tests, event studies, tests of asset-pricing models, and present-value relations",
+      "free": false,
+      "start_here": false,
+      "category": "financial-econometrics",
+      "tags": [
+        "market-efficiency",
+        "event-studies",
+        "variance-ratio",
+        "asset-pricing-tests"
+      ],
+      "fallback": "No official free copy; Princeton sells it and offers Chapter 1 as a free sample.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://press.princeton.edu/books/hardcover/9780691043012/the-econometrics-of-financial-markets"
+        },
+        {
+          "kind": "preview",
+          "url": "https://assets.press.princeton.edu/chapters/s5904.pdf",
+          "note": "Chapter 1, the publisher's free sample"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1515/9781400830213",
+          "note": "E-book"
+        }
+      ]
+    },
+    {
+      "kind": "paper",
+      "authors": [
+        "Sangjoon Kim",
+        "Neil Shephard",
+        "Siddhartha Chib"
+      ],
+      "year": 1998,
+      "title": "Stochastic Volatility: Likelihood Inference and Comparison with ARCH Models",
+      "journal": "Review of Economic Studies",
+      "covers": "MCMC likelihood inference for stochastic volatility via an offset mixture; SV against GARCH",
+      "free": true,
+      "start_here": false,
+      "category": "volatility",
+      "tags": [
+        "stochastic-volatility",
+        "mcmc",
+        "kalman-filter",
+        "garch"
+      ],
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://siddharthachib.org/papers/kimshephardchib98.pdf",
+          "note": "The published article, on co-author Chib's site"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1111/1467-937X.00050"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Richard C. Grinold",
+        "Ronald N. Kahn"
+      ],
+      "year": 2000,
+      "title": "Active Portfolio Management: A Quantitative Approach for Producing Superior Returns and Controlling Risk",
+      "publisher": "McGraw-Hill",
+      "edition": "2nd",
+      "covers": "Alpha forecasting, risk models, portfolio construction and trading costs",
+      "free": false,
+      "start_here": false,
+      "category": "portfolio-construction",
+      "tags": [
+        "information-ratio",
+        "information-coefficient",
+        "risk-models",
+        "active-management"
+      ],
+      "fallback": "No official free copy; McGraw Hill sells it.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://www.mheducation.com/highered/mhp/product/active-portfolio-management-quantitative-approach-producing-superior-returns-selecting-superior-returns-controlling-risk.html"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Michael Isichenko"
+      ],
+      "year": 2021,
+      "title": "Quantitative Portfolio Management: The Art and Science of Statistical Arbitrage",
+      "publisher": "Wiley",
+      "covers": "Forecasting, combining alphas, risk, costs and optimization for statistical arbitrage",
+      "free": false,
+      "start_here": false,
+      "category": "portfolio-construction",
+      "tags": [
+        "statistical-arbitrage",
+        "forecast-combination",
+        "covariance-shrinkage",
+        "transaction-costs"
+      ],
+      "fallback": "No official free copy; Wiley sells it.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://www.wiley.com/en-us/shop/general-finance-investments/quantitative-portfolio-management-the-art-and-science-of-statistical-arbitrage-p-9781119821328"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Daniel P. Palomar"
+      ],
+      "year": 2025,
+      "title": "Portfolio Optimization: Theory and Application",
+      "publisher": "Cambridge University Press",
+      "covers": "Estimation, mean–variance and risk-based portfolios, graph methods, pairs trading and backtesting",
+      "free": true,
+      "start_here": false,
+      "category": "portfolio-construction",
+      "tags": [
+        "mean-variance",
+        "covariance-shrinkage",
+        "risk-parity",
+        "backtesting",
+        "kalman-filter"
+      ],
+      "links": [
+        {
+          "kind": "author",
+          "url": "https://portfoliooptimizationbook.com/portfolio-optimization-book.pdf",
+          "note": "Author's free PDF for personal use"
+        },
+        {
+          "kind": "author",
+          "url": "https://portfoliooptimizationbook.com/",
+          "note": "Companion site: HTML version, slides, code and exercises"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1017/9781009428095"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Larry Harris"
+      ],
+      "year": 2003,
+      "title": "Trading and Exchanges: Market Microstructure for Practitioners",
+      "publisher": "Oxford University Press",
+      "covers": "How markets, traders and orders work: liquidity, spreads, dealers and market structure",
+      "free": false,
+      "start_here": false,
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "market-microstructure",
+        "liquidity",
+        "bid-ask-spread",
+        "market-making"
+      ],
+      "fallback": "No official free copy; Oxford University Press sells it.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1093/oso/9780195144703.001.0001",
+          "note": "Oxford Academic"
+        },
+        {
+          "kind": "author",
+          "url": "https://faculty.marshall.usc.edu/Larry-Harris/"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Joel Hasbrouck"
+      ],
+      "year": 2007,
+      "title": "Empirical Market Microstructure: The Institutions, Economics, and Econometrics of Securities Trading",
+      "publisher": "Oxford University Press",
+      "covers": "Roll, Glosten–Milgrom and Kyle models, random-walk decompositions, and VARs of trades and quotes",
+      "free": false,
+      "start_here": false,
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "market-microstructure",
+        "bid-ask-spread",
+        "price-impact",
+        "vector-autoregression"
+      ],
+      "fallback": "No official free copy; the author's page has two sample chapters, programs and corrigenda.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1093/oso/9780195301649.001.0001",
+          "note": "Oxford Academic"
+        },
+        {
+          "kind": "author",
+          "url": "https://pages.stern.nyu.edu/~jhasbrou/EMM%20Book/EMM%20Home.htm",
+          "note": "Sample chapters, programs and corrigenda"
+        }
+      ]
+    },
+    {
+      "kind": "book",
+      "authors": [
+        "Jean-Philippe Bouchaud",
+        "Julius Bonart",
+        "Jonathan Donier",
+        "Martin Gould"
+      ],
+      "year": 2018,
+      "title": "Trades, Quotes and Prices: Financial Markets Under the Microscope",
+      "publisher": "Cambridge University Press",
+      "covers": "Order-flow memory, the propagator, square-root impact and limit order books",
+      "free": false,
+      "start_here": false,
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "price-impact",
+        "propagator",
+        "limit-order-book",
+        "square-root-law",
+        "hawkes-processes"
+      ],
+      "fallback": "No official free copy; the publisher's preview covers the front matter and Chapter 1.",
+      "links": [
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1017/9781316659335",
+          "note": "Cambridge Core"
+        },
+        {
+          "kind": "preview",
+          "url": "https://api.pageplace.de/preview/DT0400.9781108639064_A34411323/preview-9781108639064_A34411323.pdf",
+          "note": "Front matter, Chapter 1 and the start of Chapter 2"
+        },
+        {
+          "kind": "companion",
+          "url": "https://lobsterdata.com/tradesquotesandprices",
+          "note": "The book's companion data"
+        }
+      ]
+    },
+    {
+      "kind": "paper",
+      "authors": [
+        "Emmanuel Bacry",
+        "Iacopo Mastromatteo",
+        "Jean-François Muzy"
+      ],
+      "year": 2015,
+      "title": "Hawkes Processes in Finance",
+      "journal": "Market Microstructure and Liquidity",
+      "covers": "A review of Hawkes models of order flow, price dynamics and endogeneity",
+      "free": true,
+      "start_here": false,
+      "category": "order-flow-and-price-impact",
+      "tags": [
+        "hawkes-processes",
+        "endogeneity",
+        "order-flow",
+        "high-frequency"
+      ],
+      "links": [
+        {
+          "kind": "arxiv",
+          "url": "https://arxiv.org/abs/1502.04592"
+        },
+        {
+          "kind": "publisher",
+          "url": "https://doi.org/10.1142/S2382626615500057"
+        }
+      ]
+    }
+  ]
+}
