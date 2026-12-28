@@ -6,7 +6,8 @@ Research platform for measuring the efficacy of options trading strategies throu
 
 | Path | What it is | Docs |
 | --- | --- | --- |
-| `services/backend/` | Python service (FastAPI, Python 3.12+) that owns the database, runs backtests and paper trading, and talks to every vendor. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/backend/README.md](services/backend/README.md)** |
+| `services/api/` | Python HTTP API (FastAPI, Python 3.12+) that owns the database schema and serves the frontend: strategies, market history, backtests, deployments, papers. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/api/README.md](services/api/README.md)** |
+| `packages/` | Python libraries the services share, in one uv workspace (`pyproject.toml`): `core` (domain types, plugins, errors), `portable` (strategies, inference, pricing; uploaded to QuantConnect), `persistence` (database and object storage), `data_sources`, `trained_models`. | [Layout](services/api/README.md#layout) |
 | `services/frontend/` | Next.js 16 app (React 19, TypeScript, Tailwind CSS 4). Talks only to the backend's HTTP API, server-side. | [Frontend](#frontend) below |
 | `docs/` | Decisions and setup: vendor research, AWS setup. | [vendors.md](docs/vendors.md), [aws.md](docs/aws.md) |
 | `papers/` | The paper library behind the Papers tab: categories, tags and a LaTeX summary per paper, imported into the database by the backend. | [papers/README.md](papers/README.md) |
@@ -17,7 +18,7 @@ How the pieces connect:
 - **Market data:** Parquet files in S3 (`bayes-broker-market-data`), queried in place with DuckDB.
 - **Backtests:** run on the in-house engine or on QuantConnect, depending on the configured vendor.
 
-**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/backend/.env` and `services/frontend/.env`, never in global config such as `~/.aws`.
+**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/api/.env` and `services/frontend/.env`, never in global config such as `~/.aws`.
 
 ## Frontend
 
@@ -125,8 +126,8 @@ brew services start postgresql@18                       # starts now and at logi
 /opt/homebrew/opt/postgresql@18/bin/createdb bayes_broker
 ```
 
-Connection URL for `backend/.env`: `postgresql+asyncpg://<your macOS username>@localhost:5432/bayes_broker` (local trust auth, no password). Homebrew doesn't put `postgresql@18` binaries on `PATH`; add `/opt/homebrew/opt/postgresql@18/bin` to it to use `psql` directly.
+Connection URL for `services/api/.env`: `postgresql+asyncpg://<your macOS username>@localhost:5432/bayes_broker` (local trust auth, no password). Homebrew doesn't put `postgresql@18` binaries on `PATH`; add `/opt/homebrew/opt/postgresql@18/bin` to it to use `psql` directly.
 
-## Backend
+## API
 
-See **[services/backend/README.md](services/backend/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or strategy, configuration, and the trading rules.
+See **[services/api/README.md](services/api/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or strategy, configuration, and the trading rules.

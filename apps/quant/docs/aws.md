@@ -4,8 +4,8 @@ The project stores historical market data (Parquet) in S3 in **its own AWS accou
 
 ## Rules
 
-- **Credentials live only in `services/backend/.env`** (gitignored), under `AWS__*` names. They are never read from `~/.aws` or exported `AWS_*` variables.
-- **Run AWS CLI commands through the wrapper:** `.venv/bin/bayes-broker-aws <aws arguments>`. It hides `~/.aws` from the CLI, checks the caller's account, and refuses to run unless it is `AWS__ACCOUNT_ID`.
+- **Credentials live only in `services/api/.env`** (gitignored), under `AWS__*` names. They are never read from `~/.aws` or exported `AWS_*` variables.
+- **Run AWS CLI commands through the wrapper:** `uv run quant-aws <aws arguments>`. It hides `~/.aws` from the CLI, checks the caller's account, and refuses to run unless it is `AWS__ACCOUNT_ID`.
 - **Use least privilege:** the access key belongs to a dedicated IAM user whose policy only reaches the market-data bucket.
 
 ## One-time setup
@@ -40,7 +40,7 @@ The project stores historical market data (Parquet) in S3 in **its own AWS accou
    }
    ```
 
-3. **Create an access key** for that user (use case: local code / CLI) and add it to `services/backend/.env`:
+3. **Create an access key** for that user (use case: local code / CLI) and add it to `services/api/.env`:
 
    ```sh
    AWS__ACCOUNT_ID="<12-digit project account id>"
@@ -50,11 +50,11 @@ The project stores historical market data (Parquet) in S3 in **its own AWS accou
    # AWS__BUCKET="bayes-broker-market-data"   (the default)
    ```
 
-4. **Verify:** `.venv/bin/bayes-broker-aws sts get-caller-identity` should print the project account.
+4. **Verify:** `uv run quant-aws sts get-caller-identity` should print the project account.
 5. **Create the bucket** in us-east-1, either in the console (S3 → Create bucket; the defaults are right) or with the CLI. New buckets block public access and encrypt at rest (SSE-S3) by default. In us-east-1, S3 rejects an explicit `LocationConstraint`, so leave it out:
 
    ```sh
-   .venv/bin/bayes-broker-aws s3api create-bucket --bucket bayes-broker-market-data
+   uv run quant-aws s3api create-bucket --bucket bayes-broker-market-data
    ```
 
 ## Storage class and cost
