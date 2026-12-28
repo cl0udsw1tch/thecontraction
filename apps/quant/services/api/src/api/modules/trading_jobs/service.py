@@ -9,30 +9,30 @@ from historical_data.manager import HistoricalSources
 from plugin_framework import VendorKey
 from strategies.registry import StrategyRegistry
 from strategies.serialization import to_json
-from trading_jobs.errors import DeploymentFinishedError, DeploymentNotFoundError
+from trading_jobs.errors import TradingJobFinishedError, TradingJobNotFoundError
 from trading_jobs.models import (
     AccountMode,
-    Deployment,
-    DeploymentDetail,
-    DeploymentId,
-    DeploymentStatus,
+    TradingJob,
+    TradingJobDetail,
+    TradingJobId,
+    TradingJobStatus,
 )
-from trading_jobs.repository import DeploymentRepository
+from trading_jobs.repository import TradingJobRepository
 
-from .schemas import DeploymentCreate
+from .schemas import TradingJobCreate
 
 
 class LiveTradingUnavailableError(InvalidRequestError):
     pass
 
 
-class DeploymentService:
-    """Records deployments and stop requests. The trading worker runs them: its workers
-    claim pending deployments from the database, so nothing trades in the API."""
+class TradingJobService:
+    """Records trading jobs and stop requests. The trading worker runs them: its workers
+    claim pending trading jobs from the database, so nothing trades in the API."""
 
     def __init__(
         self,
-        repository: TransactionScope[DeploymentRepository],
+        repository: TransactionScope[TradingJobRepository],
         configuration: ConfigurationService,
         historical_sources: HistoricalSources,
         strategies: StrategyRegistry,
@@ -42,11 +42,11 @@ class DeploymentService:
         self._historical_sources = historical_sources
         self._strategies = strategies
 
-    async def create(self, request: DeploymentCreate, created_by: UserId) -> Deployment:
-        """Validate the strategy and its data, then queue the deployment."""
+    async def create(self, request: TradingJobCreate, created_by: UserId) -> TradingJob:
+        """Validate the strategy and its data, then queue the trading job."""
         if request.account_mode is AccountMode.LIVE:
             raise LiveTradingUnavailableError(
-                "Live deployments aren't available yet: they need the trading worker's safeguards"
+                "Live trading jobs aren't available yet: they need the trading worker's safeguards"
             )
         parameters = self._strategies.validate_parameters(request.strategy, request.parameters)
         chains = self._historical_sources.chains(VendorKey(request.data_source))
@@ -57,7 +57,7 @@ class DeploymentService:
         configuration = await self._configuration.get()
         async with self._repository() as repository:
             return await repository.add(
-                Deployment(
+                TradingJob(
                     created_by_id=created_by,
                     strategy_key=request.strategy,
                     parameters=to_json(parameters),
@@ -66,31 +66,31 @@ class DeploymentService:
                     broker=request.broker,
                     start_date=request.start_date,
                     end_date=request.end_date,
-                    status=DeploymentStatus.PENDING,
+                    status=TradingJobStatus.PENDING,
                     initial_cash=request.initial_cash or configuration.default_initial_cash,
                 )
             )
 
-    async def stop(self, deployment_id: DeploymentId) -> Deployment:
-        """Stop a pending deployment now; ask the worker running one to stop it."""
+    async def stop(self, trading_job_id: TradingJobId) -> TradingJob:
+        """Stop a pending trading job now; ask the worker running one to stop it."""
         async with self._repository() as repository:
-            deployment = await repository.get_for_update(deployment_id)
-            if deployment is None:
-                raise DeploymentNotFoundError(f"No deployment {deployment_id}")
-            if deployment.finished:
-                raise DeploymentFinishedError(
-                    f"Deployment {deployment_id} already {deployment.status}"
+            trading_job = await repository.get_for_update(trading_job_id)
+            if trading_job is None:
+                raise TradingJobNotFoundError(f"No trading job {trading_job_id}")
+            if trading_job.finished:
+                raise TradingJobFinishedError(
+                    f"Trading job {trading_job_id} already {trading_job.status}"
                 )
-            deployment.request_stop(datetime.now(UTC))
-            return deployment
+            trading_job.request_stop(datetime.now(UTC))
+            return trading_job
 
-    async def get(self, deployment_id: DeploymentId) -> DeploymentDetail:
+    async def get(self, trading_job_id: TradingJobId) -> TradingJobDetail:
         async with self._repository() as repository:
-            detail = await repository.get_detail(deployment_id)
+            detail = await repository.get_detail(trading_job_id)
         if detail is None:
-            raise DeploymentNotFoundError(f"No deployment {deployment_id}")
+            raise TradingJobNotFoundError(f"No trading job {trading_job_id}")
         return detail
 
-    async def recent(self, limit: int, offset: int) -> Sequence[Deployment]:
+    async def recent(self, limit: int, offset: int) -> Sequence[TradingJob]:
         async with self._repository() as repository:
             return await repository.recent(limit, offset)

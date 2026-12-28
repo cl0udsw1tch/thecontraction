@@ -1,5 +1,5 @@
 """The paper account: our own simulated account, filling orders against the replayed
-quotes (the same execution model as the backtests simulator). Paper deployments use it
+quotes (the same execution model as the backtests simulator). Paper trading jobs use it
 unless they name another broker.
 """
 

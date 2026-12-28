@@ -6,14 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, PositiveInt, model
 from api.modules.users.models import UserId
 from trading_jobs.models import (
     AccountMode,
-    DeploymentId,
-    DeploymentStatus,
     EquityPointJson,
     FillJson,
+    TradingJobId,
+    TradingJobStatus,
 )
 
 
-class DeploymentCreate(BaseModel):
+class TradingJobCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     strategy: str
@@ -33,18 +33,20 @@ class DeploymentCreate(BaseModel):
         window = (self.start_date, self.end_date)
         if self.account_mode is AccountMode.PAPER:
             if self.start_date is None or self.end_date is None:
-                raise ValueError("A paper deployment replays a window: set start_date and end_date")
+                raise ValueError(
+                    "A paper trading job replays a window: set start_date and end_date"
+                )
             if self.end_date <= self.start_date:
                 raise ValueError("end_date must be after start_date")
         elif window != (None, None):
-            raise ValueError("A live deployment trades until stopped: leave out the dates")
+            raise ValueError("A live trading job trades until stopped: leave out the dates")
         return self
 
 
-class DeploymentRead(BaseModel):
+class TradingJobRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: DeploymentId
+    id: TradingJobId
     created_by_id: UserId
     strategy_key: str
     parameters: dict[str, JsonValue]
@@ -53,7 +55,7 @@ class DeploymentRead(BaseModel):
     broker: str | None  # Set once the trading worker starts it, if it wasn't requested.
     start_date: date | None
     end_date: date | None
-    status: DeploymentStatus
+    status: TradingJobStatus
     progress: float
     initial_cash: int
     stop_requested_at: datetime | None
@@ -64,7 +66,7 @@ class DeploymentRead(BaseModel):
     finished_at: datetime | None
 
 
-class DeploymentResultRead(BaseModel):
+class TradingJobResultRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     total_return: float | None
@@ -80,8 +82,8 @@ class DeploymentResultRead(BaseModel):
     updated_at: datetime
 
 
-class DeploymentDetailRead(BaseModel):
+class TradingJobDetailRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    deployment: DeploymentRead
-    result: DeploymentResultRead | None
+    trading_job: TradingJobRead
+    result: TradingJobResultRead | None

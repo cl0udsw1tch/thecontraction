@@ -17,7 +17,7 @@ from .venue import OrderTicket, Venue
 _LOG_LIMIT: Final = 1_000
 
 
-class TradingLoop:
+class TradingEngine:
     """Runs one strategy over option chain snapshots and accounts for every fill.
 
     The loop never fetches data: whoever drives it (the backtests simulator, the trading
@@ -46,7 +46,7 @@ class TradingLoop:
         order_prefix: str = "",
     ) -> None:
         """``window`` (first and last day) lets ``progress`` report how far a replay is;
-        ``order_prefix`` makes order ids unique beyond this loop (e.g. a deployment id)."""
+        ``order_prefix`` makes order ids unique beyond this loop (e.g. a trading job id)."""
         self._strategy = strategy
         self._universe = strategy.universe()
         self._venue = venue

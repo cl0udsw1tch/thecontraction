@@ -1,10 +1,10 @@
-"""Runs claimed deployments: a strategy in the shared trading engine, its orders executed at
-the deployment's broker.
+"""Runs claimed trading jobs: a strategy in the shared trading engine, its orders executed at
+the trading job's broker.
 
-Claiming, the lease and handing deployments back are ``database.queue.LeasedWorker``'s.
-A paper deployment replays its data source's held chains over its window as fast as it
+Claiming, the lease and handing trading jobs back are ``database.queue.LeasedWorker``'s.
+A paper trading job replays its data source's held chains over its window as fast as it
 can, as a batch, through the broker's paper account; every ``checkpoint`` it records
-progress and results so far and checks for a stop request. A reclaimed paper deployment
+progress and results so far and checks for a stop request. A reclaimed paper trading job
 replays from the start: the replay is deterministic, so it ends where the first would have.
 """
 
@@ -24,9 +24,9 @@ from historical_data.manager import HistoricalSources
 from historical_data.types import ChainRequest
 from plugin_framework import VendorKey
 from strategies.registry import StrategyRegistry
-from trading_engine import TradingLoop, Venue
-from trading_jobs.models import AccountMode, Deployment, DeploymentId
-from trading_jobs.repository import DeploymentRepository
+from trading_engine import TradingEngine, Venue
+from trading_jobs.models import AccountMode, TradingJob, TradingJobId
+from trading_jobs.repository import TradingJobRepository
 from trading_jobs.results import result_record
 from trading_worker.modules.brokers.manager import Brokers
 
@@ -40,10 +40,10 @@ class WorkerOptions:
     checkpoint: timedelta
 
 
-class DeploymentWorker(LeasedWorker[Deployment]):
+class TradingJobWorker(LeasedWorker[TradingJob]):
     def __init__(
         self,
-        deployments: TransactionScope[DeploymentRepository],
+        trading_jobs: TransactionScope[TradingJobRepository],
         brokers: Brokers,
         historical_sources: HistoricalSources,
         strategies: StrategyRegistry,
@@ -52,33 +52,33 @@ class DeploymentWorker(LeasedWorker[Deployment]):
         options: WorkerOptions,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        super().__init__(deployments, queue, clock=clock)
-        self._deployments = deployments
+        super().__init__(trading_jobs, queue, clock=clock)
+        self._trading_jobs = trading_jobs
         self._brokers = brokers
         self._historical_sources = historical_sources
         self._strategies = strategies
         self._options = options
 
-    async def execute(self, item: Deployment) -> None:
+    async def execute(self, item: TradingJob) -> None:
         if item.stop_requested:
             # Asked to stop while its previous worker was running it.
-            await self.update(item.id, Deployment.mark_stopped)
+            await self.update(item.id, TradingJob.mark_stopped)
             return
         if item.account_mode is AccountMode.LIVE:
             raise VendorNotImplementedError("The trading worker", "live trading")
         broker = VendorKey(item.broker or self._options.default_broker)
         venue = self._brokers.venue(broker, item.account_mode)
         if item.broker is None:
-            await self.update(item.id, partial(Deployment.record_broker, broker=broker))
+            await self.update(item.id, partial(TradingJob.record_broker, broker=broker))
         await self._replay(
             item, self._historical_sources.chains(VendorKey(item.data_source)), venue
         )
 
-    async def _replay(self, item: Deployment, source: ChainSource, venue: Venue) -> None:
+    async def _replay(self, item: TradingJob, source: ChainSource, venue: Venue) -> None:
         start, end = _window(item)
         parameters = self._strategies.validate_parameters(item.strategy_key, item.parameters)
         source.coverage.require(parameters.underlying, start, end, source.name)
-        loop = TradingLoop(
+        loop = TradingEngine(
             self._strategies.get(item.strategy_key)(parameters),
             item.initial_cash,
             venue,
@@ -106,32 +106,32 @@ class DeploymentWorker(LeasedWorker[Deployment]):
             if time.monotonic() - last_checkpoint >= checkpoint:
                 last_checkpoint = time.monotonic()
                 if await self._checkpoint(item.id, loop):
-                    await self._finish(item.id, loop, Deployment.mark_stopped)
+                    await self._finish(item.id, loop, TradingJob.mark_stopped)
                     return
-        await self._finish(item.id, loop, Deployment.mark_completed)
+        await self._finish(item.id, loop, TradingJob.mark_completed)
 
-    async def _checkpoint(self, deployment_id: DeploymentId, loop: TradingLoop) -> bool:
+    async def _checkpoint(self, trading_job_id: TradingJobId, loop: TradingEngine) -> bool:
         """Record progress and results so far; whether a stop was requested."""
-        async with self._deployments() as deployments:
-            deployment = await self.claimed(deployments, deployment_id)
-            deployment.report_progress(loop.progress)
-            await deployments.save_result(result_record(deployment_id, loop.result()))
-            return deployment.stop_requested
+        async with self._trading_jobs() as trading_jobs:
+            trading_job = await self.claimed(trading_jobs, trading_job_id)
+            trading_job.report_progress(loop.progress)
+            await trading_jobs.save_result(result_record(trading_job_id, loop.result()))
+            return trading_job.stop_requested
 
     async def _finish(
         self,
-        deployment_id: DeploymentId,
-        loop: TradingLoop,
-        finish: Callable[[Deployment], None],
+        trading_job_id: TradingJobId,
+        loop: TradingEngine,
+        finish: Callable[[TradingJob], None],
     ) -> None:
-        async with self._deployments() as deployments:
-            deployment = await self.claimed(deployments, deployment_id)
-            deployment.report_progress(loop.progress)
-            await deployments.save_result(result_record(deployment_id, loop.result()))
-            finish(deployment)
+        async with self._trading_jobs() as trading_jobs:
+            trading_job = await self.claimed(trading_jobs, trading_job_id)
+            trading_job.report_progress(loop.progress)
+            await trading_jobs.save_result(result_record(trading_job_id, loop.result()))
+            finish(trading_job)
 
 
-def _window(deployment: Deployment) -> tuple[date, date]:
-    if deployment.start_date is None or deployment.end_date is None:
-        raise ValueError("A paper deployment needs its replay window")
-    return deployment.start_date, deployment.end_date
+def _window(trading_job: TradingJob) -> tuple[date, date]:
+    if trading_job.start_date is None or trading_job.end_date is None:
+        raise ValueError("A paper trading job needs its replay window")
+    return trading_job.start_date, trading_job.end_date

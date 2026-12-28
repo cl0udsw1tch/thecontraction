@@ -1,7 +1,7 @@
 [project]
 name = "quant-trading-jobs"
 version = "0.1.0"
-description = "Deployment jobs in the database (a strategy trading in a paper or live account): the API queues them, the trading worker claims and runs them, and their status and results are stored here."
+description = "Trading jobs in the database (a strategy trading in a paper or live account): the API queues them, the trading worker claims and runs them, and their status and results are stored here."
 requires-python = ">=3.12"
 dependencies = [
     "quant-database",

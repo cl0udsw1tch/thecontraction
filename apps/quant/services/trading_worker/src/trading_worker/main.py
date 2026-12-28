@@ -1,9 +1,9 @@
-"""``quant-trading-worker``: runs deployments of one account mode (``ACCOUNT_MODE``).
+"""``quant-trading-worker``: runs trading jobs of one account mode (``ACCOUNT_MODE``).
 
 Run any number of these against the API's database, paper and live workers as separate
-deployments. ``--drain`` runs whatever is queued and exits (paper deployments are
+trading jobs. ``--drain`` runs whatever is queued and exits (paper trading jobs are
 batches); without it the worker waits for work until SIGINT or SIGTERM, then hands its
-in-flight deployments back to the queue.
+in-flight trading jobs back to the queue.
 """
 
 import argparse
@@ -23,7 +23,7 @@ from strategies.registry import StrategyRegistry
 from trading_jobs import postgres
 from trading_jobs.models import AccountMode
 from trading_worker.modules.brokers.manager import Brokers
-from trading_worker.modules.deployments.service import DeploymentWorker, WorkerOptions
+from trading_worker.modules.trading_jobs.service import TradingJobWorker, WorkerOptions
 from trading_worker.settings import Settings
 from trading_worker.tables import load_tables
 
@@ -50,7 +50,7 @@ async def serve(settings: Settings, *, drain: bool) -> None:
     try:
         # Vendor clients register on ``resources`` and are closed on shutdown.
         async with AsyncExitStack() as resources:
-            worker = DeploymentWorker(
+            worker = TradingJobWorker(
                 scope(database, partial(postgres.repository, account_mode=settings.account_mode)),
                 Brokers.discover(resources),
                 HistoricalSources.discover(create_store(settings.storage_backend), resources),

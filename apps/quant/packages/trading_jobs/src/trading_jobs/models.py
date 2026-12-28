@@ -7,7 +7,7 @@ from typing import NewType, TypedDict
 from database.queue import WorkerId
 from market_types.json_types import JsonObject
 
-DeploymentId = NewType("DeploymentId", uuid.UUID)
+TradingJobId = NewType("TradingJobId", uuid.UUID)
 
 
 class AccountMode(StrEnum):
@@ -15,7 +15,7 @@ class AccountMode(StrEnum):
     LIVE = "live"  # Real-time data and a real broker account, until stopped.
 
 
-class DeploymentStatus(StrEnum):
+class TradingJobStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"  # Claimed by a trading worker, which holds a lease on it.
     COMPLETED = "completed"  # A paper replay reached the end of its window.
@@ -36,7 +36,7 @@ class FillJson(TypedDict):
 
 
 @dataclass(eq=False, kw_only=True)
-class Deployment:
+class TradingJob:
     """One strategy trading through a broker account: a paper replay over a window of
     held data, or live until stopped."""
 
@@ -51,7 +51,7 @@ class Deployment:
     start_date: date | None  # The replay window (paper); None for live.
     end_date: date | None
     initial_cash: int
-    status: DeploymentStatus = DeploymentStatus.PENDING
+    status: TradingJobStatus = TradingJobStatus.PENDING
     progress: float = 0.0  # Through the replay window; stays 0 for live.
     stop_requested_at: datetime | None = None
     claimed_by: WorkerId | None = None
@@ -60,15 +60,15 @@ class Deployment:
     error: str | None = None
     started_at: datetime | None = None
     finished_at: datetime | None = None
-    id: DeploymentId = field(default_factory=lambda: DeploymentId(uuid.uuid4()))
+    id: TradingJobId = field(default_factory=lambda: TradingJobId(uuid.uuid4()))
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     @property
     def finished(self) -> bool:
         return self.status in (
-            DeploymentStatus.COMPLETED,
-            DeploymentStatus.STOPPED,
-            DeploymentStatus.FAILED,
+            TradingJobStatus.COMPLETED,
+            TradingJobStatus.STOPPED,
+            TradingJobStatus.FAILED,
         )
 
     @property
@@ -76,7 +76,7 @@ class Deployment:
         return self.stop_requested_at is not None
 
     def claim(self, worker: WorkerId, lease: timedelta, now: datetime) -> None:
-        self.status = DeploymentStatus.RUNNING
+        self.status = TradingJobStatus.RUNNING
         self.claimed_by = worker
         self.lease_expires_at = now + lease
         self.attempts += 1
@@ -88,7 +88,7 @@ class Deployment:
 
     def release(self) -> None:
         """Back to the queue (the worker is shutting down), not counting the attempt."""
-        self.status = DeploymentStatus.PENDING
+        self.status = TradingJobStatus.PENDING
         self.claimed_by = None
         self.lease_expires_at = None
         self.attempts = max(self.attempts - 1, 0)
@@ -100,25 +100,25 @@ class Deployment:
         self.progress = min(max(progress, 0.0), 1.0)
 
     def request_stop(self, now: datetime) -> None:
-        """Stop a pending deployment at once; ask the worker running one to stop it."""
-        if self.status is DeploymentStatus.PENDING:
+        """Stop a pending trading job at once; ask the worker running one to stop it."""
+        if self.status is TradingJobStatus.PENDING:
             self.stop_requested_at = now
-            self._finish(DeploymentStatus.STOPPED)
-        elif self.status is DeploymentStatus.RUNNING and self.stop_requested_at is None:
+            self._finish(TradingJobStatus.STOPPED)
+        elif self.status is TradingJobStatus.RUNNING and self.stop_requested_at is None:
             self.stop_requested_at = now
 
     def mark_completed(self) -> None:
-        self._finish(DeploymentStatus.COMPLETED)
+        self._finish(TradingJobStatus.COMPLETED)
         self.progress = 1.0
 
     def mark_stopped(self) -> None:
-        self._finish(DeploymentStatus.STOPPED)
+        self._finish(TradingJobStatus.STOPPED)
 
     def mark_failed(self, error: str) -> None:
-        self._finish(DeploymentStatus.FAILED)
+        self._finish(TradingJobStatus.FAILED)
         self.error = error
 
-    def _finish(self, status: DeploymentStatus) -> None:
+    def _finish(self, status: TradingJobStatus) -> None:
         self.status = status
         self.claimed_by = None
         self.lease_expires_at = None
@@ -126,11 +126,11 @@ class Deployment:
 
 
 @dataclass(eq=False, kw_only=True)
-class DeploymentResult:
-    """What a deployment traded, to date. Rewritten as the deployment runs and when it
-    finishes; headline statistics are columns so deployments can be compared in SQL."""
+class TradingJobResult:
+    """What a trading job traded, to date. Rewritten as the trading job runs and when it
+    finishes; headline statistics are columns so trading jobs can be compared in SQL."""
 
-    deployment_id: DeploymentId
+    trading_job_id: TradingJobId
     total_return: float | None
     cagr: float | None
     sharpe_ratio: float | None
@@ -145,6 +145,6 @@ class DeploymentResult:
 
 
 @dataclass(frozen=True, slots=True)
-class DeploymentDetail:
-    deployment: Deployment
-    result: DeploymentResult | None
+class TradingJobDetail:
+    trading_job: TradingJob
+    result: TradingJobResult | None

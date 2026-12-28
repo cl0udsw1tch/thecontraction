@@ -11,7 +11,7 @@ SINGLETON_ID: Final = 1
 class AppConfiguration:
     """The app's one shared configuration, editable by any user. Which backtester and
     broker run work is the workers' configuration (``DEFAULT_BACKTESTER``,
-    ``DEFAULT_BROKER``), unless a run or deployment names one."""
+    ``DEFAULT_BROKER``), unless a run or trading job names one."""
 
     default_initial_cash: int
     updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))

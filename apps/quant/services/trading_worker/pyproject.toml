@@ -1,7 +1,7 @@
 [project]
 name = "quant-trading-worker"
 version = "0.1.0"
-description = "Quant's trading worker: runs deployments (paper replays, live trading) in the shared trading engine."
+description = "Quant's trading worker: runs trading jobs (paper replays, live trading) in the shared trading engine."
 requires-python = ">=3.12"
 dependencies = [
     "quant-database",

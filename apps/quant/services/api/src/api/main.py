@@ -8,11 +8,11 @@ from api.http_errors import register_exception_handlers
 from api.modules.auth.manager import create_authenticator
 from api.modules.backtests.router import router as backtests_router
 from api.modules.configuration.router import router as configuration_router
-from api.modules.deployments.router import router as deployments_router
 from api.modules.health.router import router as health_router
 from api.modules.market_history.router import router as market_history_router
 from api.modules.papers.router import router as papers_router
 from api.modules.strategies.router import router as strategies_router
+from api.modules.trading_jobs.router import router as trading_jobs_router
 from api.modules.trained_models.router import router as trained_models_router
 from api.modules.users.router import router as users_router
 from api.modules.watchlist.router import router as watchlist_router
@@ -60,7 +60,7 @@ def create_app() -> FastAPI:
         papers_router,
         trained_models_router,
         backtests_router,
-        deployments_router,
+        trading_jobs_router,
     ):
         app.include_router(router)
     return app

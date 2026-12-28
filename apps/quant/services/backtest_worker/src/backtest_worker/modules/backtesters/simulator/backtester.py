@@ -15,7 +15,7 @@ from errors import VendorRequestError
 from historical_data.interface import ChainSource
 from historical_data.types import ChainRequest
 from strategies.plugin import discover_strategies
-from trading_engine import ExecutionModel, SimulatedVenue, TradingLoop
+from trading_engine import ExecutionModel, SimulatedVenue, TradingEngine
 
 # Snapshots processed between yields to the event loop, so a long replay doesn't
 # starve the worker's other runs and its lease renewals.
@@ -24,13 +24,13 @@ _STEPS_PER_YIELD: Final = 50
 
 @dataclass(slots=True)
 class _Run:
-    simulation: TradingLoop
+    simulation: TradingEngine
     task: asyncio.Task[None]
 
 
 class SimulatorBacktester(Backtester):
     """Runs backtests in-process by feeding a data source's chain snapshots through a
-    ``TradingLoop`` on a simulated venue. This is how data-only vendors become usable.
+    ``TradingEngine`` on a simulated venue. This is how data-only vendors become usable.
 
     Runs live in memory: a handle doesn't survive a process restart.
     """
@@ -55,7 +55,7 @@ class SimulatorBacktester(Backtester):
     async def submit(self, spec: BacktestSpec) -> RunHandle:
         self.validate(spec)
         strategy = discover_strategies()[spec.strategy_key](spec.parameters)
-        simulation = TradingLoop(
+        simulation = TradingEngine(
             strategy,
             spec.initial_cash,
             SimulatedVenue(self._execution),
@@ -96,7 +96,7 @@ class SimulatorBacktester(Backtester):
         del self._runs[handle]
         return run.simulation.result()
 
-    async def _replay(self, simulation: TradingLoop, request: ChainRequest) -> None:
+    async def _replay(self, simulation: TradingEngine, request: ChainRequest) -> None:
         steps = 0
         async for snapshot in self._market_data.feed(request):
             await simulation.step(snapshot)

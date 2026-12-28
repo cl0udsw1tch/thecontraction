@@ -1,4 +1,4 @@
-"""FastAPI dependencies for deployments: its service, built from the application container."""
+"""FastAPI dependencies for trading jobs: its service, built from the application container."""
 
 from typing import Annotated
 
@@ -9,13 +9,13 @@ from api.modules.configuration.dependencies import ConfigurationServiceDep
 from database.interface import scope
 from trading_jobs import postgres
 
-from .service import DeploymentService
+from .service import TradingJobService
 
 
-def get_deployment_service(
+def get_trading_job_service(
     container: ContainerDep, configuration: ConfigurationServiceDep
-) -> DeploymentService:
-    return DeploymentService(
+) -> TradingJobService:
+    return TradingJobService(
         scope(container.database, postgres.repository),
         configuration,
         container.historical_sources,
@@ -23,4 +23,4 @@ def get_deployment_service(
     )
 
 
-DeploymentServiceDep = Annotated[DeploymentService, Depends(get_deployment_service)]
+TradingJobServiceDep = Annotated[TradingJobService, Depends(get_trading_job_service)]

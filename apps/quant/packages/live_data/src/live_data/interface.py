@@ -16,7 +16,7 @@ from plugin_framework import Plugin
 
 @dataclass(frozen=True, slots=True)
 class ChainSubscription:
-    """The chains a live deployment trades: underlyings, and expiries up to ``max_dte`` days."""
+    """The chains a live trading job trades: underlyings, and expiries up to ``max_dte`` days."""
 
     underlyings: frozenset[str]
     max_dte: int

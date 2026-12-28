@@ -20,17 +20,17 @@ def _default_worker_id() -> str:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
 
-    # Which deployments this worker runs. Paper and live workers are separate
+    # Which trading jobs this worker runs. Paper and live workers are separate
     # deployments of this service, so live credentials and limits stay away from paper.
     account_mode: AccountMode = AccountMode.PAPER
     database_backend: str = "postgres"
     storage_backend: str = "s3"
-    # Deployments that don't name a broker use this one (paper: the simulated account).
+    # Trading jobs that don't name a broker use this one (paper: the simulated account).
     default_broker: str = "paper"
     worker_id: str = Field(default_factory=_default_worker_id, min_length=1, max_length=255)
-    concurrency: PositiveInt = 1  # Deployments this worker runs at once.
+    concurrency: PositiveInt = 1  # Trading jobs this worker runs at once.
     queue_poll_seconds: PositiveFloat = 5.0
-    # How often a running deployment records progress and results so far, and checks for
+    # How often a running trading job records progress and results so far, and checks for
     # a stop request.
     checkpoint_seconds: PositiveFloat = 5.0
     lease_seconds: PositiveFloat = 120.0

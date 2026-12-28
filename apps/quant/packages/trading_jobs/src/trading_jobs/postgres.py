@@ -1,4 +1,4 @@
-"""Postgres tables and repository for deployments, including the trading worker's claims."""
+"""Postgres tables and repository for trading jobs, including the trading worker's claims."""
 
 from collections.abc import Sequence
 from datetime import datetime
@@ -39,16 +39,16 @@ from database.postgres.transaction import session_of
 from database.queue import WorkerId
 from trading_jobs.models import (
     AccountMode,
-    Deployment,
-    DeploymentDetail,
-    DeploymentId,
-    DeploymentResult,
-    DeploymentStatus,
+    TradingJob,
+    TradingJobDetail,
+    TradingJobId,
+    TradingJobResult,
+    TradingJobStatus,
 )
-from trading_jobs.repository import DeploymentRepository
+from trading_jobs.repository import TradingJobRepository
 
-deployments: Final = Table(
-    "deployments",
+trading_jobs: Final = Table(
+    "trading_jobs",
     metadata,
     Column("id", Uuid, primary_key=True),
     Column("created_by_id", Uuid, ForeignKey("users.id"), nullable=False, index=True),
@@ -61,7 +61,7 @@ deployments: Final = Table(
     Column("end_date", Date),
     Column(
         "status",
-        enum_column(DeploymentStatus, "deployment_status"),
+        enum_column(TradingJobStatus, "trading_job_status"),
         nullable=False,
         index=True,
     ),
@@ -78,22 +78,22 @@ deployments: Final = Table(
     CheckConstraint("initial_cash > 0", name="positive_initial_cash"),
     CheckConstraint("end_date > start_date", name="date_range"),
     CheckConstraint("progress >= 0 AND progress <= 1", name="progress_fraction"),
-    # Trading workers look for the oldest claimable deployment of their account mode.
+    # Trading workers look for the oldest claimable trading job of their account mode.
     Index(
-        "ix_deployments_claimable",
+        "ix_trading_jobs_claimable",
         "account_mode",
         "created_at",
         postgresql_where=text("status IN ('pending', 'running')"),
     ),
 )
 
-deployment_results: Final = Table(
-    "deployment_results",
+trading_job_results: Final = Table(
+    "trading_job_results",
     metadata,
     Column(
-        "deployment_id",
+        "trading_job_id",
         Uuid,
-        ForeignKey("deployments.id", ondelete="CASCADE"),
+        ForeignKey("trading_jobs.id", ondelete="CASCADE"),
         primary_key=True,
     ),
     Column("total_return", Double),
@@ -109,88 +109,95 @@ deployment_results: Final = Table(
     Column("updated_at", DateTime(timezone=True), server_default=func.now(), nullable=False),
 )
 
-mapper_registry.map_imperatively(Deployment, deployments)
-mapper_registry.map_imperatively(DeploymentResult, deployment_results)
+mapper_registry.map_imperatively(TradingJob, trading_jobs)
+mapper_registry.map_imperatively(TradingJobResult, trading_job_results)
 
 _RESULT_COLUMNS: Final = tuple(
-    column.name for column in deployment_results.columns if column.name != "deployment_id"
+    column.name for column in trading_job_results.columns if column.name != "trading_job_id"
 )
 
 
-class PostgresDeploymentRepository(DeploymentRepository):
+class PostgresTradingJobRepository(TradingJobRepository):
     def __init__(self, session: AsyncSession, account_mode: AccountMode | None) -> None:
         self._session = session
         self._account_mode = account_mode
 
     @override
-    async def add(self, deployment: Deployment) -> Deployment:
-        self._session.add(deployment)
+    async def add(self, trading_job: TradingJob) -> TradingJob:
+        self._session.add(trading_job)
         await self._session.flush()
-        return deployment
+        return trading_job
 
     @override
-    async def get(self, deployment_id: DeploymentId) -> Deployment | None:
-        return await self._session.get(Deployment, deployment_id)
+    async def get(self, trading_job_id: TradingJobId) -> TradingJob | None:
+        return await self._session.get(TradingJob, trading_job_id)
 
     @override
-    async def get_detail(self, deployment_id: DeploymentId) -> DeploymentDetail | None:
-        deployment = await self._session.get(Deployment, deployment_id)
-        if deployment is None:
+    async def get_detail(self, trading_job_id: TradingJobId) -> TradingJobDetail | None:
+        trading_job = await self._session.get(TradingJob, trading_job_id)
+        if trading_job is None:
             return None
-        result = await self._session.get(DeploymentResult, deployment_id)
-        return DeploymentDetail(deployment, result)
+        result = await self._session.get(TradingJobResult, trading_job_id)
+        return TradingJobDetail(trading_job, result)
 
     @override
-    async def get_for_update(self, deployment_id: DeploymentId) -> Deployment | None:
-        return await self._session.get(Deployment, deployment_id, with_for_update=True)
+    async def get_for_update(self, trading_job_id: TradingJobId) -> TradingJob | None:
+        return await self._session.get(TradingJob, trading_job_id, with_for_update=True)
 
     @override
-    async def recent(self, limit: int, offset: int) -> Sequence[Deployment]:
+    async def recent(self, limit: int, offset: int) -> Sequence[TradingJob]:
         statement = (
-            select(Deployment).order_by(deployments.c.created_at.desc()).limit(limit).offset(offset)
+            select(TradingJob)
+            .order_by(trading_jobs.c.created_at.desc())
+            .limit(limit)
+            .offset(offset)
         )
         return (await self._session.scalars(statement)).all()
 
     @override
-    async def save_result(self, result: DeploymentResult) -> None:
+    async def save_result(self, result: TradingJobResult) -> None:
         values = {name: getattr(result, name) for name in _RESULT_COLUMNS}
-        statement = insert(deployment_results).values(deployment_id=result.deployment_id, **values)
+        statement = insert(trading_job_results).values(
+            trading_job_id=result.trading_job_id, **values
+        )
         await self._session.execute(
             statement.on_conflict_do_update(
-                index_elements=[deployment_results.c.deployment_id], set_=values
+                index_elements=[trading_job_results.c.trading_job_id], set_=values
             )
         )
 
     @override
-    async def next_claimable(self, now: datetime) -> Deployment | None:
+    async def next_claimable(self, now: datetime) -> TradingJob | None:
         if self._account_mode is None:
-            raise RuntimeError("Open the repository for an account mode to claim deployments")
+            raise RuntimeError("Open the repository for an account mode to claim trading jobs")
         statement = (
-            select(Deployment)
+            select(TradingJob)
             .where(
-                deployments.c.account_mode == self._account_mode,
+                trading_jobs.c.account_mode == self._account_mode,
                 or_(
-                    deployments.c.status == DeploymentStatus.PENDING,
+                    trading_jobs.c.status == TradingJobStatus.PENDING,
                     and_(
-                        deployments.c.status == DeploymentStatus.RUNNING,
+                        trading_jobs.c.status == TradingJobStatus.RUNNING,
                         or_(
-                            deployments.c.lease_expires_at.is_(None),
-                            deployments.c.lease_expires_at < now,
+                            trading_jobs.c.lease_expires_at.is_(None),
+                            trading_jobs.c.lease_expires_at < now,
                         ),
                     ),
                 ),
             )
-            .order_by(deployments.c.created_at)
+            .order_by(trading_jobs.c.created_at)
             .limit(1)
             .with_for_update(skip_locked=True)
         )
         return (await self._session.scalars(statement)).first()
 
     @override
-    async def get_claimed(self, deployment_id: DeploymentId, worker: WorkerId) -> Deployment | None:
+    async def get_claimed(
+        self, trading_job_id: TradingJobId, worker: WorkerId
+    ) -> TradingJob | None:
         statement = (
-            select(Deployment)
-            .where(deployments.c.id == deployment_id, deployments.c.claimed_by == worker)
+            select(TradingJob)
+            .where(trading_jobs.c.id == trading_job_id, trading_jobs.c.claimed_by == worker)
             .with_for_update()
             .execution_options(populate_existing=True)
         )
@@ -199,7 +206,7 @@ class PostgresDeploymentRepository(DeploymentRepository):
 
 def repository(
     transaction: Transaction, account_mode: AccountMode | None = None
-) -> DeploymentRepository:
-    """``account_mode``: which deployments ``next_claimable`` offers (a trading worker
+) -> TradingJobRepository:
+    """``account_mode``: which trading jobs ``next_claimable`` offers (a trading worker
     runs one mode); not needed to read or record them."""
-    return PostgresDeploymentRepository(session_of(transaction), account_mode)
+    return PostgresTradingJobRepository(session_of(transaction), account_mode)

@@ -14,7 +14,7 @@ from .interface import BrokerContext, BrokerPlugin, VenueFactory
 
 
 class Brokers:
-    """Builds and caches venues: one per broker and mode, shared by its deployments."""
+    """Builds and caches venues: one per broker and mode, shared by its trading jobs."""
 
     def __init__(self, plugins: Mapping[str, BrokerPlugin], resources: AsyncExitStack) -> None:
         self._plugins = plugins

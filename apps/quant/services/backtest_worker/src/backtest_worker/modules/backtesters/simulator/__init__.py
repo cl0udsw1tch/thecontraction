@@ -1,7 +1,7 @@
 """The simulator: our own step-by-step backtester.
 
 ``SimulatorBacktester`` replays a data source's option chains through the shared
-``trading_engine.TradingLoop`` on a ``SimulatedVenue``, behind the ``Backtester`` contract.
+``trading_engine.TradingEngine`` on a ``SimulatedVenue``, behind the ``Backtester`` contract.
 """
 
 from .backtester import SimulatorBacktester

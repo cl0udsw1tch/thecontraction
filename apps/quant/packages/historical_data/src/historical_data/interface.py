@@ -2,7 +2,7 @@
 
 A historical source plugin is a subpackage of ``historical_data`` exposing
 ``PLUGIN: HistoricalSourcePlugin``. It serves chains (replayed by the simulator backtester
-and by paper deployments), history (charts and analysis), or both. What it will serve
+and by paper trading jobs), history (charts and analysis), or both. What it will serve
 but doesn't yet is listed in ``planned``, so the UI can show it as coming. Real-time
 data is a separate component, ``live_data``.
 """

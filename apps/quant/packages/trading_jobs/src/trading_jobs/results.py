@@ -1,14 +1,14 @@
-"""A trading engine's result, as the deployment record stores it."""
+"""A trading engine's result, as the trading job record stores it."""
 
 from trading_engine.types import TradingResult
 
-from .models import DeploymentId, DeploymentResult, EquityPointJson, FillJson
+from .models import EquityPointJson, FillJson, TradingJobId, TradingJobResult
 
 
-def result_record(deployment_id: DeploymentId, result: TradingResult) -> DeploymentResult:
+def result_record(trading_job_id: TradingJobId, result: TradingResult) -> TradingJobResult:
     stats = result.statistics
-    return DeploymentResult(
-        deployment_id=deployment_id,
+    return TradingJobResult(
+        trading_job_id=trading_job_id,
         total_return=stats.total_return,
         cagr=stats.cagr,
         sharpe_ratio=stats.sharpe_ratio,
