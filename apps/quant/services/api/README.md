@@ -80,7 +80,7 @@ apps/quant/
 │   └── trading/src/trading/  The trading loop shared by backtests, paper and live: TradingLoop, Venue
 │                             (SimulatedVenue), Portfolio, margin, execution models, statistics
 └── services/
-    ├── frontend/             Next.js
+    ├── web/                  Next.js
     ├── backtests/            Worker: claims queued runs, executes them on a backtester, records results
     ├── trading_engine/       Worker: runs deployments (paper replays; live later) through a broker
     └── api/                  This service

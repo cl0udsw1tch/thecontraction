@@ -1,6 +1,6 @@
 """Register and list trained model files.
 
-Usage: ``bayes-broker-models {formats,list,register}``. ``register FILE`` stores a
+Usage: ``quant-models {formats,list,register}``. ``register FILE`` stores a
 model's file as the next version of its key, with its metadata. A model we trained
 (``--origin trained``) records the script that trained it (``--source-path``) and the
 commit it ran at: by default this repository's head. A model trained in another

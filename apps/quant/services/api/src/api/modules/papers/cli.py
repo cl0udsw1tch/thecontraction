@@ -1,6 +1,6 @@
 """Import a paper library, optionally archiving the papers' PDFs.
 
-Usage: ``bayes-broker-import-papers PATH [--pdf TITLE YEAR FILE]... [--archive]``.
+Usage: ``quant-import-papers PATH [--pdf TITLE YEAR FILE]... [--archive]``.
 PATH is a library folder (``library.json`` plus ``summaries/*.md``; the repo's own is
 ``papers/``) or a bare JSON file (see ``library.py``). Categories are matched by key and
 papers by title and year, so re-importing revises them rather than duplicating them;

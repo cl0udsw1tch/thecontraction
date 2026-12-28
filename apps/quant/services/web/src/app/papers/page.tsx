@@ -49,7 +49,8 @@ async function PaperLibrary({ searchParams }: { searchParams: Promise<Record<str
       <Card>
         <CardContent className="text-sm text-fg-muted">
           No papers yet. Import the library with{" "}
-          <code className="font-mono text-xs text-fg">bayes-broker-import-papers ../papers --archive</code>.
+          <code className="font-mono text-xs text-fg">uv run quant-import-papers ../../papers --archive</code>{" "}
+          from <code className="font-mono text-xs text-fg">services/api</code>.
         </CardContent>
       </Card>
     );
