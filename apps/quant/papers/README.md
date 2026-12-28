@@ -12,8 +12,8 @@ papers/
 ## Import
 
 ```sh
-cd backend
-.venv/bin/bayes-broker-import-papers ../papers --archive
+cd services/backend
+.venv/bin/bayes-broker-import-papers ../../papers --archive
 ```
 
 Categories are matched by `key` and papers by title and year, so re-importing revises
@@ -28,7 +28,7 @@ with `--pdf`, once per paper. It replaces any archived copy, and later `--archiv
 keep it:
 
 ```sh
-.venv/bin/bayes-broker-import-papers ../papers \
+.venv/bin/bayes-broker-import-papers ../../papers \
   --pdf "Trading and Exchanges: Market Microstructure for Practitioners" 2003 ~/Downloads/trading.pdf
 ```
 

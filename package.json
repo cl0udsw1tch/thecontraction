@@ -6,7 +6,7 @@
     "apps/journal/services/api",
     "apps/journal/services/web",
     "apps/journal/services/render/lambda",
-    "apps/quant/frontend",
+    "apps/quant/services/frontend",
     "packages/ui"
   ],
   "scripts": {

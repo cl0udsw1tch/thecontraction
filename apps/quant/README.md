@@ -6,8 +6,8 @@ Research platform for measuring the efficacy of options trading strategies throu
 
 | Path | What it is | Docs |
 | --- | --- | --- |
-| `backend/` | Python service (FastAPI, Python 3.12+) that owns the database, runs backtests and paper trading, and talks to every vendor. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[backend/README.md](backend/README.md)** |
-| `frontend/` | Next.js 16 app (React 19, TypeScript, Tailwind CSS 4). Talks only to the backend's HTTP API, server-side. | [Frontend](#frontend) below |
+| `services/backend/` | Python service (FastAPI, Python 3.12+) that owns the database, runs backtests and paper trading, and talks to every vendor. Built as plugins: database, storage, auth and vendors are each swappable packages. | **[services/backend/README.md](services/backend/README.md)** |
+| `services/frontend/` | Next.js 16 app (React 19, TypeScript, Tailwind CSS 4). Talks only to the backend's HTTP API, server-side. | [Frontend](#frontend) below |
 | `docs/` | Decisions and setup: vendor research, AWS setup. | [vendors.md](docs/vendors.md), [aws.md](docs/aws.md) |
 | `papers/` | The paper library behind the Papers tab: categories, tags and a LaTeX summary per paper, imported into the database by the backend. | [papers/README.md](papers/README.md) |
 
@@ -17,7 +17,7 @@ How the pieces connect:
 - **Market data:** Parquet files in S3 (`bayes-broker-market-data`), queried in place with DuckDB.
 - **Backtests:** run on the in-house engine or on QuantConnect, depending on the configured vendor.
 
-**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `backend/.env` and `frontend/.env`, never in global config such as `~/.aws`.
+**Credentials** (database URL, QuantConnect, AWS) live only in the gitignored `services/backend/.env` and `services/frontend/.env`, never in global config such as `~/.aws`.
 
 ## Frontend
 
@@ -28,7 +28,7 @@ How the pieces connect:
 ### Setup
 
 ```sh
-cd frontend
+cd services/frontend
 cp .env.example .env      # then set DEV_USER_ID (below)
 npm install
 npm run dev
@@ -36,7 +36,7 @@ npm run dev
 
 The app runs at <http://localhost:3000>. The home page shows whether the backend's `GET /health` is reachable.
 
-`frontend/.env` holds two server-only values: `BACKEND_URL` (default `http://localhost:8000`) and `DEV_USER_ID`, the user the frontend acts as with the backend's `dev_header` auth plugin. Create one with `bayes-broker-register-user` in `backend/` and paste its id. Both are validated with Zod at startup (`src/lib/env.ts`).
+`services/frontend/.env` holds two server-only values: `BACKEND_URL` (default `http://localhost:8000`) and `DEV_USER_ID`, the user the frontend acts as with the backend's `dev_header` auth plugin. Create one with `bayes-broker-register-user` in `backend/` and paste its id. Both are validated with Zod at startup (`src/lib/env.ts`).
 
 ### Pages
 
@@ -71,7 +71,7 @@ Every chart takes range presets, zoom (shrink/expand around the centre), pan, an
 ### Structure
 
 ```
-frontend/src/
+services/frontend/src/
 ├── app/                    # Routes (App Router)
 │   ├── algorithms/         # /algorithms and /algorithms/[key]
 │   ├── history/            # /history, plus its Server Actions
@@ -129,4 +129,4 @@ Connection URL for `backend/.env`: `postgresql+asyncpg://<your macOS username>@l
 
 ## Backend
 
-See **[backend/README.md](backend/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or algorithm, configuration, and the trading rules.
+See **[services/backend/README.md](services/backend/README.md)**: setup, the plugin architecture, how to add a database, storage backend, auth provider, vendor, feature or algorithm, configuration, and the trading rules.

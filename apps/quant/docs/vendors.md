@@ -261,7 +261,7 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Every vendor is a plugin package under `backend/src/bayes_broker/vendors/<key>/` exposing a `PLUGIN` that declares its capabilities. `vendors/manager.py` discovers them and turns the configured vendor key into an engine (see [backend/README.md](../backend/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
+Every vendor is a plugin package under `services/backend/src/modules/vendors/<key>/` exposing a `PLUGIN` that declares its capabilities. `vendors/manager.py` discovers them and turns the configured vendor key into an engine (see [backend/README.md](../backend/README.md#how-plugins-work)). Selecting a planned vendor is rejected by the configuration API.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |

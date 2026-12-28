@@ -4,7 +4,7 @@ The project stores historical market data (Parquet) in S3 in **its own AWS accou
 
 ## Rules
 
-- **Credentials live only in `backend/.env`** (gitignored), under `AWS__*` names. They are never read from `~/.aws` or exported `AWS_*` variables.
+- **Credentials live only in `services/backend/.env`** (gitignored), under `AWS__*` names. They are never read from `~/.aws` or exported `AWS_*` variables.
 - **Run AWS CLI commands through the wrapper:** `.venv/bin/bayes-broker-aws <aws arguments>`. It hides `~/.aws` from the CLI, checks the caller's account, and refuses to run unless it is `AWS__ACCOUNT_ID`.
 - **Use least privilege:** the access key belongs to a dedicated IAM user whose policy only reaches the market-data bucket.
 
@@ -40,7 +40,7 @@ The project stores historical market data (Parquet) in S3 in **its own AWS accou
    }
    ```
 
-3. **Create an access key** for that user (use case: local code / CLI) and add it to `backend/.env`:
+3. **Create an access key** for that user (use case: local code / CLI) and add it to `services/backend/.env`:
 
    ```sh
    AWS__ACCOUNT_ID="<12-digit project account id>"
