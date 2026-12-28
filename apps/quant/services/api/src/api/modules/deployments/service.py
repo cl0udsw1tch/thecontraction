@@ -4,20 +4,20 @@ from datetime import UTC, datetime
 from api.modules.configuration.service import ConfigurationService
 from api.modules.users.models import UserId
 from database.interface import TransactionScope
-from deployment_jobs.errors import DeploymentFinishedError, DeploymentNotFoundError
-from deployment_jobs.models import (
+from errors import InvalidRequestError
+from historical_data.manager import HistoricalSources
+from plugin_framework import VendorKey
+from strategies.registry import StrategyRegistry
+from strategies.serialization import to_json
+from trading_jobs.errors import DeploymentFinishedError, DeploymentNotFoundError
+from trading_jobs.models import (
     AccountMode,
     Deployment,
     DeploymentDetail,
     DeploymentId,
     DeploymentStatus,
 )
-from deployment_jobs.repository import DeploymentRepository
-from errors import InvalidRequestError
-from historical_data.manager import HistoricalSources
-from plugin_framework import VendorKey
-from strategies.registry import StrategyRegistry
-from strategies.serialization import to_json
+from trading_jobs.repository import DeploymentRepository
 
 from .schemas import DeploymentCreate
 
@@ -27,7 +27,7 @@ class LiveTradingUnavailableError(InvalidRequestError):
 
 
 class DeploymentService:
-    """Records deployments and stop requests. The trading engine runs them: its workers
+    """Records deployments and stop requests. The trading worker runs them: its workers
     claim pending deployments from the database, so nothing trades in the API."""
 
     def __init__(
@@ -46,7 +46,7 @@ class DeploymentService:
         """Validate the strategy and its data, then queue the deployment."""
         if request.account_mode is AccountMode.LIVE:
             raise LiveTradingUnavailableError(
-                "Live deployments aren't available yet: they need the trading engine's safeguards"
+                "Live deployments aren't available yet: they need the trading worker's safeguards"
             )
         parameters = self._strategies.validate_parameters(request.strategy, request.parameters)
         chains = self._historical_sources.chains(VendorKey(request.data_source))
@@ -72,7 +72,7 @@ class DeploymentService:
             )
 
     async def stop(self, deployment_id: DeploymentId) -> Deployment:
-        """Stop a pending deployment now; ask the engine running one to stop it."""
+        """Stop a pending deployment now; ask the worker running one to stop it."""
         async with self._repository() as repository:
             deployment = await repository.get_for_update(deployment_id)
             if deployment is None:

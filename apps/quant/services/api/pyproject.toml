@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "quant-backtest-jobs",
     "quant-database",
-    "quant-deployment-jobs",
+    "quant-trading-jobs",
     "quant-errors",
     "quant-historical-data",
     "quant-market-types",
@@ -35,7 +35,7 @@ quant-models = "api.modules.trained_models.cli:main"
 [tool.uv.sources]
 quant-backtest-jobs = { workspace = true }
 quant-database = { workspace = true }
-quant-deployment-jobs = { workspace = true }
+quant-trading-jobs = { workspace = true }
 quant-errors = { workspace = true }
 quant-historical-data = { workspace = true }
 quant-market-types = { workspace = true }

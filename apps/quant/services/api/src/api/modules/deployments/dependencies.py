@@ -7,7 +7,7 @@ from fastapi import Depends
 from api.container import ContainerDep
 from api.modules.configuration.dependencies import ConfigurationServiceDep
 from database.interface import scope
-from deployment_jobs import postgres
+from trading_jobs import postgres
 
 from .service import DeploymentService
 

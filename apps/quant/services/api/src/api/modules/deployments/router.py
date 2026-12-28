@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from api.modules.users.dependencies import CurrentUser
-from deployment_jobs.models import DeploymentId
+from trading_jobs.models import DeploymentId
 
 from .dependencies import DeploymentServiceDep
 from .schemas import DeploymentCreate, DeploymentDetailRead, DeploymentRead
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/deployments", tags=["deployments"])
 async def create_deployment(
     body: DeploymentCreate, user: CurrentUser, deployments: DeploymentServiceDep
 ) -> DeploymentRead:
-    """Queue a deployment; a trading engine claims and runs it. Poll it for status."""
+    """Queue a deployment; a trading worker claims and runs it. Poll it for status."""
     return DeploymentRead.model_validate(await deployments.create(body, created_by=user.id))
 
 
@@ -41,5 +41,5 @@ async def read_deployment(
 async def stop_deployment(
     deployment_id: DeploymentId, _: CurrentUser, deployments: DeploymentServiceDep
 ) -> DeploymentRead:
-    """Stop a pending deployment now, or ask the engine running it to stop."""
+    """Stop a pending deployment now, or ask the worker running it to stop."""
     return DeploymentRead.model_validate(await deployments.stop(deployment_id))

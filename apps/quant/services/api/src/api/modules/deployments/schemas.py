@@ -4,7 +4,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, PositiveInt, model_validator
 
 from api.modules.users.models import UserId
-from deployment_jobs.models import (
+from trading_jobs.models import (
     AccountMode,
     DeploymentId,
     DeploymentStatus,
@@ -21,7 +21,7 @@ class DeploymentCreate(BaseModel):
     account_mode: AccountMode = AccountMode.PAPER
     # A data source with option chains: replayed over the window (paper) or streamed (live).
     data_source: str = Field(min_length=1)
-    # A broker plugin key; None: the trading engine's default for the mode (paper: the
+    # A broker plugin key; None: the trading worker's default for the mode (paper: the
     # simulated account).
     broker: str | None = Field(default=None, min_length=1)
     start_date: date | None = None  # The replay window; required for paper, not for live.
@@ -50,7 +50,7 @@ class DeploymentRead(BaseModel):
     parameters: dict[str, JsonValue]
     account_mode: AccountMode
     data_source: str
-    broker: str | None  # Set once the trading engine starts it, if it wasn't requested.
+    broker: str | None  # Set once the trading worker starts it, if it wasn't requested.
     start_date: date | None
     end_date: date | None
     status: DeploymentStatus

@@ -261,7 +261,7 @@ Paper fills are optimistic everywhere: Alpaca ignores size, tastytrade fills at 
 
 ## Where each vendor lives in the code
 
-Each vendor is a plugin in every component it supports, in `packages/historical_data/src/historical_data/<key>/`, `packages/live_data/src/live_data/<key>/`, `services/backtest_worker/src/backtest_worker/modules/backtesters/<key>/` or `services/trading_engine/src/trading_engine/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). A run or deployment that names a planned vendor fails with the reason.
+Each vendor is a plugin in every component it supports, in `packages/historical_data/src/historical_data/<key>/`, `packages/live_data/src/live_data/<key>/`, `services/backtest_worker/src/backtest_worker/modules/backtesters/<key>/` or `services/trading_worker/src/trading_worker/modules/brokers/<key>/`, each exposing a `PLUGIN`. Each component's `manager.py` discovers them and builds the configured one (see [the API README](../services/api/README.md#how-plugins-work)). A run or deployment that names a planned vendor fails with the reason.
 
 | Capability | Built | Planned (declared, not built) |
 | --- | --- | --- |

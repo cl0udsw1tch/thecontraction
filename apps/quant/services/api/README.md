@@ -1,6 +1,6 @@
 # API
 
-Python HTTP API for quant: strategies, market history, the paper library, and queueing backtests and deployments, which the [backtest worker](../backtest_worker/README.md) and the [trading engine](../trading_engine/README.md) run. Owns the database schema. FastAPI on Python 3.12+, typed with mypy `--strict`.
+Python HTTP API for quant: strategies, market history, the paper library, and queueing backtests and deployments, which the [backtest worker](../backtest_worker/README.md) and the [trading worker](../trading_worker/README.md) run. Owns the database schema. FastAPI on Python 3.12+, typed with mypy `--strict`.
 
 The design goal is **extension**. Every piece of infrastructure (database, file storage, authentication, market-data and broker vendors) is a **plugin**. Supporting a new database, storage service or vendor means adding a package, not editing the code that uses it.
 
@@ -82,11 +82,11 @@ apps/quant/
 │   │                         repository, format plugins (formats/), git provenance
 │   ├── backtest_jobs/        Backtest jobs in the database: entity (with claim and lease), status, results,
 │   │                         tables and repository. The API queues them; backtest workers run them
-│   └── deployment_jobs/      The same for deployments (paper or live); the trading engine runs them
+│   └── trading_jobs/      The same for deployments (paper or live); the trading worker runs them
 └── services/
     ├── web/                  Next.js
     ├── backtest_worker/      Worker: claims backtest jobs, runs them on a backtester, records results
-    ├── trading_engine/       Worker: runs deployments (paper replays; live later) through a broker
+    ├── trading_worker/       Worker: runs deployments (paper replays; live later) through a broker
     └── api/                  This service
         ├── migrations/       Alembic: the one migration history for the database every service shares
         └── src/api/
@@ -100,7 +100,7 @@ apps/quant/
             └── modules/          Components and features; a namespace package (no __init__.py)
                 ├── auth/         ── Authentication component: interface, manager, dev_header/ plugin (X-User-Id; development only)
                 ├── users/  configuration/  health/  watchlist/   ── Feature modules
-                ├── deployments/      Queue paper deployments, request stops, read them back (over the deployment_jobs package)
+                ├── deployments/      Queue paper deployments, request stops, read them back (over the trading_jobs package)
                 ├── backtests/        Queue runs and read them back (routes, schemas, service over backtest_jobs)
                 ├── papers/           The paper library (categories, tags, summaries) imported from the repo's papers/ folder; archived PDFs in the object store
                 ├── trained_models/   Routes and CLI for the trained_models package
@@ -129,8 +129,8 @@ Each extensible component follows the same three-part shape:
 | Auth | `auth.interface.Authenticator` | `AUTH_BACKEND` | `dev_header` |
 | Historical data | `historical_data.interface` (`ChainSource`, `HistorySource`) | Backtests: the run's backtester key; history: per request | `options_dataset_hist`, `mock`; planned: `alpha_vantage`, `cutemarkets`, `databento`, `dolthub`, `massive`, `orats`, `thetadata` |
 | Backtesters (backtest worker) | `backtest_worker.modules.backtesters.interface.Backtester` | The run's `backtester`, else the worker's `DEFAULT_BACKTESTER` | `quantconnect`, plus the simulator on any data source with chains |
-| Brokers (trading engine) | `trading_engine.modules.brokers.interface.BrokerPlugin` (a `trading_loop.Venue` per account mode) | The deployment's `broker`, else the engine's `DEFAULT_BROKER` | `paper` (simulated); planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
-| Live data (trading engine, later) | `live_data.interface.ChainStream` | The live deployment | planned: `alpaca`, `databento`, `interactive_brokers`, `thetadata` |
+| Brokers (trading worker) | `trading_worker.modules.brokers.interface.BrokerPlugin` (a `trading_loop.Venue` per account mode) | The deployment's `broker`, else the worker's `DEFAULT_BROKER` | `paper` (simulated); planned: `alpaca`, `interactive_brokers`, `quantconnect`, `tastytrade`, `tradier` |
+| Live data (trading worker, later) | `live_data.interface.ChainStream` | The live deployment | planned: `alpaca`, `databento`, `interactive_brokers`, `thetadata` |
 | Pricing | `pricing.interface.OptionPricer` | The strategy's configuration (`pricing.model`) | `black_scholes` |
 
 A vendor (an outside company) appears in each component it supports, with one plugin per component: QuantConnect is a backtester (and a planned broker), Options dataset is a historical data source. A vendor spanning components shares its client between its plugins.
@@ -138,7 +138,7 @@ A vendor (an outside company) appears in each component it supports, with one pl
 - **Historical data sources** serve `chains` (a `ChainSource`: a `Coverage` plus an async generator `feed(request) -> AsyncIterator[ChainSnapshot]`, replayed by the simulator and by paper deployments) and/or `history` (underlying bars, listed contracts, a contract's history for charts and analysis).
 - **Live data sources** stream real-time chains to live deployments. None is built yet.
 - **Backtesters** run a backtest themselves. A run's backtester key names a backtester plugin or a historical source with chains, which the simulator replays.
-- **Brokers** are accounts the trading engine's orders execute in: a `trading_loop.Venue` for paper and/or live. A broker with neither is planned.
+- **Brokers** are accounts the trading worker's orders execute in: a `trading_loop.Venue` for paper and/or live. A broker with neither is planned.
 - **`planned`:** what a plugin will offer but doesn't yet. Listed in the UI and rejected if selected.
 
 Vendor keys are stored as plain strings, so adding a vendor needs no database migration.
@@ -164,7 +164,7 @@ The database plugin provides only connections and transactions. Each feature map
 
 - **Database queries live only in a feature's `postgres.py`.** A service gets its own repository through a `TransactionScope`: one transaction per `async with`, committed on success and rolled back on error. A service never touches another feature's repository; it calls that feature's service.
 - **External calls live only in plugin packages** (`historical_data/`, `live_data/`, `backtesters/`, `brokers/`, `object_store/`) and `papers/download.py`. The rest of the app depends on the interfaces.
-- **No transaction stays open across a vendor call.** Backtests and deployments run in workers (backtests, trading engine), which take short transactions between vendor calls.
+- **No transaction stays open across a vendor call.** Backtests and deployments run in workers (backtests, trading worker), which take short transactions between vendor calls.
 - **Concurrency-sensitive writes rely on the database**, not check-then-act. Email uniqueness is a unique index; workers claim runs and deployments with `FOR UPDATE SKIP LOCKED`, and a stop request is recorded under the deployment's row lock.
 - **Strategies never import a vendor SDK.** They use `StrategyContext`, and each backtester adapts its runtime to it. `strategies`, `pricing`, `inference` and what they import (`market_types` and `plugin_framework`) use only the stdlib and numpy and stay Python 3.11-compatible, because they're uploaded into QuantConnect's runtime.
 

@@ -1,7 +1,7 @@
 # The quant Python workspace (uv): one distribution per package and service, one lockfile.
 # Shared tool configuration (ruff, mypy) lives here; run them from apps/quant/.
 [tool.uv.workspace]
-members = ["packages/*", "services/api", "services/backtest_worker", "services/trading_engine"]
+members = ["packages/*", "services/api", "services/backtest_worker", "services/trading_worker"]
 
 [dependency-groups]
 dev = ["boto3-stubs[s3]>=1.44", "mypy>=2.4", "ruff>=0.17"]
@@ -45,12 +45,12 @@ mypy_path = [
     "packages/trading_loop/src",
     "packages/trained_models/src",
     "packages/backtest_jobs/src",
-    "packages/deployment_jobs/src",
+    "packages/trading_jobs/src",
     "services/api/src",
     "services/backtest_worker/src",
-    "services/trading_engine/src",
+    "services/trading_worker/src",
 ]
-files = ["packages/*/src", "services/api/src", "services/backtest_worker/src", "services/trading_engine/src"]
+files = ["packages/*/src", "services/api/src", "services/backtest_worker/src", "services/trading_worker/src"]
 # Services' modules/ folders have no __init__.py (namespace packages), so names come from src/.
 explicit_package_bases = true
 plugins = ["pydantic.mypy"]
