@@ -1,22 +1,23 @@
-# Build context: repo root
-FROM node:22-slim AS base
-WORKDIR /app
+# Build context is the repository root (see apps/journal/docker-compose.yml).
+FROM node:22-slim AS manifests
+WORKDIR /repo
 COPY package.json package-lock.json ./
-COPY apps/journal/contracts/package.json apps/journal/contracts/
-COPY apps/journal/services/api/package.json apps/journal/services/api/
-COPY apps/journal/services/web/package.json apps/journal/services/web/
-COPY apps/journal/services/render/lambda/package.json apps/journal/services/render/lambda/
-COPY apps/quant/services/web/package.json apps/quant/services/web/
-COPY packages/ui-components/package.json packages/ui-components/
-RUN npm ci -w journal-web
-COPY apps/journal/contracts apps/journal/contracts
-COPY apps/journal/services/web apps/journal/services/web
-WORKDIR /app/apps/journal/services/web
+COPY apps ./apps
+COPY packages ./packages
+# Empty folders go too: otherwise a new folder in any app would install everything again
+RUN find apps packages ! -type d ! -name package.json -delete
+RUN find apps packages -type d -empty -delete
 
-FROM base AS dev
-CMD ["npm", "run", "dev"]
+FROM node:22-slim AS runtime
+WORKDIR /repo
+COPY --from=manifests /repo ./
+RUN npm ci --workspace=journal-web --workspace=@thecontraction/paper-contracts --include-workspace-root
+COPY packages ./packages
+COPY apps/journal/contracts ./apps/journal/contracts
+COPY apps/journal/services/web ./apps/journal/services/web
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/journal-contracts -w journal-web
 
-FROM base AS prod
-# The build loads lib/env.ts, which needs these to exist. Placeholders for this step only: the real ones are read at startup
-RUN API_URL=http://placeholder.invalid JOURNAL_WEB_PORT=3000 npm run build
-CMD ["npm", "run", "start"]
+ENV NODE_ENV=production
+EXPOSE 4000
+CMD ["npm", "run", "start", "-w", "journal-web"]

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
+import type { FileStore } from "@thecontraction/file-store";
 import { notFound } from "../../errors.js";
-import type { FileStore } from "../../file-store.js";
 import type { ImagesRepository } from "./images-repository.js";
 
 export const IMAGE_EXTENSIONS: Record<string, string> = {

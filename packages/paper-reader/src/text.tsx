@@ -15,7 +15,7 @@ const SPLITS_FORMULA = /\\(over|atop|choose|brace|brack|above)(?![A-Za-z])/;
 
 /**
  * KaTeX only lets inline maths wrap, so a display formula is drawn as inline maths in display style, and wraps at `=`, `+` and the like.
- * What needs real display mode (`align`, `\tag`, ...) is refused inline and drawn that way: `PaperPage` makes it smaller if it is too wide.
+ * What needs real display mode (`align`, `\tag`, ...) is refused inline and drawn that way: `FitEquations` makes it smaller if it is too wide.
  */
 function displayHtml(tex: string): string {
   if (!SPLITS_FORMULA.test(tex)) {
@@ -32,6 +32,16 @@ function displayHtml(tex: string): string {
 export const Maths = memo(function Maths({ tex, display = false }: { tex: string; display?: boolean }) {
   return <span dangerouslySetInnerHTML={{ __html: mathsHtml(tex, display) }} />;
 });
+
+/** Paragraphs of formatted text that aren't in a paper, so they can't refer to anything. */
+export function FormattedText({ paragraphs }: { paragraphs: Flow[][] }) {
+  const info: PaperInfo = { numbers: new Map(), labels: new Map(), imageUrl: () => undefined };
+  return paragraphs.map((content, index) => (
+    <p key={index}>
+      <Text content={content} info={info} />
+    </p>
+  ));
+}
 
 export function Text({ content, info }: { content: Flow[]; info: PaperInfo }) {
   return content.map((part, index) => <Part key={index} part={part} info={info} />);

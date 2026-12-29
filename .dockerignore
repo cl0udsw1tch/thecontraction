@@ -16,4 +16,4 @@
 **/.env.*
 **/*.pem
 **/*.tsbuildinfo
-apps/journal/services/api/src/generated
+**/src/generated

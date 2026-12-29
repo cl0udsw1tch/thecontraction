@@ -22,7 +22,7 @@ npm start paper-editor
 
 API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. Images are files in `apps/paper-editor/data/images/` (git-ignored; `git clean -x` would delete them).
 
-Where images go is `PAPER_EDITOR_IMAGES`: a folder, or `s3://<bucket>` on AWS. For S3 the AWS SDK takes the region and credentials from the environment, and the API needs `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on the bucket's objects and `s3:ListBucket` on the bucket.
+Where images go is `PAPER_EDITOR_IMAGES`: a folder, or `s3://<bucket>` on AWS. See [`file-store`](../../packages/file-store/README.md).
  Babel uses the same one, so there is only one set of papers.
 
 To write papers, use [babel](../babel/README.md).
@@ -60,6 +60,6 @@ Errors are `{ error, ... }`:
 
 `npm start` runs the code in the repository in Docker: an edit in the app or a package shows up by itself, without building an image or restarting anything. After `npm install` or a new migration: `npm start -- --restart paper-editor`. `npm start -- --build paper-editor` builds the image and runs that instead, as it would be deployed.
 
-Tests: `npm test -w paper-editor-api`. Those that need Postgres are skipped unless `PAPER_EDITOR_TEST_DATABASE_URL` points at a migrated database; **they delete every paper in it**. Those that need S3 are skipped unless `PAPER_EDITOR_TEST_S3_ENDPOINT` points at a stand-in (see `file-store.test.ts`). Schema changes: edit `prisma/schema.prisma`, then `npm run migrate:dev -w paper-editor-api -- --name <what>`.
+Tests: `npm test -w paper-editor-api`. Those that need Postgres are skipped unless `PAPER_EDITOR_TEST_DATABASE_URL` points at a migrated database; **they delete every paper in it**. Schema changes: edit `prisma/schema.prisma`, then `npm run migrate:dev -w paper-editor-api -- --name <what>`.
 
 Settings are in [.env.example](.env.example).

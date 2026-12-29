@@ -1,7 +1,7 @@
+import { createFileStore } from "@thecontraction/file-store";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createDatabase } from "./database.js";
-import { createFileStore } from "./file-store.js";
 
 const config = loadConfig();
 const database = createDatabase(config.databaseUrl);

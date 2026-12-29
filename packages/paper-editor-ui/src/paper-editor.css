@@ -107,6 +107,11 @@
 .pe-heading .pe-text { font-size: 16px; font-weight: 600; }
 :is(.pe-section, .pe-paper) .pe-heading .pe-text { font-size: 20px; }
 .pe-subsection .pe-heading .pe-text { font-size: 17px; }
+/* By itself, outside the editor */
+.pe-formatted-text { padding: 4px 12px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); }
+.pe-formatted-text:focus-within { border-color: color-mix(in oklch, var(--color-accent) 70%, transparent); }
+.pe-formatted-text .pe-text { min-height: 90px; list-style: none; }
+.pe-formatted-text .pe-tools { display: flex; }
 .pe-items .pe-text { padding-left: 1.5em; list-style: disc; }
 .pe-items-numbered .pe-text { list-style: decimal; }
 .pe-items li { display: list-item; }

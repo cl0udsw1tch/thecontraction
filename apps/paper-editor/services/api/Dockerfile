@@ -12,10 +12,11 @@ FROM node:22-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo
 COPY --from=manifests /repo ./
-RUN npm ci --workspace=paper-editor-api --workspace=@thecontraction/paper-contracts --include-workspace-root
+RUN npm ci --workspace=paper-editor-api --workspace=@thecontraction/paper-contracts --workspace=@thecontraction/file-store --include-workspace-root
 COPY packages/paper-contracts ./packages/paper-contracts
+COPY packages/file-store ./packages/file-store
 COPY apps/paper-editor/services/api ./apps/paper-editor/services/api
-RUN npm run build -w @thecontraction/paper-contracts -w paper-editor-api
+RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/file-store -w paper-editor-api
 
 ENV NODE_ENV=production
 EXPOSE 5110

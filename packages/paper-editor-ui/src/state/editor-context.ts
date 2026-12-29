@@ -47,6 +47,9 @@ export function useEditorState(initialPaper: Paper, imageUrl: ImageUrl, uploadIm
 
 export const EditorContext = createContext<Editor | null>(null);
 
+/** Text fields also work outside an editor, where there is nothing to refer to. */
+export const useOptionalEditor = () => useContext(EditorContext);
+
 export function useEditor(): Editor {
   const editor = useContext(EditorContext);
   if (!editor) throw new Error("useEditor must be used inside PaperEditor");

@@ -8,6 +8,8 @@ export interface PaperViewProps {
   /** A valid paper, as returned by `paperSchema.parse`. */
   paper: Paper;
   imageUrl: ImageUrl;
+  /** Shown after the authors, as given. */
+  date?: string;
   /** Also list the sections, to go to one directly. */
   contents?: boolean;
 }
@@ -16,11 +18,11 @@ export interface PaperViewProps {
  * A whole paper, one section at a time, with Previous and Next.
  * Works as a server component: then the sections, maths included, are plain HTML and only the pager runs in the browser.
  */
-export function PaperView({ paper, imageUrl, contents = false }: PaperViewProps) {
+export function PaperView({ paper, imageUrl, date, contents = false }: PaperViewProps) {
   return (
     <SectionPager {...(contents && { contents: sectionNames(paper, imageUrl) })}>
       {paper.sections.map((section, index) => (
-        <PaperSection key={section.id} paper={paper} index={index} imageUrl={imageUrl} />
+        <PaperSection key={section.id} paper={paper} index={index} imageUrl={imageUrl} date={date} />
       ))}
     </SectionPager>
   );

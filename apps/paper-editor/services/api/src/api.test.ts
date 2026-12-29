@@ -3,11 +3,11 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { LocalFileStore } from "@thecontraction/file-store";
 import type { Paper } from "@thecontraction/paper-contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import { createDatabase, type Database } from "./database.js";
-import { LocalFileStore } from "./file-store.js";
 import { imageName } from "./modules/images/images-service.js";
 
 const paper = (changes: Partial<Paper> = {}): Paper => ({

@@ -5,7 +5,6 @@
     "apps/journal/contracts",
     "apps/journal/services/api",
     "apps/journal/services/web",
-    "apps/journal/services/render/lambda",
     "apps/quant/services/web",
     "apps/babel/contracts",
     "apps/babel/packages/db",
@@ -15,6 +14,7 @@
     "apps/paper-editor/services/api",
     "apps/tc/services/web",
     "packages/ui-components",
+    "packages/file-store",
     "packages/paper-contracts",
     "packages/paper-reader",
     "packages/paper-editor-ui"
@@ -22,11 +22,6 @@
   "scripts": {
     "start": "scripts/apps.sh start",
     "stop": "scripts/apps.sh stop",
-    "status": "scripts/apps.sh status",
-    "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",
-    "typecheck": "npm run typecheck -w journal-api -w journal-web",
-    "dev:api": "npm run dev -w journal-api",
-    "dev:web": "npm run dev -w journal-web",
-    "dev:render": "npm run dev-render -w journal-render"
+    "status": "scripts/apps.sh status"
   }
 }

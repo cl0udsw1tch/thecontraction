@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "@thecontraction/ui-components/palette-reset.css";
+@import "@thecontraction/ui-components/theme.css";
+@import "@thecontraction/paper-reader/paper.css";
+@import "@thecontraction/paper-editor-ui/paper-editor.css";
+
+/* Colors come from @thecontraction/ui-components: palette-reset.css removes Tailwind's default palette, so use its semantic tokens. */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-stix), "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent/70;
+  }
+}
+
+/* Space at the sides: pages to read have some, tools use the whole width */
+@utility px-reading {
+  padding-inline: 16px;
+  @media (width > 800px) {
+    padding-inline: 15%;
+  }
+}
+@utility px-tool {
+  padding-inline: 16px;
+  @media (width > 800px) {
+    padding-inline: 24px;
+  }
+}
+
+/* An open article */
+.article .paper { --paper-gutter: 0px; padding-block: 24px 20px; }
+.article .paper-page { padding: clamp(20px, 3vw, 40px) 10% 40px; font-size: 19px; border-radius: 6px; box-shadow: none; }
+.article .paper-pager { background: var(--color-bg); }
+.article { --paper-view-height: calc(100dvh - 53px); }
+@media (width > 1250px) {
+  .article .paper-with-contents { grid-template-columns: 220px minmax(0, 1fr); }
+  .article .paper-with-contents > .paper-view { border-left: 0; }
+  .article .paper-contents { padding: 24px 14px 14px 0; }
+}
+/* The contents are a strip above the article, and stay in sight */
+@media (width <= 1250px) {
+  .article .paper-with-contents { display: block; }
+  .article .paper-contents { position: sticky; top: 0; z-index: 1; flex-direction: row; max-height: none; padding: 10px 0; overflow: auto hidden; border-bottom: 1px solid var(--color-border); background: var(--color-bg); }
+  .article .paper-with-contents > .paper-view { border-left: 0; }
+  .article :is(.paper-view, .paper-view [id]) { scroll-margin-top: 60px; }
+  .article .paper { padding-top: 14px; }
+}
+@media (width <= 800px) {
+  .article .paper-page { padding-inline: 20px; font-size: 17px; }
+}
+
+/* A formula standing in for a picture. The size is on the outside, so that FitEquations can make it smaller */
+.cover { color: var(--color-accent); }
+.cover .katex { font-size: 1em; }
+.cover .paper-display { text-align: inherit; }

@@ -22,6 +22,8 @@ A React editor for papers: the document defined by `@thecontraction/paper-contra
 - `onChange` gets a valid paper after every change, also while typing, so the app should wait for a pause before saving. `Autosave` does that: it saves one version at a time, tries again after a failure, and stops when `save` throws `SaveConflict`.
 - `uploadImage` stores an image and gives back the name to keep in the paper. If it throws, its message is shown. Without it, images can't be chosen.
 
+`FormattedTextInput` is the text box by itself, for text that isn't in a paper: paragraphs with bold, italic and maths.
+
 ## How it is built
 
 ```

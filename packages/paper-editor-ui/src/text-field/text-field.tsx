@@ -4,7 +4,7 @@ import { keymap } from "prosemirror-keymap";
 import { EditorState, Selection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { useContext, useEffect, useLayoutEffect, useRef } from "react";
-import { useEditor } from "../state/editor-context";
+import { useOptionalEditor } from "../state/editor-context";
 import { aroundSelection, copySelection, insertLines, readPasted } from "./clipboard";
 import { FieldsContext, type FieldHandle } from "./fields-context";
 import { MathsView, ReferenceView, refreshReferences } from "./maths-view";
@@ -28,10 +28,13 @@ export interface TextFieldProps<Value> {
   onJoin?: () => void;
 }
 
+const NO_LABELS: ReadonlyMap<string, string> = new Map();
+
 /** A field for formatted text with maths and reference boxes in it. */
 export function TextField<Value>(props: TextFieldProps<Value>) {
   const { nodeId, name, format, value, label, placeholder = "", className = "" } = props;
-  const { state, labels } = useEditor();
+  const editor = useOptionalEditor();
+  const labels = editor?.labels ?? NO_LABELS;
   const fields = useContext(FieldsContext);
   const mount = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -184,7 +187,7 @@ export function TextField<Value>(props: TextFieldProps<Value>) {
     if (viewRef.current) refreshReferences(viewRef.current, labels);
   }, [labels]);
 
-  const { focus } = state;
+  const focus = editor?.state.focus;
   // A layout effect, so the caret is there before the next key is
   useLayoutEffect(() => {
     const view = viewRef.current;

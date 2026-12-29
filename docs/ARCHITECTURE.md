@@ -1,5 +1,7 @@
 # tc — Architecture Overview
 
+> Out of date: this describes the first journal, replaced on 2026-12-29. See `apps/journal/README.md` and `apps/journal/DESIGN.md`.
+
 A personal TeX article archive. Write TeX, it compiles (unified + KaTeX) into
 static HTML, served to readers. This doc captures the current shape of the
 system after several pivots (Oracle → AWS, Supabase → self-hosted, Redis

@@ -1,7 +1,7 @@
+import type { FileStore } from "@thecontraction/file-store";
 import express from "express";
 import type { Database } from "./database.js";
 import { handleError, notFound } from "./errors.js";
-import type { FileStore } from "./file-store.js";
 import { healthEndpoints } from "./modules/health/health-endpoints.js";
 import { imagesEndpoints } from "./modules/images/images-endpoints.js";
 import { ImagesRepository } from "./modules/images/images-repository.js";
