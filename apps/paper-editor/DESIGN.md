@@ -19,7 +19,8 @@ Both are packages outside this app, so any app can use them with only the contra
 ```
 prisma/                                  the schema and its migrations
 src/main.ts, config.ts, database.ts      startup
-src/app.ts                               builds the Express app from a database
+src/app.ts                               builds the Express app from a database and a file store
+src/file-store.ts                        files in a folder or in S3
 src/errors.ts                            ApiError, request parsing, the error handler
 src/modules/<feature>/<feature>-endpoints.ts     HTTP: parse the request, call the service, answer
 src/modules/<feature>/<feature>-service.ts       the rules
@@ -31,7 +32,7 @@ src/modules/<feature>/<feature>-repository.ts    the database, and nothing else
 - The document is stored whole, as `json`. `title`, `authors` and `tags` are copied into columns on every save so that listing doesn't read documents; the document is the truth.
 - A paper with broken references or missing images still saves. Only one that breaks the schema is refused.
 - A new `schemaVersion` needs an upgrade in `PapersService.get`.
-- **Images** are rows with their bytes: one thing to run and back up. Their names hold a hash of the content, so a name never means another image and can be cached for good. Unused ones stay until the paper is deleted, because undo can bring them back.
+- **Images** are files, as `<paperId>/<name>` in the file store: a folder locally, S3 on AWS. Postgres has a row for each, with its type. The file is written before its row and deleted after it, so a row always has its file; a failure in between only leaves an unused file. Their names hold a hash of the content, so a name never means another image and can be cached for good. Unused ones stay until the paper is deleted, because undo can bring them back.
 - **Access.** There is no login, so the API is only bound to 127.0.0.1 and browsers never call it: an app's server does, after its own login check. It sends no CORS headers, and every request that changes something needs a content type or method that a web page can't send without them. This must be revisited before it is deployed.
 - SVGs are served with a policy that stops scripts in them.
 

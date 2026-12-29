@@ -6,11 +6,8 @@ services:
     # Not slim: Prisma's migrations need OpenSSL
     image: node:22
     init: true
-    user: ${DEV_USER:-1000:1000}
     working_dir: /repo
     command: sh -c "npm run migrate:deploy -w paper-editor-api && npm run dev -w paper-editor-api"
-    environment:
-      HOME: /tmp
     volumes:
       - ../..:/repo
     healthcheck:

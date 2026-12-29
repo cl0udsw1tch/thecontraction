@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION, paperSchema, type Paper } from "@thecontraction/paper-contracts";
 import { ApiError, notFound } from "../../errors.js";
+import type { ImagesService } from "../images/images-service.js";
 import type { PaperFilter, PapersRepository } from "./papers-repository.js";
 
 /** Ids only have to be unique within a paper, so every new paper can start with the same ones. */
@@ -14,7 +15,10 @@ const emptyPaper = (): Paper => ({
 });
 
 export class PapersService {
-  constructor(private readonly papers: PapersRepository) {}
+  constructor(
+    private readonly papers: PapersRepository,
+    private readonly images: ImagesService,
+  ) {}
 
   list(filter: PaperFilter) {
     return this.papers.list(filter);
@@ -48,5 +52,7 @@ export class PapersService {
 
   async delete(id: string) {
     if (!(await this.papers.delete(id))) throw notFound();
+    // The paper is gone whatever happens here. Files left behind only take up space
+    await this.images.deleteFiles(id).catch((error: unknown) => console.error(`Images of deleted paper ${id} were left behind`, error));
   }
 }

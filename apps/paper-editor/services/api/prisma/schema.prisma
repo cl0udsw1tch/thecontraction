@@ -1,4 +1,4 @@
-// The paper-editor's database: papers and their images.
+// The paper-editor's database: papers, and which images they have. The images themselves are in the file store.
 
 generator client {
   provider            = "prisma-client"
@@ -32,13 +32,13 @@ model Paper {
   @@index([updatedAt])
 }
 
+/// The file is in the file store, as `<paperId>/<name>`.
 model Image {
   paperId   String   @db.Uuid
   paper     Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
   /// What a figure's `file` says. Holds a hash of the content, so a name never means another image.
   name      String
   mime      String
-  content   Bytes
   createdAt DateTime @default(now())
 
   @@id([paperId, name])

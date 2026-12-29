@@ -1,9 +1,13 @@
+import { access, mkdtemp, readdir, rm } from "node:fs/promises";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { Paper } from "@thecontraction/paper-contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import { createDatabase, type Database } from "./database.js";
+import { LocalFileStore } from "./file-store.js";
 import { imageName } from "./modules/images/images-service.js";
 
 const paper = (changes: Partial<Paper> = {}): Paper => ({
@@ -32,6 +36,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
   let database: Database;
   let server: Server;
   let baseUrl: string;
+  let folder: string;
 
   const send = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${baseUrl}${path}`, {
@@ -48,8 +53,9 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
 
   beforeAll(async () => {
     database = createDatabase(databaseUrl!);
+    folder = await mkdtemp(join(tmpdir(), "paper-editor-"));
     await new Promise<void>((resolve) => {
-      server = createApp(database).listen(0, () => resolve());
+      server = createApp(database, new LocalFileStore(folder)).listen(0, () => resolve());
     });
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
@@ -57,6 +63,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     await database.$disconnect();
+    await rm(folder, { recursive: true });
   });
 
   it("reports health", async () => {
@@ -150,6 +157,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     const { file } = (await first.json()) as { file: string };
     expect(await (await upload(id, content)).json()).toEqual({ file });
     expect(await database.image.count()).toBe(1);
+    expect(await readdir(join(folder, id))).toEqual([file]);
     const served = await fetch(`${baseUrl}/papers/${id}/images/${file}`);
     expect(new Uint8Array(await served.arrayBuffer())).toEqual(content);
     expect(served.headers.get("content-type")).toBe("image/png");
@@ -161,7 +169,9 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     const id = await create();
     expect((await upload(id, "<b>hi</b>", "text/html")).status).toBe(415);
     expect((await upload(id, new Uint8Array(10 * 1024 * 1024 + 1))).status).toBe(413);
-    expect((await upload(crypto.randomUUID(), "x")).status).toBe(404);
+    const nobody = crypto.randomUUID();
+    expect((await upload(nobody, "x")).status).toBe(404);
+    await expect(access(join(folder, nobody))).rejects.toThrow();
   });
 
   it("deletes a paper with its images", async () => {
@@ -169,6 +179,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     await upload(id, "x");
     expect((await send("DELETE", `/papers/${id}`)).status).toBe(204);
     expect(await database.image.count()).toBe(0);
+    await expect(access(join(folder, id))).rejects.toThrow();
     for (const [method, body] of [["GET"], ["DELETE"], ["PUT", { revision: 1, paper: paper() }], ["PATCH", { apps: [] }]] as const)
       expect(await send(method, `/papers/${id}`, body)).toEqual({ status: 404, body: { error: "not_found" } });
     expect((await send("GET", "/papers/not-an-id")).status).toBe(404);
