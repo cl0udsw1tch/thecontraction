@@ -5,8 +5,28 @@ import { nodeElementId } from "./node-element";
 import type { PaperInfo } from "./paper-info";
 
 /** KaTeX escapes its input, and without `trust` it refuses commands that add links, images or HTML. */
+const SAFE = { strict: "ignore", trust: false } as const;
+
 export const mathsHtml = (tex: string, display = false) =>
-  katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: "ignore", trust: false });
+  display ? `<span class="paper-display">${displayHtml(tex)}</span>` : katex.renderToString(tex, { ...SAFE, throwOnError: false });
+
+/** These split all that is before them from all that is after, so `\displaystyle` in front would only reach the first half. */
+const SPLITS_FORMULA = /\\(over|atop|choose|brace|brack|above)(?![A-Za-z])/;
+
+/**
+ * KaTeX only lets inline maths wrap, so a display formula is drawn as inline maths in display style, and wraps at `=`, `+` and the like.
+ * What needs real display mode (`align`, `\tag`, ...) is refused inline and drawn that way: `PaperPage` makes it smaller if it is too wide.
+ */
+function displayHtml(tex: string): string {
+  if (!SPLITS_FORMULA.test(tex)) {
+    try {
+      return katex.renderToString(`\\displaystyle ${tex}`, { ...SAFE, throwOnError: true });
+    } catch {
+      // Drawn below, where a mistake in the TeX shows as an error
+    }
+  }
+  return katex.renderToString(tex, { ...SAFE, displayMode: true, throwOnError: false });
+}
 
 /** Memoized, so changing a paper only draws the formulas that changed. */
 export const Maths = memo(function Maths({ tex, display = false }: { tex: string; display?: boolean }) {

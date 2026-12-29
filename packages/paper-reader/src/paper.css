@@ -1,7 +1,8 @@
 @import "katex/dist/katex.min.css";
 
 /*
- * The page has its own typography, separate from the app's theme: white, set like a printed paper.
+ * The page is set like a printed paper, and its colours follow the app's `color-scheme`: black on white when light,
+ * the app's own colours when dark.
  * Everything a CSS reset may have changed is set again here.
  * Set --paper-gutter on any element around the paper to change the space beside the page.
  */
@@ -11,9 +12,9 @@
 }
 
 .paper-page {
-  color-scheme: light;
-  background: #fff;
-  color: #111;
+  background: light-dark(#fff, var(--color-surface));
+  color: light-dark(#111, var(--color-fg));
+  border: 1px solid light-dark(transparent, var(--color-border));
   font-family: KaTeX_Main, "Times New Roman", serif;
   font-size: clamp(16px, 10px + 0.9cqw, 24px);
   line-height: 1.42;
@@ -22,8 +23,13 @@
   overflow-wrap: break-word;
 }
 
+/* Display maths. Also used outside a page, by the editor */
+.paper-display { display: block; text-align: center; }
+.paper-display .katex-display { margin: 0; }
+.paper-display > .katex > .katex-html > .katex-base { margin-block: 0.12em; }
+
 .paper-page .katex { font-size: 1.04em; }
-.paper-page .katex-display { margin: 0.7em 0; overflow: auto hidden; }
+.paper-page .paper-display { margin: 0.7em 0; }
 
 /* Headings and text */
 .paper-page h1 { font-size: 1.75em; font-weight: 400; text-align: center; line-height: 1.2; margin: 0.2em 0 0.5em; }
@@ -33,20 +39,20 @@
 .paper-page h4 { font-size: 1em; font-weight: 700; line-height: 1.4; margin: 0.9em 0 0.35em; }
 .paper-number { margin-right: 0.8em; }
 .paper-page p { margin: 0 0 0.6em; text-align: justify; hyphens: auto; }
-.paper-page a { color: #3344cc; text-decoration: none; }
+.paper-page a { color: light-dark(#3344cc, var(--color-accent)); text-decoration: none; }
 .paper-page a:hover { text-decoration: underline; }
 .paper-page [data-node-id] { scroll-margin-top: 80px; }
 .paper-page ul, .paper-page ol { margin: 0.4em 0 0.8em; padding-left: 2em; }
 .paper-page ul { list-style: disc; }
 .paper-page ol { list-style: decimal; }
-.paper-broken { color: #b00020; }
+.paper-broken { color: light-dark(#b00020, var(--color-negative)); }
 
 /* Statements */
 .paper-statement { display: flow-root; margin: 0.9em 0; }
 .paper-statement > :last-child { margin-bottom: 0; }
 .paper-definition, .paper-theorem { padding: 0.6em 0.85em; border-radius: 3px; }
-.paper-definition { background: #e2f1f0; }
-.paper-theorem { background: #faefd8; }
+.paper-definition { background: light-dark(#e2f1f0, oklch(0.24 0.03 190)); }
+.paper-theorem { background: light-dark(#faefd8, oklch(0.245 0.035 80)); }
 :is(.paper-theorem, .paper-lemma, .paper-proposition, .paper-corollary) > :is(p, ul, ol) { font-style: italic; }
 /* emphasis inside italics stands out by being upright */
 :is(.paper-theorem, .paper-lemma, .paper-proposition, .paper-corollary) > :is(p, ul, ol) em { font-style: normal; }
@@ -56,15 +62,20 @@
 
 /* Equations, figures, tables */
 .paper-equation { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5em; margin: 0.7em 0; }
-.paper-equation .katex-display { margin: 0.2em 0; }
+.paper-equation .paper-display { margin: 0.2em 0; }
 .paper-page figure { margin: 1.2em 0; text-align: center; }
 .paper-page figure img { display: block; height: auto; max-width: 100%; margin: auto; }
+/* A picture was made for white paper: a plot's black lines would vanish on a dark page if it has no background of its own */
+.paper-page figure img { color-scheme: light; background: #fff; }
+/* An SVG is a drawing, so it gets a dark version: light and dark swap, and colours keep their hue */
+.paper-page figure .paper-drawing { background: none; }
+.paper-drawing { filter: var(--paper-drawing-filter, invert(0.93) hue-rotate(180deg)); }
 .paper-page figcaption { font-size: 0.92em; max-width: 90%; margin: 0.6em auto; }
 .paper-table { overflow-x: auto; }
-.paper-page table { border-collapse: collapse; margin: auto; border-block: 2px solid #111; }
+.paper-page table { border-collapse: collapse; margin: auto; border-block: 2px solid currentColor; }
 .paper-page :is(th, td) { padding: 0.2em 1em; font-weight: 400; text-align: left; border: 0; }
-.paper-page th { border-bottom: 1px solid #111; }
-.paper-source { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; text-align: left; color: #555; border: 1px dashed #aaa; padding: 8px; margin: 0.8em 0; }
+.paper-page th { border-bottom: 1px solid currentColor; }
+.paper-source { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; text-align: left; color: light-dark(#555, var(--color-fg-muted)); border: 1px dashed light-dark(#aaa, var(--color-border-strong)); padding: 8px; margin: 0.8em 0; }
 
 /* Previous / Next is pinned to the bottom of the window, also when a section is short. Its look comes from ui-components */
 /* Set --paper-view-height when something is above the paper, such as an app's header */

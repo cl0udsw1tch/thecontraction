@@ -97,10 +97,13 @@ function ContentBlockView({ block, info, before, after }: ContentBlockProps) {
   }
 }
 
+/** An SVG is a drawing, which has a dark version (see paper.css). Image names keep their extension. */
+export const pictureClass = (file: string) => (file.toLowerCase().endsWith(".svg") ? "paper-drawing" : undefined);
+
 function FigureImage({ file, width, alt, info }: { file: string | null; width: number; alt: string; info: PaperInfo }) {
   const url = file === null ? undefined : info.imageUrl(file);
   if (url === undefined) return <div className="paper-source">{file === null ? "No image chosen" : `Image not found: ${file}`}</div>;
-  return <img src={url} alt={alt} style={{ width: `${width}%` }} />;
+  return <img src={url} alt={alt} className={pictureClass(file!)} style={{ width: `${width}%` }} />;
 }
 
 function Caption({ block, info }: { block: Extract<ContentBlock, { type: "figure" | "table" }>; info: PaperInfo }) {

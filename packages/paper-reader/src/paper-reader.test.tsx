@@ -1,7 +1,7 @@
 import { paperSchema, type Block, type Paper, type Section } from "@thecontraction/paper-contracts";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { PaperSection, PaperView } from "./index";
+import { PaperSection, PaperView, mathsHtml } from "./index";
 
 const text = (value: string) => ({ type: "text" as const, text: value });
 const section = (id: string, blocks: Block[], sections: Section[] = []): Section => ({ id, tags: [], type: "section", title: [text(id)], numbered: true, blocks, sections });
@@ -43,6 +43,23 @@ describe("PaperSection", () => {
     expect(maths("\\frac{")).toContain("katex-error");
     expect(maths("\\href{javascript:alert(1)}{x}")).not.toContain("href=");
     expect(maths("\\htmlData{a=b}{x}")).not.toContain("data-a");
+  });
+
+  it("lets display maths wrap, unless it needs real display mode", () => {
+    const display = (tex: string) => mathsHtml(tex, true);
+    expect(display("a = b + c")).not.toContain("katex-display");
+    for (const tex of ["\\begin{align*} a &= b \\\\ &= c \\end{align*}", "a = b \\tag{1}", "a + b \\over c"]) expect(display(tex)).toContain("katex-display");
+    expect(display("\\begin{align*} a &= b \\end{align*}")).not.toContain("katex-error");
+    expect(display("a \\overline{b}")).not.toContain("katex-display");
+    expect(display("\\frac{")).toMatch(/katex-error[^>]*>\\frac\{</);
+  });
+
+  it("marks SVG figures as drawings, which have a dark version", () => {
+    const figure = (file: string) => renderToStaticMarkup(
+      <PaperSection paper={paper(section("s", [{ id: "f", tags: [], type: "figure", file, width: 50, caption: [] }]))} index={0} imageUrl={(name) => `/files/${name}`} />,
+    );
+    expect(figure("plot-3f2a.svg")).toContain('class="paper-drawing"');
+    expect(figure("plot-3f2a.png")).not.toContain("paper-drawing");
   });
 
   it("links references, and marks broken ones", () => {
