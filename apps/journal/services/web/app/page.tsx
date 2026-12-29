@@ -16,7 +16,7 @@ export default function Home() {
         <Flex as="main" direction="column" justify="between" className="flex-1 w-full">
             <Flex direction="column" align="center" gap="lg" className="flex-1 px-4 pt-24">
                 <Text as="h1" font="articleTitle" size="7xl" className="font-bold">
-                    The Contraction
+                    Journal
                 </Text>
 
                 <Card width="md" padding="lg">

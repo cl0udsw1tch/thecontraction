@@ -13,6 +13,7 @@
     "apps/babel/services/api",
     "apps/babel/services/web",
     "apps/paper-editor/services/api",
+    "apps/tc/services/web",
     "packages/ui-components",
     "packages/paper-contracts",
     "packages/paper-reader",

@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-The app runs at <http://localhost:3000>. The home page shows whether the API's `GET /health` is reachable.
+The app runs at <http://localhost:5130>. The home page shows whether the API's `GET /health` is reachable.
 
 `services/web/.env` holds two server-only values: `BACKEND_URL` (default `http://localhost:8000`) and `DEV_USER_ID`, the user the web app acts as with the API's `dev_header` auth plugin. Create one with `quant-register-user` in `backend/` and paste its id. Both are validated with Zod at startup (`src/lib/env.ts`).
 

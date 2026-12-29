@@ -32,7 +32,7 @@ const generalSansSemibold = localFont({
 });
 
 export const metadata: Metadata = {
-    title: "The Contraction",
+    title: "Journal",
     description: "A personal archive of TeX-authored articles.",
 };
 
