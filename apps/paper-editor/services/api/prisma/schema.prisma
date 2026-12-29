@@ -1,0 +1,45 @@
+// The paper-editor's database: papers and their images.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Paper {
+  /// Made by the API. Not the id inside the document, which is only unique within that paper.
+  id        String   @id @default(uuid()) @db.Uuid
+  /// Goes up by one with every save of the document.
+  revision  Int      @default(1)
+  /// Names of the apps that show this paper. Beside the document: changing it is not an edit.
+  apps      String[]
+  /// The paper in the format of paper-contracts. `json`, not `jsonb`: it is only ever read whole, and
+  /// `jsonb` refuses some text that a paper may hold.
+  document  Json     @db.Json
+  /// Copied from the document on every save, so listing papers doesn't read documents.
+  title     Json     @db.Json
+  authors   String[]
+  tags      String[]
+  createdAt DateTime @default(now())
+  /// When the document was last saved.
+  updatedAt DateTime @default(now())
+  images    Image[]
+
+  @@index([updatedAt])
+}
+
+model Image {
+  paperId   String   @db.Uuid
+  paper     Paper    @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  /// What a figure's `file` says. Holds a hash of the content, so a name never means another image.
+  name      String
+  mime      String
+  content   Bytes
+  createdAt DateTime @default(now())
+
+  @@id([paperId, name])
+}
