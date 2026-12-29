@@ -8,7 +8,6 @@ const listSchema = z.object({
     z.object({
       id: z.uuid(),
       revision: z.int(),
-      apps: z.array(z.string()),
       title: z.array(inlineSchema),
       authors: z.array(z.string()),
       tags: z.array(z.string()),
@@ -18,7 +17,7 @@ const listSchema = z.object({
   ),
 });
 export type ListedPaper = z.infer<typeof listSchema>["papers"][number];
-const paperAnswer = z.object({ revision: z.int(), apps: z.array(z.string()), paper: paperSchema });
+const paperAnswer = z.object({ revision: z.int(), paper: paperSchema });
 const createdAnswer = z.object({ id: z.uuid() });
 
 export interface Forwarded {
@@ -52,10 +51,6 @@ export class PaperEditorClient {
 
   async create(apps: string[], paper: Paper): Promise<string> {
     return createdAnswer.parse(await this.json("/papers", "POST", { apps, paper })).id;
-  }
-
-  async setApps(id: string, apps: string[]): Promise<void> {
-    await this.json(`/papers/${id}`, "PATCH", { apps });
   }
 
   async delete(id: string): Promise<void> {

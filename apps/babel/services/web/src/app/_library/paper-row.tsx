@@ -4,7 +4,6 @@ import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } fr
 import { Field } from "@thecontraction/ui-components/field";
 import { Popover } from "@thecontraction/ui-components/popover";
 import { Select } from "@thecontraction/ui-components/select";
-import { Switch } from "@thecontraction/ui-components/switch";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Highlighted } from "@/components/highlighted";
@@ -41,7 +40,6 @@ export function PaperRow({ paper, rows, folderName, words, snippet, run }: Paper
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-fg-muted">
           <When time={paper.updatedAt} />
           {folderName !== undefined && <span>in {folderName}</span>}
-          {paper.inJournal && <span>in journal</span>}
           {paper.tags.map((tag) => (
             <span key={tag} className="max-w-full truncate rounded-full bg-surface-3 px-2.5 py-px text-[13px]">
               {tag}
@@ -70,10 +68,6 @@ export function PaperRow({ paper, rows, folderName, words, snippet, run }: Paper
                 ))}
               </Select>
             </Field>
-            <label className="flex h-8 cursor-pointer items-center justify-between text-sm">
-              Show in journal
-              <Switch checked={paper.inJournal} onCheckedChange={(inJournal) => void run(() => changePaper(paper.id, { inJournal }))} />
-            </label>
             <Button
               variant="danger"
               onClick={() => {
@@ -93,7 +87,7 @@ export function PaperRow({ paper, rows, folderName, words, snippet, run }: Paper
               Delete “<PaperTitle title={paper.title} />”?
             </DialogTitle>
             <DialogDescription>
-              The paper and its images are deleted for good.{paper.inJournal && " It is also shown in journal, and goes from there too."}
+              The paper and its images are deleted for good.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

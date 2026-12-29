@@ -9,7 +9,6 @@ export const paperListingSchema = z.object({
   authors: z.array(z.string()),
   tags: z.array(z.string()),
   folderId: z.uuid().nullable(),
-  inJournal: z.boolean(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -25,7 +24,6 @@ export const createPaperSchema = z.strictObject({
   tags: tagsSchema,
   /** One that exists, or the name of one at the top level, which is made when there is none. */
   folder: z.union([z.strictObject({ id: z.uuid() }), z.strictObject({ name: folderNameSchema })]).nullable(),
-  inJournal: z.boolean(),
 });
 export type CreatePaper = z.infer<typeof createPaperSchema>;
 
@@ -33,8 +31,7 @@ export const createdPaperSchema = z.object({ id: z.uuid() });
 
 /** `PATCH /api/papers/:id`: what babel keeps about a paper. What is in the paper is changed by saving it. */
 export const changePaperSchema = z.strictObject({
-  folderId: z.uuid().nullable().optional(),
-  inJournal: z.boolean().optional(),
+  folderId: z.uuid().nullable(),
 });
 export type ChangePaper = z.infer<typeof changePaperSchema>;
 

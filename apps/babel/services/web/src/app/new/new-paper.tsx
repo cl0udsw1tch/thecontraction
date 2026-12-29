@@ -4,7 +4,6 @@ import { Button, buttonVariants } from "@thecontraction/ui-components/button";
 import { Field } from "@thecontraction/ui-components/field";
 import { Input } from "@thecontraction/ui-components/input";
 import { Select } from "@thecontraction/ui-components/select";
-import { Switch } from "@thecontraction/ui-components/switch";
 import { TogglePill } from "@thecontraction/ui-components/toggle-pill";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -35,7 +34,6 @@ export function NewPaper({ rows, tags: knownTags, authors: lastAuthors, folder: 
   const [ownTags, setOwnTags] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [newTag, setNewTag] = useState("");
-  const [inJournal, setInJournal] = useState(false);
   const [error, setError] = useState<{ field: "folder" | "form"; text: string }>();
   const [isCreating, setCreating] = useState(false);
   const shownTags = unique([...knownTags, ...ownTags]).sort((a, b) => a.localeCompare(b));
@@ -62,7 +60,6 @@ export function NewPaper({ rows, tags: knownTags, authors: lastAuthors, folder: 
         authors: authors.split(",").map((author) => author.trim()).filter(Boolean),
         tags: withNewTag(),
         folder: folder === NEW_FOLDER ? { name: folderName } : folder === "" ? null : { id: folder },
-        inJournal,
       });
       router.replace(`/papers/${id}/edit`); // so that Back goes to the library
     } catch (reason) {
@@ -130,10 +127,6 @@ export function NewPaper({ rows, tags: knownTags, authors: lastAuthors, folder: 
               className="h-10 text-base"
             />
           </Field>
-          <label className="flex cursor-pointer items-center gap-3 self-start text-[15px]">
-            <Switch checked={inJournal} onCheckedChange={setInJournal} />
-            Show in journal
-          </label>
           {error?.field === "form" && (
             <p role="alert" className="text-sm text-negative">
               {error.text}
