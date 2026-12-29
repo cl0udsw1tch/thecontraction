@@ -19,7 +19,7 @@ cd apps/paper-editor
 docker compose up --build
 ```
 
-API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. Babel's compose file includes this one.
+API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. `npm start paper-editor` in the repository root starts it too. Babel uses the same one, so there is only one set of papers.
 
 To write papers, also run `npm run dev` in `packages/paper-editor-ui` and open http://localhost:5120/papers.html.
 

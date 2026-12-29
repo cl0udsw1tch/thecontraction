@@ -1,9 +1,6 @@
-# babel on the owner's machine: `docker compose up --build` from this folder.
-# paper-editor is a separate app; its compose file is included so one command starts both.
+# babel. It uses the paper editor's API, which is an app of its own with its own compose file and has to be started first:
+# `npm start babel` in the repository root does both.
 name: babel
-
-include:
-  - path: ../paper-editor/docker-compose.yml
 
 services:
   babel-postgres:
@@ -33,14 +30,13 @@ services:
       BABEL_BLOB_DIR: /data/blobs
       BABEL_TEX_EDITOR_URL: http://paper-editor-api:5110
       BABEL_WEB_ORIGIN: http://localhost:${BABEL_WEB_PORT:-5100}
+    networks: [default, paper-editor]
     ports:
       - "127.0.0.1:${BABEL_API_PORT:-5101}:5101"
     volumes:
       - babel-blobs:/data/blobs
     depends_on:
       babel-postgres:
-        condition: service_healthy
-      paper-editor-api:
         condition: service_healthy
     restart: unless-stopped
 
@@ -55,6 +51,11 @@ services:
     depends_on:
       - babel-api
     restart: unless-stopped
+
+networks:
+  paper-editor:
+    name: paper-editor_default
+    external: true
 
 volumes:
   babel-postgres-data:

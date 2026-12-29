@@ -20,6 +20,9 @@
     "packages/paper-editor-ui"
   ],
   "scripts": {
+    "start": "scripts/apps.sh start",
+    "stop": "scripts/apps.sh stop",
+    "status": "scripts/apps.sh status",
     "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",
     "typecheck": "npm run typecheck -w journal-api -w journal-web",
     "dev:api": "npm run dev -w journal-api",

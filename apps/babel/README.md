@@ -25,9 +25,8 @@ Design rules are in [DESIGN.md](DESIGN.md).
 ## Run it
 
 ```sh
-cd apps/babel
-cp .env.example .env     # optional: every value has a working default
-docker compose up --build
+cp apps/babel/.env.example apps/babel/.env     # optional: every value has a working default
+npm start babel                                # in the repository root; also starts the paper editor, whose API babel uses
 ```
 
 | What | Where |
@@ -35,7 +34,7 @@ docker compose up --build
 | Web | http://localhost:5100 |
 | API health | http://localhost:5101/api/health |
 | Postgres | localhost:5102 (user `babel`, database `babel`) |
-| tex-editor API / web | http://localhost:5110 / http://localhost:5111 |
+| Paper editor API | http://localhost:5110 |
 
 The API applies pending migrations when it starts. File contents live in the `babel-blobs` volume and the database in `babel-postgres-data`; `docker compose down -v` deletes both.
 
@@ -45,7 +44,8 @@ From the repository root (`npm install` once). Packages build to `dist/`, so bui
 
 ```sh
 npm run build -w @thecontraction/babel-contracts -w @thecontraction/babel-db -w @thecontraction/babel-blobs
-docker compose -f apps/babel/docker-compose.yml up -d babel-postgres tex-editor-api
+npm start paper-editor
+docker compose -f apps/babel/docker-compose.yml up -d babel-postgres
 export BABEL_DATABASE_URL=postgresql://babel:babel@localhost:5102/babel
 npm run migrate:deploy -w @thecontraction/babel-db
 npm run dev -w babel-api      # :5101
