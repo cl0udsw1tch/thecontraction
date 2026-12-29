@@ -1,0 +1,16 @@
+# The landing page on its own: `docker compose up --build` from this folder. It doesn't start the apps it links to.
+name: tc
+
+services:
+  tc-web:
+    build:
+      context: ../..
+      dockerfile: apps/tc/services/web/Dockerfile
+    environment:
+      # Addresses as the browser sees them. One that is set but empty hides that app
+      TC_JOURNAL_URL: ${TC_JOURNAL_URL-http://localhost:4000}
+      TC_BABEL_URL: ${TC_BABEL_URL-http://localhost:5100}
+      TC_QUANT_URL: ${TC_QUANT_URL-http://localhost:5130}
+    ports:
+      - "127.0.0.1:${TC_WEB_HOST_PORT:-5000}:5000"
+    restart: unless-stopped
