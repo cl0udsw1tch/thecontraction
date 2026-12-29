@@ -12,12 +12,11 @@
     "apps/babel/packages/blobs",
     "apps/babel/services/api",
     "apps/babel/services/web",
-    "apps/tex-editor/contracts",
-    "apps/tex-editor/services/api",
-    "apps/tex-editor/services/web",
+    "apps/paper-editor/services/api",
     "packages/ui-components",
-    "packages/paper-ui",
-    "packages/paper-editor"
+    "packages/paper-contracts",
+    "packages/paper-reader",
+    "packages/paper-editor-ui"
   ],
   "scripts": {
     "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",

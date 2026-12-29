@@ -1,0 +1,32 @@
+# @thecontraction/paper-reader
+
+React components that display a paper: the document defined by `@thecontraction/paper-contracts`. Any app can show papers with this package alone. It knows nothing about the editor or its API.
+
+## Use it in an app
+
+1. Set up [`ui-components`](../ui-components/README.md) (the Previous/Next bar comes from it).
+2. Add the dependency `"@thecontraction/paper-reader": "*"`, and add it to `transpilePackages` in `next.config.ts`. Build the contracts package first: `npm run build -w @thecontraction/paper-contracts`.
+3. In the app's global CSS, after `ui-components`: `@import "@thecontraction/paper-reader/paper.css";`
+4. Show a paper:
+
+   ```tsx
+   import { PaperView } from "@thecontraction/paper-reader";
+
+   <PaperView paper={paperSchema.parse(json)} imageUrl={(file) => `/papers/${id}/files/${file}`} />
+   ```
+
+## Components
+
+The [`paper-editor-ui`](../paper-editor-ui/README.md) uses `PaperSection` for its preview, and `Maths` and `mathsHtml` so a formula looks the same everywhere.
+
+- `PaperView`: the whole paper, one top-level section at a time, with Previous and Next. Following a reference opens the section it is in. Rendered from a server component, the sections and maths are plain HTML, and KaTeX is not sent to the browser.
+- `PaperSection`: one top-level section as a page, without the bar. For an editor's preview.
+
+Each node's element has `data-node-id`, so a host can tell what was clicked, and the id given by `nodeElementId(id)`.
+
+## Good to know
+
+- Pass a valid paper. Problems an author should fix still display: a broken reference reads "??", a missing image says so. `checkPaper` in the contracts package lists them.
+- Raw TeX shows as its source, since KaTeX only does maths.
+- Tags are never shown.
+- Real page sizes and PDF are not handled here.
