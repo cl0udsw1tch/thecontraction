@@ -1,0 +1,63 @@
+# journal. It uses the paper editor's API, which is an app of its own with its own compose file and has to be started first:
+# `npm start journal` in the repository root does both.
+name: journal
+
+services:
+  journal-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: journal
+      POSTGRES_PASSWORD: ${JOURNAL_DB_PASSWORD:-journal}
+      POSTGRES_DB: journal
+    ports:
+      - "127.0.0.1:${JOURNAL_DB_PORT:-4002}:5432"
+    volumes:
+      - journal-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U journal -d journal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  journal-api:
+    build:
+      context: ../..
+      dockerfile: apps/journal/services/api/Dockerfile
+    environment:
+      JOURNAL_API_PORT: "4001"
+      JOURNAL_DATABASE_URL: postgresql://journal:${JOURNAL_DB_PASSWORD:-journal}@journal-postgres:5432/journal
+      JOURNAL_PAPER_EDITOR_URL: http://paper-editor-api:5110
+      # The folder below, or s3://bucket. See packages/file-store
+      JOURNAL_FILES: ${JOURNAL_FILES:-/data/files}
+      # Browsers accept the login cookie on localhost without https. Set it to true anywhere else
+      JOURNAL_SECURE_COOKIE: ${JOURNAL_SECURE_COOKIE:-false}
+    volumes:
+      - ./data/files:/data/files
+    networks: [default, paper-editor]
+    ports:
+      - "127.0.0.1:${JOURNAL_API_PORT:-4001}:4001"
+    depends_on:
+      journal-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  journal-web:
+    build:
+      context: ../..
+      dockerfile: apps/journal/services/web/Dockerfile
+    environment:
+      JOURNAL_API_URL: http://journal-api:4001
+    ports:
+      - "127.0.0.1:${JOURNAL_WEB_PORT:-4000}:4000"
+    depends_on:
+      - journal-api
+    restart: unless-stopped
+
+networks:
+  paper-editor:
+    name: paper-editor_default
+    external: true
+
+volumes:
+  journal-postgres-data:

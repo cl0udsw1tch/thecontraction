@@ -29,9 +29,6 @@ scratch/
 
 # local outputs
 local-output/
-# Local renders. articles/ is tracked so that it is owned by you, not by the container (root)
-apps/journal/services/render/output/articles/*
-!apps/journal/services/render/output/articles/.gitkeep
 docker-compose.prod.yml
 
 # legacy/manual

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# In the order they start: babel uses the paper editor's API
+# In the order they start: babel and journal use the paper editor's API
 APPS=(paper-editor babel journal tc)
 
 usage() {
@@ -16,7 +16,7 @@ npm start -- --build [app...]  the same, after building the images of these apps
 npm stop [app...]              stop every app, or only these. Nothing stored is deleted
 npm run status                 which apps answer, and where
 
-Apps: paper-editor, babel, journal (always from built images), tc (the landing page)
+Apps: paper-editor, babel, journal, tc (the landing page)
 TEXT
 }
 
@@ -28,11 +28,6 @@ fail() {
 compose() {
   local app=$1 files
   shift
-  # Journal's compose file is the one in the root
-  if [[ $app == journal ]]; then
-    docker compose "$@"
-    return
-  fi
   files=(-f "apps/$app/docker-compose.yml")
   $built || files+=(-f "apps/$app/docker-compose.dev.yml")
   docker compose "${files[@]}" "$@"
@@ -44,11 +39,7 @@ address() {
     babel) echo "http://localhost:5100" ;;
     paper-editor) echo "http://localhost:5110/health" ;;
     quant) echo "http://localhost:5130" ;;
-    journal)
-      local port
-      port=$(sed -n 's/^JOURNAL_WEB_PORT=//p' .env 2>/dev/null | tr -d "\"'\r")
-      echo "http://localhost:${port:-4000}"
-      ;;
+    journal) echo "http://localhost:4000" ;;
   esac
 }
 
@@ -93,15 +84,15 @@ done
 case $command in
   start)
     named=" ${names[*]} "
-    [[ " ${names[*]} " != *" babel "* ]] || names+=(paper-editor)
-    [[ " ${names[*]} " != *" journal "* || -f .env ]] || fail "journal needs a .env file in the root: copy .env.example and fill it in."
+    [[ " ${names[*]} " != *" babel "* && " ${names[*]} " != *" journal "* ]] || names+=(paper-editor)
     $built || [[ -d node_modules ]] || fail "Run npm install first."
     for app in "${APPS[@]}"; do
       [[ " ${names[*]} " == *" $app "* ]] || continue
       echo "Starting $app"
       if $restart && [[ $named == *" $app "* ]]; then compose "$app" stop; fi
-      # Its images are files in here. Made now, or Docker would make it as root
+      # Their images and PDFs are files in here. Made now, or Docker would make it as root
       if [[ $app == paper-editor ]]; then mkdir -p apps/paper-editor/data/images; fi
+      if [[ $app == journal ]]; then mkdir -p apps/journal/data/files; fi
       # Only what was asked for is rebuilt, not what it needs
       if $build && [[ $named == *" $app "* ]]; then compose "$app" build; fi
       compose "$app" up -d --wait

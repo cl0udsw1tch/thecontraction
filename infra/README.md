@@ -22,10 +22,12 @@ AWS resources are named `tc-<app>-<thing>` (for example `tc-journal-render`), ru
 export AWS_PROFILE=tc-terraform-operator
 terraform -chdir=infra/terraform/bootstrap init
 terraform -chdir=infra/terraform/bootstrap apply
-apps/journal/scripts/deploy-prod.sh
+# journal has no deploy script at the moment
 ```
 
-Later deploys only need `apps/journal/scripts/deploy-prod.sh`.
+
+
+Journal was rebuilt on 2026-12-29: its stack in `apps/journal/infra` and the deploy script it had are for the old version, and wait for a new plan.
 
 The journal server has no SSH. Connect with `aws --profile tc-terraform-operator ssm start-session --target <instance_id>`;
 first-boot output is in `/var/log/cloud-init-output.log`.

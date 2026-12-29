@@ -14,9 +14,9 @@
     "test": "prisma generate && vitest run"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1136.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@thecontraction/file-store": "*",
     "@thecontraction/paper-contracts": "*",
     "express": "^5.3.0",
     "pg": "^8.23.1",

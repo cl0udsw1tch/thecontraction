@@ -1,59 +1,77 @@
+// Journal's database. The text being written is kept by the paper editor's API; what readers see is here.
+
 generator client {
   provider            = "prisma-client"
-  output              = "../src/generated/prisma"
+  output              = "../src/generated"
   importFileExtension = "js"
 }
 
 datasource db {
-  provider     = "postgresql"
-  relationMode = "prisma"
-}
-
-model User {
-  userId       String    @id @default(uuid())
-  email        String    @unique
-  passwordHash String
-  createdAt    DateTime  @default(now())
-  articles     Article[]
+  provider = "postgresql"
 }
 
 model Article {
-  articleId String        @id @default(uuid())
-  userId    String
-  title     String
-  slug      String        @unique
-  texSource String
-  status    ArticleStatus @default(source)
-  s3Url     String?
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-  user      User          @relation(fields: [userId], references: [userId])
-  tokens    Token[]
+  id          String    @id @default(uuid()) @db.Uuid
+  /// The paper it is written in. Null for a PDF.
+  paperId     String?   @unique @db.Uuid
+  /// For a PDF, how many pages. Its files are in the file store under `<id>/`.
+  pdfPages    Int?
+  /// Its address. Given when it is first published, and never changed after that.
+  slug        String?   @unique
+  summary     String    @default("")
+  formula     String    @default("")
+  createdAt   DateTime  @default(now())
+
+  isPublished Boolean   @default(false)
+  /// When it was first published. Kept when it is taken down.
+  publishedAt DateTime?
+
+  /// What follows is the version readers see: a copy, so that writing doesn't change it.
+  /// Revision of the paper that was published.
+  revision    Int?
+  document    Json?     @db.Json
+  title       Json      @default("[]") @db.Json
+  tags        String[]
+  /// How it begins, for the list.
+  excerpt     Json      @default("[]") @db.Json
+  /// The image files readers may load. The first one is its picture in the list.
+  figures     String[]
+  /// The words it is found by, folded.
+  search      String    @default("")
+
+  @@index([isPublished, publishedAt])
 }
 
-model Token {
-  token     String    @id
-  issuedBy  String
-  issuedTo  String[]
-  note      String?
+enum Difficulty {
+  Easy
+  Medium
+  Hard
+}
+
+model Solution {
+  id          String     @id @default(uuid()) @db.Uuid
+  slug        String     @unique
+  title       String
+  difficulty  Difficulty
+  topics      String[]
+  url         String
+  description String
+  explanation Json       @default("[]") @db.Json
+  code        Json       @db.Json
+  solvedOn    DateTime   @db.Date
+  createdAt   DateTime   @default(now())
+
+  @@index([solvedOn])
+}
+
+/// The one account. `id` is always 1.
+model Owner {
+  id           Int    @id @default(1)
+  passwordHash String
+}
+
+model Session {
+  /// Hash of the token in the cookie, so that the database alone doesn't let anybody in.
+  tokenHash String   @id
   expiresAt DateTime
-  createdAt DateTime  @default(now())
-  revokedAt DateTime?
-  articles  Article[]
-}
-
-model ArticleToToken {
-  A String
-  B String
-
-  @@id([A, B], map: "_ArticleToToken_AB_pkey")
-  @@index([B], map: "_ArticleToToken_B_index")
-  @@map("_ArticleToToken")
-}
-
-enum ArticleStatus {
-  pending
-  rendered
-  failed
-  source
 }

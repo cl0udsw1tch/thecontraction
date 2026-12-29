@@ -22,6 +22,11 @@ describe("PaperSection", () => {
     expect(render(value, 2)).toBe("");
   });
 
+  it("shows a date after the authors when given one", () => {
+    const value = paper(section("one", []));
+    expect(renderToStaticMarkup(<PaperSection paper={value} index={0} imageUrl={imageUrl} date="Jun 17, 2026" />)).toContain("Ann, Bo, Jun 17, 2026</p>");
+  });
+
   it("uses heading levels for subsections", () => {
     const html = render(paper(section("a", [], [section("b", [], [section("c", [])])])));
     expect(html).toMatch(/<h2[^>]*>.*1<\/span>a<\/h2>.*<h3[^>]*>.*1\.1<\/span>b<\/h3>.*<h4[^>]*>.*1\.1\.1<\/span>c<\/h4>/);

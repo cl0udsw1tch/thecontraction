@@ -20,6 +20,7 @@ React components that display a paper: the document defined by `@thecontraction/
 The [`paper-editor-ui`](../paper-editor-ui/README.md) uses `PaperSection` for its preview, and `Maths`, `mathsHtml` and `pictureClass` so a formula or figure looks the same everywhere.
 
 - `PaperView`: the whole paper, one top-level section at a time, with Previous and Next. Following a reference opens the section it is in. With `contents` it also lists the sections, beside the page or above it on a narrow screen. Rendered from a server component, the sections and maths are plain HTML, and KaTeX is not sent to the browser.
+- `FitEquations`: put it around formulas shown outside a paper with `Maths`, so that they fit. `FormattedText` shows paragraphs that aren't in a paper.
 - `PaperSection`: one top-level section as a page, without the bar. For an editor's preview.
 
 Each node's element has `data-node-id`, so a host can tell what was clicked, and the id given by `nodeElementId(id)`.

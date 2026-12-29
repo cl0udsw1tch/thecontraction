@@ -20,7 +20,7 @@ The list is in [`services/web/src/apps.ts`](services/web/src/apps.ts). Addresses
 
 | Setting | Locally |
 | --- | --- |
-| `TC_JOURNAL_URL` | http://localhost:4000 (whatever journal's `JOURNAL_WEB_PORT` is) |
+| `TC_JOURNAL_URL` | http://localhost:4000  |
 | `TC_BABEL_URL` | http://localhost:5100 |
 | `TC_QUANT_URL` | http://localhost:5130 |
 
