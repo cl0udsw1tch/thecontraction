@@ -1,0 +1,18 @@
+# For development, on top of docker-compose.yml: runs the code in this folder instead of a built image. `npm start` uses it.
+# The repository is mounted, so an edit in the app or a package shows up by itself. After `npm install` or a new migration, restart the app.
+services:
+  paper-editor-api:
+    build: !reset null
+    # Not slim: Prisma's migrations need OpenSSL
+    image: node:22
+    init: true
+    user: ${DEV_USER:-1000:1000}
+    working_dir: /repo
+    command: sh -c "npm run migrate:deploy -w paper-editor-api && npm run dev -w paper-editor-api"
+    environment:
+      HOME: /tmp
+    volumes:
+      - ../..:/repo
+    healthcheck:
+      start_period: 90s
+      start_interval: 1s

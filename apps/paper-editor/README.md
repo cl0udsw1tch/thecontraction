@@ -14,12 +14,13 @@ Design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run it
 
+From the repository root (`npm install` once):
+
 ```sh
-cd apps/paper-editor
-docker compose up --build
+npm start paper-editor
 ```
 
-API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. `npm start paper-editor` in the repository root starts it too. Babel uses the same one, so there is only one set of papers.
+API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. Babel uses the same one, so there is only one set of papers.
 
 To write papers, use [babel](../babel/README.md).
 
@@ -54,15 +55,7 @@ Errors are `{ error, ... }`:
 
 ## Develop
 
-From the repository root (`npm install` once):
-
-```sh
-npm run build -w @thecontraction/paper-contracts
-docker compose -f apps/paper-editor/docker-compose.yml up -d paper-editor-postgres
-export PAPER_EDITOR_DATABASE_URL=postgresql://paper_editor:paper_editor@localhost:5112/paper_editor
-npm run migrate:deploy -w paper-editor-api
-npm run dev -w paper-editor-api      # :5110
-```
+`npm start` runs the code in the repository in Docker: an edit in the app or a package shows up by itself, without building an image or restarting anything. After `npm install` or a new migration: `npm start -- --restart paper-editor`. `npm start -- --build paper-editor` builds the image and runs that instead, as it would be deployed.
 
 Tests: `npm test -w paper-editor-api`. Those that need Postgres are skipped unless `PAPER_EDITOR_TEST_DATABASE_URL` points at a migrated database; **they delete every paper in it**. Schema changes: edit `prisma/schema.prisma`, then `npm run migrate:dev -w paper-editor-api -- --name <what>`.
 

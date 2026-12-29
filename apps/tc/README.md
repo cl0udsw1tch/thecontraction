@@ -10,7 +10,7 @@ It only links. Every app keeps its own address and runs without this one, and no
 
 ## Run it
 
-From the repository root (`npm install` once): `npm run dev -w tc-web`, then open http://localhost:5000. Or in Docker: `npm start tc` for this page, `npm start` for every app it can start.
+From the repository root (`npm install` once): `npm start tc`, then open http://localhost:5000. `npm start` alone starts every app it can. It runs the code in the repository, so edits show up by themselves; `npm start -- --build tc` builds the image and runs that instead.
 
 Tests: `npm test -w tc-web`.
 
@@ -24,4 +24,4 @@ The list is in [`services/web/src/apps.ts`](services/web/src/apps.ts). Addresses
 | `TC_BABEL_URL` | http://localhost:5100 |
 | `TC_QUANT_URL` | http://localhost:5130 |
 
-An app without an address isn't shown, so a public copy can leave out private apps. The local addresses are only assumed by `npm run dev` and the compose file; anywhere else, set them. The paper editor isn't listed: it has no page of its own.
+An app without an address isn't shown, so a public copy can leave out private apps. The local addresses are only assumed by `npm run dev` and the compose files; anywhere else, set them. The paper editor isn't listed: it has no page of its own.

@@ -18,4 +18,4 @@ src/check.ts       checkPaper: broken references, missing images
 - The schema rejects what no paper may be. `checkPaper` reports what an author should fix; that never stops a save.
 - Any change to the shape needs a new `schemaVersion` and an upgrade from the old one.
 
-It compiles to `dist/`, so build it before what imports it: `npm run build -w @thecontraction/paper-contracts`. Tests: `npm test -w @thecontraction/paper-contracts`.
+Development servers read its source (the `development` export). Everything else, type checks included, reads `dist/`, so build it after a change: `npm run build -w @thecontraction/paper-contracts`. Its files import each other as `./name.ts`, which Next needs; the compiler writes `.js`. Tests: `npm test -w @thecontraction/paper-contracts`.

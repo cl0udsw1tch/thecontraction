@@ -13,6 +13,7 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true
   },
   "include": ["src/**/*"],

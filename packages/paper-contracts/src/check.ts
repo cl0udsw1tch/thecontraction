@@ -1,7 +1,7 @@
-import { numberPaper } from "./numbering.js";
-import type { Paper } from "./paper.js";
-import type { Flow } from "./text.js";
-import { walkPaper, type PaperNode } from "./tree.js";
+import { numberPaper } from "./numbering.ts";
+import type { Paper } from "./paper.ts";
+import type { Flow } from "./text.ts";
+import { walkPaper, type PaperNode } from "./tree.ts";
 
 /** Something the author should fix. It doesn't make the paper invalid, so it never stops a save. */
 export type PaperProblem =

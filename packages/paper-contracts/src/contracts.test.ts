@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPaper, findNode, labelPaper, numberPaper, paperSchema, walkPaper, type Block, type ContentBlock, type Paper, type Section, type Statement } from "./index.js";
+import { checkPaper, findNode, labelPaper, numberPaper, paperSchema, walkPaper, type Block, type ContentBlock, type Paper, type Section, type Statement } from "./index.ts";
 
 const text = (value: string) => ({ type: "text" as const, text: value });
 const paragraph = (id: string, ...content: Extract<ContentBlock, { type: "paragraph" }>["content"]): ContentBlock => ({ id, tags: [], type: "paragraph", content });

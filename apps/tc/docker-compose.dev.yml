@@ -1,0 +1,20 @@
+# For development, on top of docker-compose.yml: runs the code in this folder instead of a built image. `npm start` uses it.
+# The repository is mounted, so an edit in the app or a package shows up by itself. After `npm install`, restart the app.
+services:
+  tc-web:
+    build: !reset null
+    image: node:22-slim
+    init: true
+    user: ${DEV_USER:-1000:1000}
+    working_dir: /repo
+    command: npm run dev -w tc-web
+    environment:
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ../..:/repo
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/5000"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 1s

@@ -1,6 +1,6 @@
 import { inlineSchema, paperSchema, tagsSchema } from "@thecontraction/paper-contracts";
 import { z } from "zod";
-import { folderNameSchema } from "./folders.js";
+import { folderNameSchema } from "./folders.ts";
 
 /** A paper as the library lists it. */
 export const paperListingSchema = z.object({

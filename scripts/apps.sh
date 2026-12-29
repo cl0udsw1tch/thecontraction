@@ -8,12 +8,15 @@ APPS=(paper-editor babel journal tc)
 
 usage() {
   cat <<'TEXT'
-npm start [app...]             start every app, or only these (and what they need)
-npm start -- --build [app...]  the same, with the images of these apps rebuilt from the current code
+npm start [app...]             start every app, or only these (and what they need), from the code in this folder:
+                               edits show up by themselves. After `npm install` or a new migration, run it with --restart
+npm start -- --restart [app...] the same, restarting these apps if they are running
+npm start -- --built [app...]  run the built images instead, as they would be deployed
+npm start -- --build [app...]  the same, after building the images of these apps from the current code
 npm stop [app...]              stop every app, or only these. Nothing stored is deleted
 npm run status                 which apps answer, and where
 
-Apps: paper-editor, babel, journal, tc (the landing page)
+Apps: paper-editor, babel, journal (always from built images), tc (the landing page)
 TEXT
 }
 
@@ -23,10 +26,16 @@ fail() {
 }
 
 compose() {
-  local app=$1
+  local app=$1 files
   shift
   # Journal's compose file is the one in the root
-  if [[ $app == journal ]]; then docker compose "$@"; else docker compose -f "apps/$app/docker-compose.yml" "$@"; fi
+  if [[ $app == journal ]]; then
+    docker compose "$@"
+    return
+  fi
+  files=(-f "apps/$app/docker-compose.yml")
+  $built || files+=(-f "apps/$app/docker-compose.dev.yml")
+  docker compose "${files[@]}" "$@"
 }
 
 address() {
@@ -51,7 +60,7 @@ check_name() {
 status() {
   local app code
   for app in "${APPS[@]}" quant; do
-    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$(address "$app")" || true)
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$(address "$app")" || true)
     case $code in
       000) code="not running" ;;
       2* | 3*) code="up" ;;
@@ -64,10 +73,17 @@ status() {
 command=${1:-}
 shift || true
 build=false
+built=false
+restart=false
+# Containers write to this folder (generated code, .next) as you
+DEV_USER="$(id -u):$(id -g)"
+export DEV_USER
 names=()
 for argument in "$@"; do
   case $argument in
-    --build) build=true ;;
+    --build) build=true built=true ;;
+    --built) built=true ;;
+    --restart) restart=true ;;
     -h | --help) usage && exit ;;
     *) check_name "$argument" && names+=("$argument") ;;
   esac
@@ -79,9 +95,11 @@ case $command in
     named=" ${names[*]} "
     [[ " ${names[*]} " != *" babel "* ]] || names+=(paper-editor)
     [[ " ${names[*]} " != *" journal "* || -f .env ]] || fail "journal needs a .env file in the root: copy .env.example and fill it in."
+    $built || [[ -d node_modules ]] || fail "Run npm install first."
     for app in "${APPS[@]}"; do
       [[ " ${names[*]} " == *" $app "* ]] || continue
       echo "Starting $app"
+      if $restart && [[ $named == *" $app "* ]]; then compose "$app" stop; fi
       # Only what was asked for is rebuilt, not what it needs
       if $build && [[ $named == *" $app "* ]]; then compose "$app" build; fi
       compose "$app" up -d --wait
