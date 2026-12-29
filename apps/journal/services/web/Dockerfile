@@ -17,5 +17,6 @@ FROM base AS dev
 CMD ["npm", "run", "dev"]
 
 FROM base AS prod
-RUN npm run build
+# The build loads lib/env.ts, which needs these to exist. Placeholders for this step only: the real ones are read at startup
+RUN API_URL=http://placeholder.invalid JOURNAL_WEB_PORT=3000 npm run build
 CMD ["npm", "run", "start"]
