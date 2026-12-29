@@ -8,7 +8,7 @@ export const healthResponseSchema = z.object({
   status: checkStatusSchema,
   checks: z.object({
     database: checkStatusSchema,
-    paperRenderer: checkStatusSchema,
+    texEditor: checkStatusSchema,
   }),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;

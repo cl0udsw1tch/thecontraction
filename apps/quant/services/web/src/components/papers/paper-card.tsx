@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Badge } from "@thecontraction/ui/badge";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui/card";
+import { Badge } from "@thecontraction/ui-components/badge";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui-components/card";
 import type { Paper } from "@/lib/api/schemas";
 import { linkKindLabel, paperByline, readerSources } from "@/lib/papers";
 import { TagLink } from "./tag-link";

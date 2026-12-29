@@ -6,7 +6,7 @@ import { RendererClient } from "./modules/render/renderer-client.js";
 
 const config = loadConfig();
 const database = createDatabaseClient(config.databaseUrl);
-const renderer = new RendererClient(config.paperRendererUrl);
+const renderer = new RendererClient(config.texEditorUrl);
 
 const app = createApp(config, { health: new HealthService(database, renderer) });
 const server = app.listen(config.port, () => {

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Client for paper-renderer-api. These schemas are babel's own copy of the documented protocol
- * (see apps/paper-renderer/README.md); babel does not import code from paper-renderer.
+ * Client for tex-editor-api. These schemas are babel's own copy of the documented protocol
+ * (see apps/tex-editor/README.md); babel does not import code from tex-editor.
  */
 const renderResponseSchema = z.object({
   ok: z.boolean(),
@@ -31,7 +31,7 @@ export class RendererClient {
     private readonly timeoutMs = 120_000,
   ) {}
 
-  /** True when paper-renderer-api answers its health endpoint. Never throws. */
+  /** True when tex-editor-api answers its health endpoint. Never throws. */
   async isHealthy(): Promise<boolean> {
     try {
       const response = await fetch(`${this.baseUrl}/health`, { signal: AbortSignal.timeout(2_000) });
@@ -48,7 +48,7 @@ export class RendererClient {
       body: JSON.stringify(request),
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    if (!response.ok) throw new Error(`paper-renderer answered HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`tex-editor answered HTTP ${response.status}`);
     return renderResponseSchema.parse(await response.json());
   }
 }

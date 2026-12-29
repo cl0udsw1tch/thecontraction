@@ -1,9 +1,9 @@
 # babel on the owner's machine: `docker compose up --build` from this folder.
-# paper-renderer is a separate app; its compose file is included so one command starts both.
+# tex-editor is a separate app; its compose file is included so one command starts both.
 name: babel
 
 include:
-  - path: ../paper-renderer/docker-compose.yml
+  - path: ../tex-editor/docker-compose.yml
 
 services:
   babel-postgres:
@@ -31,7 +31,7 @@ services:
       BABEL_API_PORT: "5101"
       BABEL_DATABASE_URL: postgresql://babel:${BABEL_DB_PASSWORD:-babel}@babel-postgres:5432/babel
       BABEL_BLOB_DIR: /data/blobs
-      BABEL_PAPER_RENDERER_URL: http://paper-renderer-api:5110
+      BABEL_TEX_EDITOR_URL: http://tex-editor-api:5110
       BABEL_WEB_ORIGIN: http://localhost:${BABEL_WEB_PORT:-5100}
     ports:
       - "127.0.0.1:${BABEL_API_PORT:-5101}:5101"
@@ -40,7 +40,7 @@ services:
     depends_on:
       babel-postgres:
         condition: service_healthy
-      paper-renderer-api:
+      tex-editor-api:
         condition: service_healthy
     restart: unless-stopped
 

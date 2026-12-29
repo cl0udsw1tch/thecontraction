@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { RangeControls } from "@/components/charts/range-controls";
-import { Badge } from "@thecontraction/ui/badge";
-import { Button } from "@thecontraction/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui/card";
-import { Field } from "@thecontraction/ui/field";
-import { SegmentedControl } from "@thecontraction/ui/segmented-control";
-import { Select } from "@thecontraction/ui/select";
-import { Skeleton } from "@thecontraction/ui/skeleton";
-import { Spinner } from "@thecontraction/ui/spinner";
+import { Badge } from "@thecontraction/ui-components/badge";
+import { Button } from "@thecontraction/ui-components/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui-components/card";
+import { Field } from "@thecontraction/ui-components/field";
+import { SegmentedControl } from "@thecontraction/ui-components/segmented-control";
+import { Select } from "@thecontraction/ui-components/select";
+import { Skeleton } from "@thecontraction/ui-components/skeleton";
+import { Spinner } from "@thecontraction/ui-components/spinner";
 import { analyze, type AnalysisRequest } from "@/lib/api/endpoints";
 import type { Strategy, MarketSource } from "@/lib/api/schemas";
 import { parseOccSymbol } from "@/lib/contracts";

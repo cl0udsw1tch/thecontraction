@@ -5,7 +5,7 @@ import type { AnnotationOptions } from "chartjs-plugin-annotation";
 import { useMemo, useRef, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { baseTimeSeriesOptions, useChartTheme, type ChartTheme } from "@/components/charts/theme";
-import { Skeleton } from "@thecontraction/ui/skeleton";
+import { Skeleton } from "@thecontraction/ui-components/skeleton";
 import type { Analysis } from "@/lib/api/schemas";
 import { toIsoDate, type DateRange, type IsoDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";

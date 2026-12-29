@@ -2,8 +2,8 @@
 
 ## Boundaries
 
-- Babel is independent of the other apps. It shares the repo's npm workspace and `packages/ui` (web only), nothing else.
-- Babel never renders. `babel-api` calls paper-renderer's HTTP API (`POST /renders`) and stores the artifacts that come back. `babel-api/src/modules/render/renderer-client.ts` holds babel's own copy of that protocol; no code is imported from paper-renderer.
+- Babel is independent of the other apps. It shares the repo's npm workspace and `packages/ui-components` (web only), nothing else.
+- Babel never renders. `babel-api` calls tex-editor's HTTP API (`POST /renders`) and stores the artifacts that come back. `babel-api/src/modules/render/renderer-client.ts` holds babel's own copy of that protocol; no code is imported from tex-editor.
 - A project is a set of files. Nothing in the database or the API assumes a document format.
 
 ## babel-api structure
@@ -36,4 +36,4 @@ Planned modules: `health`, `auth`, `folders`, `tags`, `projects`, `files`, `revi
 
 ## babel-web
 
-Next.js app router, `@thecontraction/ui` for components and tokens (`palette-reset.css` removes Tailwind's default palette; use the semantic tokens). Server components call `babel-api` using `BABEL_API_URL`; browser code uses the public API origin. Embedding paper-renderer for previews and the reader view is through its `/embed` iframe (see its README).
+Next.js app router, `@thecontraction/ui-components` for components and tokens (`palette-reset.css` removes Tailwind's default palette; use the semantic tokens). Server components call `babel-api` using `BABEL_API_URL`; browser code uses the public API origin. Embedding tex-editor for previews and the reader view is through its `/embed` iframe (see its README).

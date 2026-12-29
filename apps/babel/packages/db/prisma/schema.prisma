@@ -40,7 +40,7 @@ model Project {
   title      String
   folderId   String?       @db.Uuid
   folder     Folder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
-  /// Which renderer setting to request from paper-renderer.
+  /// Which renderer setting to request from tex-editor.
   renderer   String        @default("default")
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
@@ -138,7 +138,7 @@ enum RenderStatus {
   failed
 }
 
-/// One request to paper-renderer for one revision of a project.
+/// One request to tex-editor for one revision of a project.
 model RenderRun {
   id         String       @id @default(uuid()) @db.Uuid
   projectId  String       @db.Uuid

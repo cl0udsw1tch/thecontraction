@@ -1,6 +1,6 @@
 import { healthResponseSchema, type HealthResponse } from "@thecontraction/babel-contracts";
-import { Badge } from "@thecontraction/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@thecontraction/ui/card";
+import { Badge } from "@thecontraction/ui-components/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@thecontraction/ui-components/card";
 import { connection } from "next/server";
 
 // Server-side address of babel-api (inside compose this is the service name, not localhost).
@@ -45,8 +45,8 @@ export default async function HomePage() {
             <CheckBadge status={health?.checks.database} />
           </div>
           <div className="flex items-center justify-between">
-            <span>paper-renderer</span>
-            <CheckBadge status={health?.checks.paperRenderer} />
+            <span>tex-editor</span>
+            <CheckBadge status={health?.checks.texEditor} />
           </div>
         </CardContent>
       </Card>

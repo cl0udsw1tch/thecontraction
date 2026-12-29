@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { TickerHistoryCard } from "@/components/history/ticker-history-card";
 import { TrackTickerForm } from "@/components/history/track-ticker-form";
 import { PageHeader } from "@/components/layout/page-header";
-import { Card, CardContent } from "@thecontraction/ui/card";
-import { Skeleton } from "@thecontraction/ui/skeleton";
+import { Card, CardContent } from "@thecontraction/ui-components/card";
+import { Skeleton } from "@thecontraction/ui-components/skeleton";
 import { marketSourceListSchema, trackedTickerListSchema, type MarketSource } from "@/lib/api/schemas";
 import { backendFetch } from "@/lib/backend";
 

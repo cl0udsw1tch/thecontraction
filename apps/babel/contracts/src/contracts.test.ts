@@ -5,7 +5,7 @@ describe("contracts", () => {
   it("accepts a health response", () => {
     const parsed = healthResponseSchema.parse({
       status: "ok",
-      checks: { database: "ok", paperRenderer: "ok" },
+      checks: { database: "ok", texEditor: "ok" },
     });
     expect(parsed.status).toBe("ok");
   });

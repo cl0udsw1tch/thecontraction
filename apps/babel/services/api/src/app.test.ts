@@ -22,7 +22,7 @@ describe("GET /api/health", () => {
     const health = {
       check: async () => ({
         status: healthy ? "ok" : "down",
-        checks: { database: healthy ? "ok" : "down", paperRenderer: "ok" },
+        checks: { database: healthy ? "ok" : "down", texEditor: "ok" },
       }),
     } as unknown as HealthService;
     api = await listen(createApp(config, { health }));

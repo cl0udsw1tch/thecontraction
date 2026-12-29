@@ -8,7 +8,7 @@ COPY apps/journal/services/api/package.json apps/journal/services/api/
 COPY apps/journal/services/web/package.json apps/journal/services/web/
 COPY apps/journal/services/render/lambda/package.json apps/journal/services/render/lambda/
 COPY apps/quant/services/web/package.json apps/quant/services/web/
-COPY packages/ui/package.json packages/ui/
+COPY packages/ui-components/package.json packages/ui-components/
 RUN npm ci -w journal-api -w @thecontraction/journal-contracts
 COPY apps/journal/contracts apps/journal/contracts
 COPY apps/journal/services/api apps/journal/services/api

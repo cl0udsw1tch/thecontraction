@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@import "@thecontraction/ui/palette-reset.css";
-@import "@thecontraction/ui/theme.css";
+@import "@thecontraction/ui-components/palette-reset.css";
+@import "@thecontraction/ui-components/theme.css";
 
 /*
- * Colors come from @thecontraction/ui: palette-reset.css removes Tailwind's default palette,
+ * Colors come from @thecontraction/ui-components: palette-reset.css removes Tailwind's default palette,
  * so every color in the app is one of the semantic tokens from theme.css.
  */
 @theme {

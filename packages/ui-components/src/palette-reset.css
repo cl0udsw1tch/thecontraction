@@ -1,0 +1,13 @@
+/*
+ * Optional: removes Tailwind's default color palette, so every color in the app has to come from the
+ * semantic tokens. Import it before theme.css, or it clears the tokens too:
+ *
+ *   @import "tailwindcss";
+ *   @import "@thecontraction/ui-components/palette-reset.css";
+ *   @import "@thecontraction/ui-components/theme.css";
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+}

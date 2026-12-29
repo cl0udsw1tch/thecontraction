@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Field } from "@thecontraction/ui/field";
-import { Input } from "@thecontraction/ui/input";
-import { SegmentedControl } from "@thecontraction/ui/segmented-control";
-import { Select } from "@thecontraction/ui/select";
+import { Field } from "@thecontraction/ui-components/field";
+import { Input } from "@thecontraction/ui-components/input";
+import { SegmentedControl } from "@thecontraction/ui-components/segmented-control";
+import { Select } from "@thecontraction/ui-components/select";
 import { contractListings } from "@/lib/api/endpoints";
 import type { Contract, ContractListing, MarketSource } from "@/lib/api/schemas";
 import { parseOccSymbol } from "@/lib/contracts";

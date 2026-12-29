@@ -10,7 +10,7 @@ FROM node:22-slim AS runtime
 WORKDIR /repo
 COPY --from=manifests /repo ./
 RUN npm ci --workspace=babel-web --include-workspace-root
-COPY packages/ui ./packages/ui
+COPY packages/ui-components ./packages/ui-components
 COPY apps/babel ./apps/babel
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build -w @thecontraction/babel-contracts -w babel-web

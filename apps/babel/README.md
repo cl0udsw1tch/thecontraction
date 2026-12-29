@@ -2,7 +2,7 @@
 
 A place to write, store and read academic work, written as a mixture of TeX and paragraphs. It replaces Overleaf for one user, day to day. Runs locally with docker compose.
 
-Babel stores and edits; it does not render. Rendering is [paper-renderer](../paper-renderer/README.md), a separate app that babel calls over HTTP. Nothing here depends on journal.
+Babel stores and edits; it does not render. Rendering is [tex-editor](../tex-editor/README.md), a separate app that babel calls over HTTP. Nothing here depends on journal.
 
 Status: **scaffold.** The services start and report health; the features below are planned in milestones, not built. The plan is `scratch/plans/2026-12-29-babel.md` (git-ignored, local).
 
@@ -18,7 +18,7 @@ Folders, tags and search; version history; image and file uploads; a reader view
 | `packages/db/` | `@thecontraction/babel-db` | Prisma schema, migrations, client |
 | `packages/blobs/` | `@thecontraction/babel-blobs` | Content-addressed file storage (`BlobStore`; filesystem implementation) |
 | `services/api/` | `babel-api` | Express 5 REST API under `/api` |
-| `services/web/` | `babel-web` | Next.js 16 app using `@thecontraction/ui` |
+| `services/web/` | `babel-web` | Next.js 16 app using `@thecontraction/ui-components` |
 
 Design rules are in [DESIGN.md](DESIGN.md).
 
@@ -35,7 +35,7 @@ docker compose up --build
 | Web | http://localhost:5100 |
 | API health | http://localhost:5101/api/health |
 | Postgres | localhost:5102 (user `babel`, database `babel`) |
-| paper-renderer API / web | http://localhost:5110 / http://localhost:5111 |
+| tex-editor API / web | http://localhost:5110 / http://localhost:5111 |
 
 The API applies pending migrations when it starts. File contents live in the `babel-blobs` volume and the database in `babel-postgres-data`; `docker compose down -v` deletes both.
 
@@ -45,7 +45,7 @@ From the repository root (`npm install` once). Packages build to `dist/`, so bui
 
 ```sh
 npm run build -w @thecontraction/babel-contracts -w @thecontraction/babel-db -w @thecontraction/babel-blobs
-docker compose -f apps/babel/docker-compose.yml up -d babel-postgres paper-renderer-api
+docker compose -f apps/babel/docker-compose.yml up -d babel-postgres tex-editor-api
 export BABEL_DATABASE_URL=postgresql://babel:babel@localhost:5102/babel
 npm run migrate:deploy -w @thecontraction/babel-db
 npm run dev -w babel-api      # :5101

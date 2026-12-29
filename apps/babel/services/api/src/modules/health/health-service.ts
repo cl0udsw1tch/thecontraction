@@ -18,7 +18,7 @@ export class HealthService {
     ]);
     const checks = {
       database: databaseUp ? ("ok" as const) : ("down" as const),
-      paperRenderer: rendererUp ? ("ok" as const) : ("down" as const),
+      texEditor: rendererUp ? ("ok" as const) : ("down" as const),
     };
     return { status: databaseUp && rendererUp ? "ok" : "down", checks };
   }

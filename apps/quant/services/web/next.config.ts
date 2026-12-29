@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@thecontraction/ui"],
+  transpilePackages: ["@thecontraction/ui-components"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

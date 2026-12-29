@@ -1,11 +1,11 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { Field } from "@thecontraction/ui/field";
-import { Input } from "@thecontraction/ui/input";
-import { Select } from "@thecontraction/ui/select";
-import { Switch } from "@thecontraction/ui/switch";
-import { Textarea } from "@thecontraction/ui/textarea";
+import { Field } from "@thecontraction/ui-components/field";
+import { Input } from "@thecontraction/ui-components/input";
+import { Select } from "@thecontraction/ui-components/select";
+import { Switch } from "@thecontraction/ui-components/switch";
+import { Textarea } from "@thecontraction/ui-components/textarea";
 import { cn } from "@/lib/cn";
 import { getAt, type JsonObject, type ParameterField, type ParameterSection } from "@/lib/parameters";
 

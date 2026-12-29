@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@thecontraction/ui/button";
-import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@thecontraction/ui/dialog";
-import { Field } from "@thecontraction/ui/field";
-import { Input } from "@thecontraction/ui/input";
+import { Button } from "@thecontraction/ui-components/button";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@thecontraction/ui-components/dialog";
+import { Field } from "@thecontraction/ui-components/field";
+import { Input } from "@thecontraction/ui-components/input";
 
 export function DialogDemo() {
   const [open, setOpen] = useState(false);
