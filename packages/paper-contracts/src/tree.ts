@@ -1,4 +1,4 @@
-import type { Block, Paper, Section, Statement } from "./paper.js";
+import type { Block, Paper, Section, Statement } from "./paper.ts";
 
 export type SectionLevel = "section" | "subsection" | "subsubsection";
 const LEVELS: readonly SectionLevel[] = ["section", "subsection", "subsubsection"];

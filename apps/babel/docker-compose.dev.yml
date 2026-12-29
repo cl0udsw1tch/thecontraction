@@ -1,0 +1,38 @@
+# For development, on top of docker-compose.yml: runs the code in this folder instead of built images. `npm start` uses it.
+# The repository is mounted, so an edit in the app or a package shows up by itself. After `npm install` or a new migration, restart the app.
+services:
+  babel-api:
+    build: !reset null
+    # Not slim: Prisma's migrations need OpenSSL
+    image: node:22
+    init: true
+    user: ${DEV_USER:-1000:1000}
+    working_dir: /repo
+    command: sh -c "npm run migrate:deploy -w @thecontraction/babel-db && npm run dev -w babel-api"
+    environment:
+      HOME: /tmp
+    volumes:
+      - ../..:/repo
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/5101"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 1s
+
+  babel-web:
+    build: !reset null
+    image: node:22-slim
+    init: true
+    user: ${DEV_USER:-1000:1000}
+    working_dir: /repo
+    command: npm run dev -w babel-web
+    environment:
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ../..:/repo
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/5100"]
+      interval: 30s
+      start_period: 90s
+      start_interval: 1s

@@ -26,7 +26,8 @@ Editing and displaying papers come from `packages/paper-editor-ui` and `packages
 
 ```sh
 cp apps/babel/.env.example apps/babel/.env     # optional: every value has a working default
-npm start babel                                # in the repository root; also starts the paper editor
+npm install                                    # in the repository root, once
+npm start babel                                # also starts the paper editor
 ```
 
 | What | Where |
@@ -40,17 +41,11 @@ The API applies pending migrations when it starts. Folders are in the `babel-pos
 
 ## Develop
 
-From the repository root (`npm install` once). Some packages build to `dist/`, so build them before the services that import them:
+`npm start` runs the code in the repository in Docker: an edit in the app or a package shows up by itself, without building an image or restarting anything. Two changes need `npm start -- --restart babel`: a dependency (after `npm install`) and a database migration.
 
-```sh
-npm run build -w @thecontraction/paper-contracts -w @thecontraction/babel-contracts -w @thecontraction/babel-db
-npm start paper-editor
-docker compose -f apps/babel/docker-compose.yml up -d babel-postgres
-export BABEL_DATABASE_URL=postgresql://babel:babel@localhost:5102/babel
-npm run migrate:deploy -w @thecontraction/babel-db
-npm run dev -w babel-api      # :5101
-npm run dev -w babel-web      # :5100
-```
+`npm start -- --build babel` builds the images and runs those instead, as they would be deployed. `npm start babel` goes back.
+
+Development servers read the contracts and `babel-db` from their source. Type checks and builds read their `dist/`, so after changing one: `npm run build -w @thecontraction/paper-contracts -w @thecontraction/babel-contracts -w @thecontraction/babel-db`.
 
 Tests: `npm test -w <package>`. Those of `babel-api` need Postgres and are skipped unless `BABEL_TEST_DATABASE_URL` points at a migrated database; **they empty it**. Schema changes: edit `packages/db/prisma/schema.prisma`, then `npm run migrate:dev -w @thecontraction/babel-db -- --name <what>`.
 

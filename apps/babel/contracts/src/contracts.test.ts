@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPaperSchema, foldText, searchWords } from "./index.js";
+import { createPaperSchema, foldText, searchWords } from "./index.ts";
 
 describe("search text", () => {
   it("ignores case and accents and keeps every character in its place", () => {

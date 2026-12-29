@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { flowSchema, inlineSchema, nodeIdSchema, type Inline } from "./text.js";
+import { flowSchema, inlineSchema, nodeIdSchema, type Inline } from "./text.ts";
 
 const trimmed = (max: number) =>
   z

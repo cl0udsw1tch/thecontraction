@@ -1,5 +1,5 @@
-import type { Paper } from "./paper.js";
-import { walkPaper } from "./tree.js";
+import type { Paper } from "./paper.ts";
+import { walkPaper } from "./tree.ts";
 
 /**
  * The number of every numbered node, by id: "2.1" for a subsection, "3" for a theorem. Nodes without a number
