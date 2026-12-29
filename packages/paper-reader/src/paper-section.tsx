@@ -1,6 +1,7 @@
 import type { Paper, Section } from "@thecontraction/paper-contracts";
 import { Blocks } from "./block";
 import { nodeProps } from "./node-element";
+import { PaperPage } from "./paper-page";
 import { paperInfo, type ImageUrl, type PaperInfo } from "./paper-info";
 import { Text } from "./text";
 
@@ -18,7 +19,7 @@ export function PaperSection({ paper, index, imageUrl }: PaperSectionProps) {
   const info = paperInfo(paper, imageUrl);
   return (
     <article className="paper">
-      <div className="paper-page">
+      <PaperPage>
         {index === 0 && (
           <>
             {paper.title.length > 0 && (
@@ -31,7 +32,7 @@ export function PaperSection({ paper, index, imageUrl }: PaperSectionProps) {
           </>
         )}
         <SectionView section={section} depth={0} info={info} />
-      </div>
+      </PaperPage>
     </article>
   );
 }

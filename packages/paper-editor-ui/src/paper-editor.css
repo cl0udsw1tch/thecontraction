@@ -4,7 +4,6 @@
 .pe { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; overflow: hidden; background: var(--color-bg); color: var(--color-fg); font-size: 15px; line-height: 1.5; }
 .pe:not([data-measured]) { visibility: hidden; }
 .pe :is(button, input, select, textarea) { min-width: 0; }
-:is(.pe-maths, .pe-equation-field, .pe-outline, .pe-header) .katex-display { margin: 0; }
 .pe-placeholder { color: var(--color-fg-subtle); }
 
 /* Frame */
@@ -137,6 +136,7 @@ div.pe-equation-field { border-color: var(--color-accent); background: var(--col
 .pe-equation-field .pe-source { text-align: center; }
 .pe-picture { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
 .pe-picture > :first-child { flex: none; display: grid; place-items: center; width: 120px; height: 84px; overflow: hidden; border-radius: 6px; background: #fff; color: #555; font-size: 13px; }
+.pe-picture > :first-child:has(.paper-drawing) { background: light-dark(#fff, var(--color-bg)); }
 .pe-picture img { width: 100%; height: 100%; object-fit: contain; }
 .pe-picture p { margin: 0 0 6px; color: var(--color-fg-muted); font-size: 13px; overflow-wrap: anywhere; }
 .pe-picture [role="alert"] { margin: 6px 0 0; color: var(--color-negative); }
@@ -147,10 +147,10 @@ div.pe-equation-field { border-color: var(--color-accent); background: var(--col
 .pe-cells td:focus-within { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 
 /* Preview: paper-reader's page, with what is open marked */
-.pe-preview { border-left: 1px solid var(--color-border); background: var(--color-surface); }
+.pe-preview { border-left: 1px solid var(--color-border); background: var(--color-bg); }
 .pe-preview[data-reading] { border: 0; }
 .pe-preview:not([data-reading]) [data-node-id] { cursor: pointer; border-radius: 3px; }
-.pe-preview [data-open] { background: #e8ebff; box-shadow: 0 0 0 6px #e8ebff; }
+.pe-preview [data-open] { --open: light-dark(#e8ebff, oklch(0.3 0.06 268)); background: var(--open); box-shadow: 0 0 0 6px var(--open); }
 
 @container (max-width: 560px) {
   .pe-boxes > [data-depth="1"] { margin-left: 10px; }

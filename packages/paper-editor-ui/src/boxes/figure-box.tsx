@@ -1,4 +1,5 @@
 import type { ContentBlock } from "@thecontraction/paper-contracts";
+import { pictureClass } from "@thecontraction/paper-reader";
 import { Button } from "@thecontraction/ui-components/button";
 import { useRef, useState } from "react";
 import type { Row } from "../document/rows";
@@ -37,7 +38,7 @@ export function FigureBox({ row, index, node }: { row: Row; index: number; node:
   return (
     <BoxFrame row={row} index={index} settings={width}>
       <div className="pe-picture">
-        <div>{url ? <img src={url} alt="" /> : node.file === null ? "Empty" : "Not found"}</div>
+        <div>{url ? <img src={url} alt="" className={pictureClass(node.file!)} /> : node.file === null ? "Empty" : "Not found"}</div>
         <div>
           {node.file !== null && <p>{node.file}</p>}
           {uploadImage && (
