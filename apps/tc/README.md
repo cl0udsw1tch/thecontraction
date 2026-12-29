@@ -10,7 +10,7 @@ It only links. Every app keeps its own address and runs without this one, and no
 
 ## Run it
 
-From the repository root (`npm install` once): `npm run dev -w tc-web`, then open http://localhost:5000. Or, in this folder, `docker compose up --build`. Neither starts the other apps.
+From the repository root (`npm install` once): `npm run dev -w tc-web`, then open http://localhost:5000. Or in Docker: `npm start tc` for this page, `npm start` for every app it can start.
 
 Tests: `npm test -w tc-web`.
 
