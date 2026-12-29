@@ -7,10 +7,14 @@
     "build": "next build",
     "start": "next start --port 5100",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@thecontraction/babel-contracts": "*",
+    "@thecontraction/paper-contracts": "*",
+    "@thecontraction/paper-editor-ui": "*",
+    "@thecontraction/paper-reader": "*",
     "@thecontraction/ui-components": "*",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -24,6 +28,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3"
   }
 }

@@ -2,7 +2,7 @@
 
 The backend of the paper editor: it stores papers and their images. The editor itself is a package, [`packages/paper-editor-ui`](../../packages/paper-editor-ui/README.md), which any app can use, and [`packages/paper-reader`](../../packages/paper-reader/README.md) displays papers. What a paper is, is defined in [`packages/paper-contracts`](../../packages/paper-contracts/README.md). This app depends on no other app.
 
-Not built yet: PDF and version history. No app uses the API yet, except the editor's development page.
+Not built yet: PDF and version history. [Babel](../babel/README.md) is the app that uses it.
 
 ## Layout
 
@@ -21,7 +21,7 @@ docker compose up --build
 
 API on http://localhost:5110, Postgres on localhost:5112. Papers live in the `paper-editor-postgres-data` volume; `docker compose down -v` deletes them. `npm start paper-editor` in the repository root starts it too. Babel uses the same one, so there is only one set of papers.
 
-To write papers, also run `npm run dev` in `packages/paper-editor-ui` and open http://localhost:5120/papers.html.
+To write papers, use [babel](../babel/README.md).
 
 ## HTTP API
 

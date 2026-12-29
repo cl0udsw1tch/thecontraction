@@ -8,6 +8,9 @@
 **/dist
 **/.next
 **/.aws-sam
+**/.venv
+**/.*_cache
+**/test-results
 **/.env
 **/.env.*
 **/*.pem

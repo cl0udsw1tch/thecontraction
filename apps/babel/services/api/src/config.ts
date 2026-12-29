@@ -3,20 +3,14 @@ import { z } from "zod";
 const configSchema = z.object({
   BABEL_API_PORT: z.coerce.number().int().positive().default(5101),
   BABEL_DATABASE_URL: z.string().min(1),
-  /** Folder where uploaded and saved file contents are stored. */
-  BABEL_BLOB_DIR: z.string().min(1).default("./data/blobs"),
-  /** Base URL of tex-editor-api, without a trailing slash. */
-  BABEL_TEX_EDITOR_URL: z.string().url().default("http://localhost:5110"),
-  /** Origin of babel-web, allowed to call this API from the browser. */
-  BABEL_WEB_ORIGIN: z.string().url().default("http://localhost:5100"),
+  /** Base URL of paper-editor-api, without a trailing slash. */
+  BABEL_PAPER_EDITOR_URL: z.url().default("http://localhost:5110"),
 });
 
 export interface Config {
   port: number;
   databaseUrl: string;
-  blobDir: string;
-  texEditorUrl: string;
-  webOrigin: string;
+  paperEditorUrl: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -24,8 +18,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port: parsed.BABEL_API_PORT,
     databaseUrl: parsed.BABEL_DATABASE_URL,
-    blobDir: parsed.BABEL_BLOB_DIR,
-    texEditorUrl: parsed.BABEL_TEX_EDITOR_URL.replace(/\/$/, ""),
-    webOrigin: parsed.BABEL_WEB_ORIGIN,
+    paperEditorUrl: parsed.BABEL_PAPER_EDITOR_URL.replace(/\/$/, ""),
   };
 }

@@ -19,7 +19,7 @@ A React editor for papers: the document defined by `@thecontraction/paper-contra
    ```
 
 - `initialPaper` must be valid (`paperSchema.parse`) and is read once. Give the editor a new `key` to load another paper.
-- `onChange` gets a valid paper after every change, also while typing, so the app should wait for a pause before saving.
+- `onChange` gets a valid paper after every change, also while typing, so the app should wait for a pause before saving. `Autosave` does that: it saves one version at a time, tries again after a failure, and stops when `save` throws `SaveConflict`.
 - `uploadImage` stores an image and gives back the name to keep in the paper. If it throws, its message is shown. Without it, images can't be chosen.
 
 ## How it is built
@@ -31,6 +31,7 @@ src/text-field/   formatted text with maths and reference boxes in it (ProseMirr
 src/boxes/        the boxes, the menu between them, dragging
 src/outline/      the sidebar
 src/preview/      paper-reader, with a click opening a box
+src/autosave.ts   when to save; how is up to the app
 dev/              a page with a sample paper, and one that saves through paper-editor-api
 ```
 
@@ -46,5 +47,5 @@ From this folder, after `npm run build -w @thecontraction/paper-contracts` in th
 
 - `npm run dev`: the sample paper on http://localhost:5120
 - http://localhost:5120/papers.html: papers kept in [paper-editor-api](../../apps/paper-editor/README.md), which must be running
-- `npm test`: the operations, including random sequences of them, and the development page's saving
+- `npm test`: the operations, including random sequences of them, and `Autosave`
 - `npm run test:browser`: the editor in Chromium, Firefox and WebKit. First `npx playwright install`. Where WebKit's system libraries are missing, run the tests in Playwright's Docker image: `npm run test:webkit:docker`

@@ -27,14 +27,10 @@ services:
     environment:
       BABEL_API_PORT: "5101"
       BABEL_DATABASE_URL: postgresql://babel:${BABEL_DB_PASSWORD:-babel}@babel-postgres:5432/babel
-      BABEL_BLOB_DIR: /data/blobs
-      BABEL_TEX_EDITOR_URL: http://paper-editor-api:5110
-      BABEL_WEB_ORIGIN: http://localhost:${BABEL_WEB_PORT:-5100}
+      BABEL_PAPER_EDITOR_URL: http://paper-editor-api:5110
     networks: [default, paper-editor]
     ports:
       - "127.0.0.1:${BABEL_API_PORT:-5101}:5101"
-    volumes:
-      - babel-blobs:/data/blobs
     depends_on:
       babel-postgres:
         condition: service_healthy
@@ -59,4 +55,3 @@ networks:
 
 volumes:
   babel-postgres-data:
-  babel-blobs:
