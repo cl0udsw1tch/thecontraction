@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-1",
+  "tags": [
+    "analysis"
+  ],
+  "title": [
+    {
+      "type": "text",
+      "text": "Fixed points of contractions"
+    }
+  ],
+  "authors": [
+    "Sample author"
+  ],
+  "blocks": [],
+  "sections": [
+    {
+      "id": "sec-intro",
+      "tags": [],
+      "type": "section",
+      "title": [
+        {
+          "type": "text",
+          "text": "Introduction"
+        }
+      ],
+      "numbered": true,
+      "blocks": [
+        {
+          "id": "b102",
+          "tags": [],
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Many equations can be rewritten as "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "x = T(x)"
+            },
+            {
+              "type": "text",
+              "text": " and solved by iterating "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "T"
+            },
+            {
+              "type": "text",
+              "text": " from any starting point. This works whenever "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "T"
+            },
+            {
+              "type": "text",
+              "text": " is a "
+            },
+            {
+              "type": "text",
+              "text": "contraction",
+              "italic": true
+            },
+            {
+              "type": "text",
+              "text": ", meaning it brings every pair of points closer together. We state the result in "
+            },
+            {
+              "type": "reference",
+              "targetId": "sec-thm"
+            },
+            {
+              "type": "text",
+              "text": " and watch it converge in "
+            },
+            {
+              "type": "reference",
+              "targetId": "fig-cobweb"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "sec-thm",
+      "tags": [],
+      "type": "section",
+      "title": [
+        {
+          "type": "text",
+          "text": "The contraction theorem"
+        }
+      ],
+      "numbered": true,
+      "blocks": [
+        {
+          "id": "def-con",
+          "tags": [],
+          "type": "definition",
+          "name": [],
+          "blocks": [
+            {
+              "id": "def-con-text",
+              "tags": [],
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Let "
+                },
+                {
+                  "type": "inlineMath",
+                  "tex": "(X,d)"
+                },
+                {
+                  "type": "text",
+                  "text": " be a metric space. A map "
+                },
+                {
+                  "type": "inlineMath",
+                  "tex": "T : X \\to X"
+                },
+                {
+                  "type": "text",
+                  "text": " is a "
+                },
+                {
+                  "type": "text",
+                  "text": "contraction",
+                  "italic": true
+                },
+                {
+                  "type": "text",
+                  "text": " if there is a constant "
+                },
+                {
+                  "type": "inlineMath",
+                  "tex": "q \\in [0,1)"
+                },
+                {
+                  "type": "text",
+                  "text": " with "
+                },
+                {
+                  "type": "inlineMath",
+                  "tex": "d(Tx,Ty) \\le q\\,d(x,y)"
+                },
+                {
+                  "type": "text",
+                  "text": " for all "
+                },
+                {
+                  "type": "inlineMath",
+                  "tex": "x,y \\in X"
+                },
+                {
+                  "type": "text",
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec-exist",
+          "tags": [],
+          "type": "section",
+          "title": [
+            {
+              "type": "text",
+              "text": "Existence and uniqueness"
+            }
+          ],
+          "numbered": true,
+          "blocks": [
+            {
+              "id": "thm-banach",
+              "tags": [
+                "key-result"
+              ],
+              "type": "theorem",
+              "name": [
+                {
+                  "type": "text",
+                  "text": "Banach"
+                }
+              ],
+              "blocks": [
+                {
+                  "id": "thm-banach-text",
+                  "tags": [],
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "If "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "X"
+                    },
+                    {
+                      "type": "text",
+                      "text": " is complete and nonempty, a contraction "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "T"
+                    },
+                    {
+                      "type": "text",
+                      "text": " has exactly one fixed point "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "x^*"
+                    },
+                    {
+                      "type": "text",
+                      "text": ", and "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "x_{n+1} = T(x_n)"
+                    },
+                    {
+                      "type": "text",
+                      "text": " converges to it from every "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "x_0 \\in X"
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "b107",
+              "tags": [],
+              "type": "proof",
+              "name": [],
+              "blocks": [
+                {
+                  "id": "b107-text",
+                  "tags": [],
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Each step brings the iterates closer by a factor of "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "q"
+                    },
+                    {
+                      "type": "text",
+                      "text": ", so "
+                    },
+                    {
+                      "type": "displayMath",
+                      "tex": "d(x_{n+1}, x_n) \\le q^n\\, d(x_1, x_0)."
+                    },
+                    {
+                      "type": "text",
+                      "text": "The sequence is therefore Cauchy and has a limit "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "x^*"
+                    },
+                    {
+                      "type": "text",
+                      "text": ". Since "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "T"
+                    },
+                    {
+                      "type": "text",
+                      "text": " is continuous, "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "T(x^*) = x^*"
+                    },
+                    {
+                      "type": "text",
+                      "text": ". If "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "y"
+                    },
+                    {
+                      "type": "text",
+                      "text": " is also fixed, then "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "d(x^*, y) \\le q\\, d(x^*, y)"
+                    },
+                    {
+                      "type": "text",
+                      "text": ", so "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "y = x^*"
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                },
+                {
+                  "id": "b108",
+                  "tags": [],
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Summing over "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "n"
+                    },
+                    {
+                      "type": "text",
+                      "text": " gives an error bound that can be computed before iterating:"
+                    }
+                  ]
+                },
+                {
+                  "id": "eq-bound",
+                  "tags": [],
+                  "type": "equation",
+                  "tex": "d(x_n, x^*) \\le \\frac{q^n}{1-q}\\, d(x_0, x_1)",
+                  "numbered": true
+                }
+              ]
+            },
+            {
+              "id": "cor-power",
+              "tags": [],
+              "type": "corollary",
+              "name": [],
+              "blocks": [
+                {
+                  "id": "cor-power-text",
+                  "tags": [],
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Let "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "X"
+                    },
+                    {
+                      "type": "text",
+                      "text": " be complete and nonempty. If some power "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "T^m"
+                    },
+                    {
+                      "type": "text",
+                      "text": " is a contraction, then "
+                    },
+                    {
+                      "type": "inlineMath",
+                      "tex": "T"
+                    },
+                    {
+                      "type": "text",
+                      "text": " has exactly one fixed point."
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "sections": []
+        }
+      ]
+    },
+    {
+      "id": "sec-ex",
+      "tags": [],
+      "type": "section",
+      "title": [
+        {
+          "type": "text",
+          "text": "An example"
+        }
+      ],
+      "numbered": true,
+      "blocks": [
+        {
+          "id": "b112",
+          "tags": [],
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Take "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "T(x) = \\cos x"
+            },
+            {
+              "type": "text",
+              "text": " on "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "[0,1]"
+            },
+            {
+              "type": "text",
+              "text": ". Since "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "|T'(x)| = |\\sin x| \\le \\sin 1 < 1"
+            },
+            {
+              "type": "text",
+              "text": ", "
+            },
+            {
+              "type": "reference",
+              "targetId": "thm-banach"
+            },
+            {
+              "type": "text",
+              "text": " applies and "
+            },
+            {
+              "type": "reference",
+              "targetId": "eq-bound"
+            },
+            {
+              "type": "text",
+              "text": " holds with "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "q = \\sin 1"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ]
+        },
+        {
+          "id": "fig-cobweb",
+          "tags": [],
+          "type": "figure",
+          "file": "cobweb.svg",
+          "width": 62,
+          "caption": [
+            {
+              "type": "text",
+              "text": "Iterating "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "\\cos x"
+            },
+            {
+              "type": "text",
+              "text": " from "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "x_0 = 1"
+            },
+            {
+              "type": "text",
+              "text": " spirals into the fixed point."
+            }
+          ]
+        },
+        {
+          "id": "tab-it",
+          "tags": [],
+          "type": "table",
+          "caption": [
+            {
+              "type": "text",
+              "text": "The first iterates, with "
+            },
+            {
+              "type": "inlineMath",
+              "tex": "x^* \\approx 0.7391"
+            },
+            {
+              "type": "text",
+              "text": "."
+            }
+          ],
+          "rows": [
+            [
+              [
+                {
+                  "type": "inlineMath",
+                  "tex": "n"
+                }
+              ],
+              [
+                {
+                  "type": "inlineMath",
+                  "tex": "x_n"
+                }
+              ],
+              [
+                {
+                  "type": "inlineMath",
+                  "tex": "|x_n - x^*|"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "type": "text",
+                  "text": "0"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "1.0000"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.2609"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "type": "text",
+                  "text": "1"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.5403"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.1988"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "type": "text",
+                  "text": "2"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.8576"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.1185"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "type": "text",
+                  "text": "3"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.6543"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.0848"
+                }
+              ]
+            ],
+            [
+              [
+                {
+                  "type": "text",
+                  "text": "4"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.7935"
+                }
+              ],
+              [
+                {
+                  "type": "text",
+                  "text": "0.0544"
+                }
+              ]
+            ]
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
