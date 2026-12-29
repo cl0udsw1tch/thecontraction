@@ -3,8 +3,8 @@
 import { Pager } from "@thecontraction/ui-components/pager";
 import { Children, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
-/** Shows one child at a time. Links to anything in a hidden child (`#id`) open that child first. */
-export function SectionPager({ children }: { children: ReactNode }) {
+/** Shows one child at a time. Links to anything in a hidden child (`#id`) open that child first. `contents` names the children in a list beside them. */
+export function SectionPager({ children, contents }: { children: ReactNode; contents?: ReactNode[] }) {
   const pages = Children.toArray(children);
   const root = useRef<HTMLDivElement>(null);
   // `target` is what to scroll to once the page is showing: an element id, or null for the top. A new object each time, so repeating a jump works
@@ -58,7 +58,7 @@ export function SectionPager({ children }: { children: ReactNode }) {
 
   const goTo = (next: number) => setShown({ index: next, target: null, moved: true });
 
-  return (
+  const view = (
     <div ref={root} className="paper-view" onClick={onClick}>
       {pages.map((page, pageIndex) => (
         <div key={pageIndex} data-paper-section={pageIndex} hidden={pageIndex !== index}>
@@ -68,6 +68,19 @@ export function SectionPager({ children }: { children: ReactNode }) {
       {pages.length > 1 && (
         <Pager className="paper-pager" noun="Section" page={index + 1} pageCount={pages.length} onPageChange={(page) => goTo(page - 1)} />
       )}
+    </div>
+  );
+  if (contents === undefined) return view;
+  return (
+    <div className="paper-with-contents">
+      <nav className="paper-contents" aria-label="Contents">
+        {contents.map((name, pageIndex) => (
+          <button key={pageIndex} type="button" aria-current={pageIndex === index || undefined} onClick={() => goTo(pageIndex)}>
+            {name}
+          </button>
+        ))}
+      </nav>
+      {view}
     </div>
   );
 }

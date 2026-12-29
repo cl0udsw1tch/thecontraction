@@ -24,9 +24,9 @@ React components and design tokens shared by every app. Built on Tailwind CSS 4 
 
 ## Components
 
-badge, button, card, dialog, field, input, kbd, label, pager, segmented-control, select, separator,
-skeleton, spinner, stat, switch, table, tag-input, textarea, toast. `dialog` (native `<dialog>`), `pager`,
-`segmented-control`, `switch`, `tag-input` and `toast` are client components; the rest work in server components.
+badge, button, card, dialog, field, input, kbd, label, pager, popover, segmented-control, select, separator,
+skeleton, spinner, stat, switch, table, tag-input, textarea, toast, toggle-pill. `dialog` (native `<dialog>`), `pager`,
+`popover`, `segmented-control`, `switch`, `tag-input`, `toast` and `toggle-pill` are client components; the rest work in server components.
 
 ## Theming
 

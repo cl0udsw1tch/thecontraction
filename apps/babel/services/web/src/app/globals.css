@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@thecontraction/ui-components/palette-reset.css";
 @import "@thecontraction/ui-components/theme.css";
+@import "@thecontraction/paper-reader/paper.css";
+@import "@thecontraction/paper-editor-ui/paper-editor.css";
 
 /* Colors come from @thecontraction/ui-components: palette-reset.css removes Tailwind's default palette, so use its semantic tokens. */
 @theme {
@@ -20,4 +22,12 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent/70;
   }
+}
+
+/* When reading, the page is as wide as a printed one. The editor's preview fills its side */
+.paper-view .paper {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: 26px;
 }

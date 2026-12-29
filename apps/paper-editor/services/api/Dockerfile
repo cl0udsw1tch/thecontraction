@@ -4,7 +4,9 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps ./apps
 COPY packages ./packages
-RUN find apps packages -type f ! -name package.json -delete
+# Empty folders go too: otherwise a new folder in any app would install everything again
+RUN find apps packages ! -type d ! -name package.json -delete
+RUN find apps packages -type d -empty -delete
 
 FROM node:22-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*

@@ -67,5 +67,19 @@
 .paper-source { font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; text-align: left; color: #555; border: 1px dashed #aaa; padding: 8px; margin: 0.8em 0; }
 
 /* Previous / Next is pinned to the bottom of the window, also when a section is short. Its look comes from ui-components */
-.paper-view { display: flex; flex-direction: column; min-height: 100dvh; }
+/* Set --paper-view-height when something is above the paper, such as an app's header */
+.paper-view { display: flex; flex-direction: column; min-width: 0; min-height: var(--paper-view-height, 100dvh); }
 .paper-pager { position: sticky; bottom: 0; margin-top: auto; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+/* The list of sections, beside the page or above it */
+.paper-contents { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+.paper-contents button { flex: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 14px; line-height: 1.4; color: var(--color-fg-muted); }
+.paper-contents button:hover { background: var(--color-surface-2); color: var(--color-fg); }
+.paper-contents button[aria-current] { background: var(--color-surface-3); color: var(--color-fg); }
+.paper-contents-number { margin-right: 0.6em; }
+.paper-contents .katex { font-size: 1em; }
+@media (min-width: 800px) {
+  .paper-with-contents { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+  .paper-contents { position: sticky; top: 0; align-self: start; flex-direction: column; gap: 2px; max-height: 100dvh; padding: 18px 12px; overflow: hidden auto; border-bottom: 0; }
+  .paper-with-contents > .paper-view { border-left: 1px solid var(--color-border); }
+}

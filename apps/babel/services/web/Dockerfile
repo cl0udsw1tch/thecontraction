@@ -4,16 +4,19 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps ./apps
 COPY packages ./packages
-RUN find apps packages -type f ! -name package.json -delete
+# Empty folders go too: otherwise a new folder in any app would install everything again
+RUN find apps packages ! -type d ! -name package.json -delete
+RUN find apps packages -type d -empty -delete
 
 FROM node:22-slim AS runtime
 WORKDIR /repo
 COPY --from=manifests /repo ./
-RUN npm ci --workspace=babel-web --include-workspace-root
-COPY packages/ui-components ./packages/ui-components
-COPY apps/babel ./apps/babel
+RUN npm ci --workspace=babel-web --workspace=@thecontraction/paper-contracts --include-workspace-root
+COPY packages ./packages
+COPY apps/babel/contracts ./apps/babel/contracts
+COPY apps/babel/services/web ./apps/babel/services/web
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build -w @thecontraction/babel-contracts -w babel-web
+RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/babel-contracts -w babel-web
 
 ENV NODE_ENV=production
 EXPOSE 5100

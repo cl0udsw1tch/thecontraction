@@ -1,25 +1,24 @@
 import type { HealthResponse } from "@thecontraction/babel-contracts";
 import type { PrismaClient } from "@thecontraction/babel-db";
-import type { RendererClient } from "../render/renderer-client.js";
+import type { PaperEditorClient } from "../../paper-editor-client.js";
 
 export class HealthService {
   constructor(
     private readonly database: PrismaClient,
-    private readonly renderer: RendererClient,
+    private readonly paperEditor: PaperEditorClient,
   ) {}
 
   async check(): Promise<HealthResponse> {
-    const [databaseUp, rendererUp] = await Promise.all([
+    const [database, paperEditor] = await Promise.all([
       this.database.$queryRaw`SELECT 1`.then(
         () => true,
         () => false,
       ),
-      this.renderer.isHealthy(),
+      this.paperEditor.isHealthy(),
     ]);
-    const checks = {
-      database: databaseUp ? ("ok" as const) : ("down" as const),
-      texEditor: rendererUp ? ("ok" as const) : ("down" as const),
+    return {
+      status: database && paperEditor ? "ok" : "down",
+      checks: { database: database ? "ok" : "down", paperEditor: paperEditor ? "ok" : "down" },
     };
-    return { status: databaseUp && rendererUp ? "ok" : "down", checks };
   }
 }

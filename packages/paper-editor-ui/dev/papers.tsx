@@ -3,8 +3,7 @@ import { Button } from "@thecontraction/ui-components/button";
 import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { toPlainText } from "../src/document/text";
-import { PaperEditor } from "../src/index";
-import { Autosave, type SaveStatus } from "./autosave";
+import { Autosave, PaperEditor, type SaveStatus } from "../src/index";
 import "./main.css";
 import { createPaper, deletePaper, imageUrl, listPapers, openPaper, savePaper, setApps, uploadImage, type PaperListing } from "./papers-api";
 

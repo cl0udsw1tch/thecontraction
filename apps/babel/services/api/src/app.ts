@@ -1,39 +1,37 @@
-import express, { type ErrorRequestHandler } from "express";
-import type { Config } from "./config.js";
+import type { PrismaClient } from "@thecontraction/babel-db";
+import express from "express";
+import { handleError, notFound } from "./errors.js";
+import { foldersEndpoints } from "./modules/folders/folders-endpoints.js";
+import { FoldersRepository } from "./modules/folders/folders-repository.js";
+import { FoldersService } from "./modules/folders/folders-service.js";
 import { healthEndpoints } from "./modules/health/health-endpoints.js";
-import type { HealthService } from "./modules/health/health-service.js";
+import { HealthService } from "./modules/health/health-service.js";
+import { papersEndpoints } from "./modules/papers/papers-endpoints.js";
+import { PapersRepository } from "./modules/papers/papers-repository.js";
+import { PapersService } from "./modules/papers/papers-service.js";
+import { searchEndpoints } from "./modules/search/search-endpoints.js";
+import { SearchRepository } from "./modules/search/search-repository.js";
+import { SearchService } from "./modules/search/search-service.js";
+import type { PaperEditorClient } from "./paper-editor-client.js";
 
-export interface Services {
-  health: HealthService;
-}
-
-export function createApp(config: Config, services: Services) {
+/**
+ * There is no login and, on purpose, no CORS header: browsers reach this API only through babel-web, on its own address.
+ * Every request that changes something needs a content type or method that another web page can't send without CORS.
+ */
+export function createApp(database: PrismaClient, paperEditor: PaperEditorClient) {
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.json({ limit: "10mb" }));
-
-  // babel-web talks to this API from the browser, so allow its origin (credentials come with auth, milestone 1).
-  app.use((request, response, next) => {
-    response.setHeader("Access-Control-Allow-Origin", config.webOrigin);
-    response.setHeader("Access-Control-Allow-Credentials", "true");
-    response.setHeader("Access-Control-Allow-Headers", "content-type");
-    response.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-    response.setHeader("Vary", "Origin");
-    if (request.method === "OPTIONS") {
-      response.status(204).end();
-      return;
-    }
-    next();
+  const folders = new FoldersService(new FoldersRepository(database));
+  app.use(
+    "/api",
+    healthEndpoints(new HealthService(database, paperEditor)),
+    foldersEndpoints(folders),
+    searchEndpoints(new SearchService(paperEditor, new SearchRepository(database))), // before /papers/:id
+    papersEndpoints(new PapersService(paperEditor, new PapersRepository(database), folders), paperEditor),
+  );
+  app.use(() => {
+    throw notFound();
   });
-
-  app.use("/api", healthEndpoints(services.health));
-
-  const handleError: ErrorRequestHandler = (error, _request, response, _next) => {
-    const status = typeof error?.status === "number" ? error.status : 500;
-    if (status >= 500) console.error(error);
-    response.status(status).json({ error: status >= 500 ? "internal_error" : "bad_request" });
-  };
   app.use(handleError);
-
   return app;
 }

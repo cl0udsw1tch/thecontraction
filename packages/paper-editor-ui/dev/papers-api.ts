@@ -1,5 +1,5 @@
 import { paperSchema, type Inline, type Paper } from "@thecontraction/paper-contracts";
-import { SaveConflict } from "./autosave";
+import { SaveConflict } from "../src/index";
 
 export interface PaperListing {
   id: string;

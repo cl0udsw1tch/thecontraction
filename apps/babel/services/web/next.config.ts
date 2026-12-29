@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@thecontraction/ui-components"],
+  transpilePackages: ["@thecontraction/ui-components", "@thecontraction/paper-reader", "@thecontraction/paper-editor-ui"],
   turbopack: {
     rules: {
       "*.css": {
