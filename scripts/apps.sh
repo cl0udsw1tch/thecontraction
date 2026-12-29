@@ -100,6 +100,8 @@ case $command in
       [[ " ${names[*]} " == *" $app "* ]] || continue
       echo "Starting $app"
       if $restart && [[ $named == *" $app "* ]]; then compose "$app" stop; fi
+      # Its images are files in here. Made now, or Docker would make it as root
+      if [[ $app == paper-editor ]]; then mkdir -p apps/paper-editor/data/images; fi
       # Only what was asked for is rebuilt, not what it needs
       if $build && [[ $named == *" $app "* ]]; then compose "$app" build; fi
       compose "$app" up -d --wait

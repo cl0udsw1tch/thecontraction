@@ -25,8 +25,19 @@ services:
       context: ../..
       dockerfile: apps/paper-editor/services/api/Dockerfile
     environment:
+      HOME: /tmp
       PAPER_EDITOR_API_PORT: "5110"
+      # A folder, or s3://bucket (then also set AWS_REGION and give it credentials)
+      PAPER_EDITOR_IMAGES: /images
       PAPER_EDITOR_DATABASE_URL: postgresql://paper_editor:${PAPER_EDITOR_DB_PASSWORD:-paper_editor}@paper-editor-postgres:5432/paper_editor
+    # Images are files in a folder of this machine, written as you. `npm start` makes the folder
+    user: ${DEV_USER:-1000:1000}
+    volumes:
+      - type: bind
+        source: ${PAPER_EDITOR_IMAGES_FOLDER:-./data/images}
+        target: /images
+        bind:
+          create_host_path: false
     # Only this machine: the API has no login
     ports:
       - "127.0.0.1:${PAPER_EDITOR_API_HOST_PORT:-5110}:5110"

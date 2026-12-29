@@ -1,10 +1,11 @@
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { createDatabase } from "./database.js";
+import { createFileStore } from "./file-store.js";
 
 const config = loadConfig();
 const database = createDatabase(config.databaseUrl);
-const server = createApp(database).listen(config.port, () => {
+const server = createApp(database, createFileStore(config.images)).listen(config.port, () => {
   console.log(`paper-editor-api listening on :${config.port}`);
 });
 
