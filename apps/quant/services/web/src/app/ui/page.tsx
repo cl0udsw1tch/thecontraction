@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Badge } from "@thecontraction/ui/badge";
-import { Button } from "@thecontraction/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui/card";
-import { Field } from "@thecontraction/ui/field";
-import { Input } from "@thecontraction/ui/input";
-import { Kbd } from "@thecontraction/ui/kbd";
-import { Select } from "@thecontraction/ui/select";
-import { Separator } from "@thecontraction/ui/separator";
-import { Skeleton } from "@thecontraction/ui/skeleton";
-import { Spinner } from "@thecontraction/ui/spinner";
-import { Stat } from "@thecontraction/ui/stat";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@thecontraction/ui/table";
-import { Textarea } from "@thecontraction/ui/textarea";
+import { Badge } from "@thecontraction/ui-components/badge";
+import { Button } from "@thecontraction/ui-components/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@thecontraction/ui-components/card";
+import { Field } from "@thecontraction/ui-components/field";
+import { Input } from "@thecontraction/ui-components/input";
+import { Kbd } from "@thecontraction/ui-components/kbd";
+import { Select } from "@thecontraction/ui-components/select";
+import { Separator } from "@thecontraction/ui-components/separator";
+import { Skeleton } from "@thecontraction/ui-components/skeleton";
+import { Spinner } from "@thecontraction/ui-components/spinner";
+import { Stat } from "@thecontraction/ui-components/stat";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@thecontraction/ui-components/table";
+import { Textarea } from "@thecontraction/ui-components/textarea";
 import { DialogDemo } from "./dialog-demo";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function ComponentsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">Components</h1>
         <p className="text-fg-muted">
-          The shared UI primitives in <code className="font-mono text-sm text-fg">@thecontraction/ui</code> (<code className="font-mono text-sm text-fg">packages/ui</code>).
+          The shared UI primitives in <code className="font-mono text-sm text-fg">@thecontraction/ui-components</code> (<code className="font-mono text-sm text-fg">packages/ui-components</code>).
         </p>
       </header>
 

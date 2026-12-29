@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@thecontraction/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@thecontraction/ui/card";
+import { Button } from "@thecontraction/ui-components/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@thecontraction/ui-components/card";
 
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (

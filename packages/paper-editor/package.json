@@ -1,0 +1,44 @@
+{
+  "name": "@thecontraction/paper-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React editor for a paper (the tex-editor document format)",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./paper-editor.css": "./src/paper-editor.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "vite dev",
+    "test:browser": "playwright test",
+    "test:webkit:docker": "docker run --rm --network host --ipc host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$(cd ../.. && pwd):/repo:ro\" -w /repo/packages/paper-editor mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test --project=webkit --workers=2 --output=/tmp/results"
+  },
+  "dependencies": {
+    "@thecontraction/paper-ui": "*",
+    "@thecontraction/tex-editor-contracts": "*",
+    "@thecontraction/ui-components": "*",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.0",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-view": "^1.40.0"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^3"
+  }
+}

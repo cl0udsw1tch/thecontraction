@@ -1,5 +1,5 @@
-import { Badge } from "@thecontraction/ui/badge";
-import { Stat } from "@thecontraction/ui/stat";
+import { Badge } from "@thecontraction/ui-components/badge";
+import { Stat } from "@thecontraction/ui-components/stat";
 import type { Analysis, Decision } from "@/lib/api/schemas";
 import { formatDate, formatNumber, formatSigned } from "@/lib/format";
 

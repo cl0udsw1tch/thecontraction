@@ -1,0 +1,61 @@
+# babel on the owner's machine: `docker compose up --build` from this folder.
+# tex-editor is a separate app; its compose file is included so one command starts both.
+name: babel
+
+include:
+  - path: ../tex-editor/docker-compose.yml
+
+services:
+  babel-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: babel
+      POSTGRES_PASSWORD: ${BABEL_DB_PASSWORD:-babel}
+      POSTGRES_DB: babel
+    ports:
+      - "127.0.0.1:${BABEL_DB_PORT:-5102}:5432"
+    volumes:
+      - babel-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U babel -d babel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  babel-api:
+    build:
+      context: ../..
+      dockerfile: apps/babel/services/api/Dockerfile
+    environment:
+      BABEL_API_PORT: "5101"
+      BABEL_DATABASE_URL: postgresql://babel:${BABEL_DB_PASSWORD:-babel}@babel-postgres:5432/babel
+      BABEL_BLOB_DIR: /data/blobs
+      BABEL_TEX_EDITOR_URL: http://tex-editor-api:5110
+      BABEL_WEB_ORIGIN: http://localhost:${BABEL_WEB_PORT:-5100}
+    ports:
+      - "127.0.0.1:${BABEL_API_PORT:-5101}:5101"
+    volumes:
+      - babel-blobs:/data/blobs
+    depends_on:
+      babel-postgres:
+        condition: service_healthy
+      tex-editor-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  babel-web:
+    build:
+      context: ../..
+      dockerfile: apps/babel/services/web/Dockerfile
+    environment:
+      BABEL_API_URL: http://babel-api:5101
+    ports:
+      - "127.0.0.1:${BABEL_WEB_PORT:-5100}:5100"
+    depends_on:
+      - babel-api
+    restart: unless-stopped
+
+volumes:
+  babel-postgres-data:
+  babel-blobs:

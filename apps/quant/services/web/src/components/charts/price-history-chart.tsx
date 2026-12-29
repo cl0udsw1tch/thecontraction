@@ -3,7 +3,7 @@
 import type { ChartDataset, ChartOptions, Point } from "chart.js";
 import { useMemo } from "react";
 import { Line } from "react-chartjs-2";
-import { Skeleton } from "@thecontraction/ui/skeleton";
+import { Skeleton } from "@thecontraction/ui-components/skeleton";
 import type { PriceBar } from "@/lib/api/schemas";
 import { formatNumber } from "@/lib/format";
 import { baseTimeSeriesOptions, useChartTheme } from "./theme";

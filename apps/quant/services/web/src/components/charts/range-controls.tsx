@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@thecontraction/ui/button";
-import { Input } from "@thecontraction/ui/input";
-import { SegmentedControl } from "@thecontraction/ui/segmented-control";
+import { Button } from "@thecontraction/ui-components/button";
+import { Input } from "@thecontraction/ui-components/input";
+import { SegmentedControl } from "@thecontraction/ui-components/segmented-control";
 import { cn } from "@/lib/cn";
 import { addDays, clampRange, dateRangeSchema, daysBetween, rangeEndingAt, type DateRange } from "@/lib/dates";
 

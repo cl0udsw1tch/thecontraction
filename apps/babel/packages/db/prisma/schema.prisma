@@ -1,0 +1,173 @@
+// Babel's database. A project is a set of files; nothing here knows what format the files are in.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Folder {
+  id        String    @id @default(uuid()) @db.Uuid
+  parentId  String?   @db.Uuid
+  parent    Folder?   @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Folder[]  @relation("FolderTree")
+  name      String
+  createdAt DateTime  @default(now())
+  projects  Project[]
+
+  @@unique([parentId, name])
+}
+
+model Tag {
+  id       String       @id @default(uuid()) @db.Uuid
+  name     String       @unique
+  projects ProjectTag[]
+}
+
+model Project {
+  id         String        @id @default(uuid()) @db.Uuid
+  title      String
+  folderId   String?       @db.Uuid
+  folder     Folder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  /// Which renderer setting to request from tex-editor.
+  renderer   String        @default("default")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  archivedAt DateTime?
+  tags       ProjectTag[]
+  files      ProjectFile[]
+  revisions  Revision[]
+  renderRuns RenderRun[]
+  fileIndex  FileIndex[]
+
+  @@index([folderId])
+}
+
+model ProjectTag {
+  projectId String  @db.Uuid
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tagId     String  @db.Uuid
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+}
+
+/// Content-addressed and immutable. The bytes live in the BlobStore under the same hash.
+model Blob {
+  sha256    String          @id
+  size      Int
+  createdAt DateTime        @default(now())
+  files     ProjectFile[]
+  entries   RevisionEntry[]
+  artifacts Artifact[]
+}
+
+/// The working tree: one row per file, so editing a file swaps its blob.
+model ProjectFile {
+  projectId  String  @db.Uuid
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path       String
+  blobSha256 String
+  blob       Blob    @relation(fields: [blobSha256], references: [sha256])
+  mime       String
+  isText     Boolean
+
+  @@id([projectId, path])
+}
+
+enum RevisionKind {
+  auto
+  manual
+}
+
+/// A snapshot of a project's files, stored as a manifest of blob hashes.
+model Revision {
+  id        String          @id @default(uuid()) @db.Uuid
+  projectId String          @db.Uuid
+  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentId  String?         @db.Uuid
+  parent    Revision?       @relation("RevisionChain", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Revision[]      @relation("RevisionChain")
+  kind      RevisionKind
+  label     String?
+  createdAt DateTime        @default(now())
+  entries   RevisionEntry[]
+  renderRuns RenderRun[]
+
+  @@index([projectId, createdAt])
+}
+
+model RevisionEntry {
+  revisionId String   @db.Uuid
+  revision   Revision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  path       String
+  blobSha256 String
+  blob       Blob     @relation(fields: [blobSha256], references: [sha256])
+  mime       String
+  isText     Boolean
+
+  @@id([revisionId, path])
+}
+
+/// Full-text search over a project's text files. `search` is maintained by the application when a text file is saved.
+model FileIndex {
+  projectId String                   @db.Uuid
+  project   Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  search    Unsupported("tsvector")?
+
+  @@id([projectId, path])
+  @@index([search], type: Gin, map: "FileIndex_search_idx")
+}
+
+enum RenderStatus {
+  queued
+  running
+  succeeded
+  failed
+}
+
+/// One request to tex-editor for one revision of a project.
+model RenderRun {
+  id         String       @id @default(uuid()) @db.Uuid
+  projectId  String       @db.Uuid
+  project    Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  revisionId String       @db.Uuid
+  revision   Revision     @relation(fields: [revisionId], references: [id])
+  status     RenderStatus @default(queued)
+  log        String?
+  error      String?
+  createdAt  DateTime     @default(now())
+  finishedAt DateTime?
+  artifacts  Artifact[]
+
+  @@index([projectId, createdAt])
+}
+
+enum ArtifactKind {
+  pdf
+  html
+  log
+}
+
+model Artifact {
+  id         String       @id @default(uuid()) @db.Uuid
+  runId      String       @db.Uuid
+  run        RenderRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  kind       ArtifactKind
+  name       String
+  mime       String
+  blobSha256 String
+  blob       Blob         @relation(fields: [blobSha256], references: [sha256])
+}

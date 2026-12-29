@@ -1,0 +1,31 @@
+/*
+ * Design tokens for @thecontraction/ui-components. Import after Tailwind in an app's global CSS:
+ *
+ *   @import "tailwindcss";
+ *   @import "@thecontraction/ui-components/theme.css";
+ *
+ * Components only use these semantic colors, so retheme here (or override a token in the app), not in components.
+ */
+
+/* Generate the classes the components use. */
+@source "./components";
+
+@theme {
+  --color-bg: oklch(0.13 0.004 270);
+  --color-surface: oklch(0.165 0.005 270);
+  --color-surface-2: oklch(0.2 0.006 270);
+  --color-surface-3: oklch(0.24 0.007 270);
+  --color-border: oklch(0.26 0.007 270);
+  --color-border-strong: oklch(0.34 0.008 270);
+
+  --color-fg: oklch(0.95 0.003 270);
+  --color-fg-muted: oklch(0.72 0.008 270);
+  --color-fg-subtle: oklch(0.55 0.01 270);
+
+  --color-accent: oklch(0.74 0.14 268);
+  --color-accent-fg: oklch(0.16 0.03 268);
+
+  --color-positive: oklch(0.78 0.16 158);
+  --color-negative: oklch(0.7 0.19 22);
+  --color-warning: oklch(0.82 0.15 80);
+}

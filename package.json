@@ -7,7 +7,17 @@
     "apps/journal/services/web",
     "apps/journal/services/render/lambda",
     "apps/quant/services/web",
-    "packages/ui"
+    "apps/babel/contracts",
+    "apps/babel/packages/db",
+    "apps/babel/packages/blobs",
+    "apps/babel/services/api",
+    "apps/babel/services/web",
+    "apps/tex-editor/contracts",
+    "apps/tex-editor/services/api",
+    "apps/tex-editor/services/web",
+    "packages/ui-components",
+    "packages/paper-ui",
+    "packages/paper-editor"
   ],
   "scripts": {
     "contracts:generate": "npm run contracts:export-openapi -w journal-api && npm run generate:api -w journal-web && npm run generate:api:types -w journal-web",
