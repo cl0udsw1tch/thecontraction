@@ -10,7 +10,7 @@ const folders: Folder[] = [
   { id: "p", name: "Probability", parentId: null },
   { id: "a", name: "Analysis", parentId: null },
 ];
-const paper = (id: string, folderId: string | null, tags: string[] = []): PaperListing => ({ id, folderId, tags, title: [], authors: [], inJournal: false, createdAt: "", updatedAt: "" });
+const paper = (id: string, folderId: string | null, tags: string[] = []): PaperListing => ({ id, folderId, tags, title: [], authors: [], createdAt: "", updatedAt: "" });
 const ids = (papers: PaperListing[]) => papers.map(({ id }) => id);
 
 it("lists folders with the ones inside them", () => {

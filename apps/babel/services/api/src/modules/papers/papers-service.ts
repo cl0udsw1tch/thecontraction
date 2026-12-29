@@ -4,9 +4,8 @@ import type { PaperEditorClient } from "../../paper-editor-client.js";
 import type { FoldersService } from "../folders/folders-service.js";
 import type { PapersRepository } from "./papers-repository.js";
 
-/** The names under which a paper lists the apps that show it. */
+/** The name under which a paper lists babel among the apps that show it. */
 export const BABEL = "babel";
-const JOURNAL = "journal";
 
 export class PapersService {
   constructor(
@@ -17,19 +16,18 @@ export class PapersService {
 
   async list(): Promise<PaperListing[]> {
     const [papers, folders] = await Promise.all([this.paperEditor.list(BABEL), this.papers.folders()]);
-    return papers.map(({ id, title, authors, tags, apps, createdAt, updatedAt }) => ({
+    return papers.map(({ id, title, authors, tags, createdAt, updatedAt }) => ({
       id,
       title,
       authors,
       tags,
       folderId: folders.get(id) ?? null,
-      inJournal: apps.includes(JOURNAL),
       createdAt,
       updatedAt,
     }));
   }
 
-  async create({ title, authors, tags, folder, inJournal }: CreatePaper): Promise<{ id: string }> {
+  async create({ title, authors, tags, folder }: CreatePaper): Promise<{ id: string }> {
     // The folder comes first, so that a wrong one leaves no paper behind
     let folderId: string | null = null;
     if (folder && "name" in folder) folderId = (await this.folders.findOrCreateAtTop(folder.name)).id;
@@ -37,18 +35,15 @@ export class PapersService {
       await this.folders.mustExist(folder.id);
       folderId = folder.id;
     }
-    const id = await this.paperEditor.create(inJournal ? [BABEL, JOURNAL] : [BABEL], newPaper(title, authors, tags));
+    const id = await this.paperEditor.create([BABEL], newPaper(title, authors, tags));
     if (folderId !== null) await this.papers.setFolder(id, folderId);
     return { id };
   }
 
-  async change(id: string, { folderId, inJournal }: ChangePaper): Promise<void> {
-    if (folderId) await this.folders.mustExist(folderId);
-    const { apps } = await this.paperEditor.get(id);
-    if (inJournal !== undefined && inJournal !== apps.includes(JOURNAL)) {
-      await this.paperEditor.setApps(id, inJournal ? [...apps, JOURNAL] : apps.filter((app) => app !== JOURNAL));
-    }
-    if (folderId !== undefined) await this.papers.setFolder(id, folderId);
+  async change(id: string, { folderId }: ChangePaper): Promise<void> {
+    if (folderId !== null) await this.folders.mustExist(folderId);
+    await this.paperEditor.get(id); // answers 404 when there is no such paper
+    await this.papers.setFolder(id, folderId);
   }
 
   async delete(id: string): Promise<void> {

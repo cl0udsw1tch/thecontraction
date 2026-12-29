@@ -44,10 +44,6 @@ function fakePaperEditor() {
     paper.paper = request.body.paper;
     response.json({ revision: ++paper.revision });
   });
-  app.patch("/papers/:id", (request, response) => {
-    stored.get(request.params.id)!.apps = request.body.apps;
-    response.json(request.body);
-  });
   app.delete("/papers/:id", (request, response) => {
     stored.delete(request.params.id);
     response.status(204).end();
@@ -85,7 +81,7 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
     return { status: response.status, body: text === "" ? null : JSON.parse(text) };
   };
   const newPaper = async (change: object = {}): Promise<string> => {
-    const { status, body } = await call("POST", "/papers", { title: "Fixed points", authors: ["A. Author"], tags: ["draft"], folder: null, inJournal: false, ...change });
+    const { status, body } = await call("POST", "/papers", { title: "Fixed points", authors: ["A. Author"], tags: ["draft"], folder: null, ...change });
     expect(status).toBe(201);
     return body.id;
   };
@@ -98,31 +94,28 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
   });
 
   it("creates a paper in a new or existing folder, and lists only papers marked for babel", async () => {
-    await newPaper({ folder: { name: "Analysis" }, inJournal: true });
+    await newPaper({ folder: { name: "Analysis" } });
     await newPaper({ title: "", folder: { name: "Analysis" } });
-    stored.set("other", { ...[...stored.values()][0]!, id: crypto.randomUUID(), apps: ["journal"] });
+    stored.set("other", { ...[...stored.values()][0]!, id: crypto.randomUUID(), apps: ["another"] });
     const { folders } = (await call("GET", "/folders")).body;
     expect(folders).toMatchObject([{ name: "Analysis", parentId: null }]);
     expect(await papers()).toMatchObject([
-      { title: [{ type: "text", text: "Fixed points" }], tags: ["draft"], folderId: folders[0].id, inJournal: true },
-      { title: [], folderId: folders[0].id, inJournal: false },
+      { title: [{ type: "text", text: "Fixed points" }], tags: ["draft"], folderId: folders[0].id },
+      { title: [], folderId: folders[0].id },
     ]);
   });
 
   it("creates nothing in a folder that doesn't exist", async () => {
-    const answer = await call("POST", "/papers", { title: "", authors: [], tags: [], folder: { id: crypto.randomUUID() }, inJournal: false });
+    const answer = await call("POST", "/papers", { title: "", authors: [], tags: [], folder: { id: crypto.randomUUID() } });
     expect(answer).toEqual({ status: 404, body: { error: "folder_not_found" } });
     expect(stored.size).toBe(0);
   });
 
-  it("moves a paper, shows it in journal and deletes it", async () => {
+  it("moves a paper and deletes it", async () => {
     const id = await newPaper();
     const folderId = await newFolder("Analysis");
-    stored.get(id)!.apps.push("another");
-    expect((await call("PATCH", `/papers/${id}`, { folderId, inJournal: true })).status).toBe(204);
-    expect(await papers()).toMatchObject([{ folderId, inJournal: true }]);
-    await call("PATCH", `/papers/${id}`, { inJournal: false });
-    expect(stored.get(id)!.apps).toEqual(["babel", "another"]);
+    expect((await call("PATCH", `/papers/${id}`, { folderId })).status).toBe(204);
+    expect(await papers()).toMatchObject([{ folderId }]);
     await call("PATCH", `/papers/${id}`, { folderId: null });
     expect(await papers()).toMatchObject([{ folderId: null }]);
     expect((await call("DELETE", `/papers/${id}`)).status).toBe(204);

@@ -3,13 +3,13 @@
 A place to write, keep and read academic papers, day to day, for one person. It replaces Overleaf. Runs locally with Docker.
 
 - **Library**: papers in folders, filtered by tags (papers that have all the selected ones), with a search in titles, authors, tags and text.
-- **New paper**: title, authors, folder, tags and whether journal shows it, then straight to writing.
+- **New paper**: title, authors, folder and tags, then straight to writing.
 - **Reading**: one section at a time, with the contents beside it.
 - **Editing**: the paper editor. It saves about a second after you stop typing.
 
 The papers and their images are kept by the [paper editor](../paper-editor/README.md), a separate app babel calls over HTTP. Babel shows those marked for it, and adds the folders and the search.
 
-Not built yet: version history, PDF, import from Overleaf. "Show in journal" is stored, but journal doesn't show papers yet. There is no login, so babel must stay on this machine until it has one.
+Not built yet: version history, PDF, import from Overleaf. There is no login, so babel must stay on this machine until it has one.
 
 ## Layout
 

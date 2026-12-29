@@ -14,7 +14,7 @@ describe("search text", () => {
 });
 
 it("accepts a new paper without a title, and refuses what the paper format would", () => {
-  const paper = { title: " ", authors: [], tags: ["draft"], folder: { name: " Notes " }, inJournal: false };
+  const paper = { title: " ", authors: [], tags: ["draft"], folder: { name: " Notes " } };
   expect(createPaperSchema.parse(paper)).toMatchObject({ title: "", folder: { name: "Notes" } });
   expect(createPaperSchema.safeParse({ ...paper, tags: ["a", "a"] }).success).toBe(false);
   expect(createPaperSchema.safeParse({ ...paper, title: "a\nb" }).success).toBe(false);

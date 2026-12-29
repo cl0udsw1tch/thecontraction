@@ -3,7 +3,7 @@
 ## Boundaries
 
 - Papers and images belong to the paper editor's API. Babel keeps only paper ids, with what it adds: folders and a search index. Titles, authors and tags are always read from there, so there is no second copy to keep in step.
-- Babel shows the papers whose `apps` include `babel`, and marks the ones it makes. "Show in journal" adds `journal`; babel calls nothing in journal.
+- Babel shows the papers whose `apps` include `babel`, and marks the ones it makes. It has no connection to journal, which is a separate app.
 - `babel-api/src/paper-editor-client.ts` holds babel's own copy of the paper editor's HTTP protocol. Shared code comes only from packages: `paper-contracts` (the format), `paper-reader`, `paper-editor-ui`, `ui-components`.
 
 ## Requests
