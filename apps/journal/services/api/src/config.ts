@@ -1,3 +1,4 @@
+import { readAccessSettings, type AccessSettings } from "@thecontraction/auth/api";
 import { z } from "zod";
 
 const configSchema = z.object({
@@ -7,8 +8,6 @@ const configSchema = z.object({
   JOURNAL_PAPER_EDITOR_URL: z.url().default("http://localhost:5110"),
   /** Where PDFs are kept: a folder, or `s3://bucket`. */
   JOURNAL_FILES: z.string().min(1),
-  /** "false" only where the site is opened without https, such as on this machine. */
-  JOURNAL_SECURE_COOKIE: z.enum(["true", "false"]).default("true"),
 });
 
 export interface Config {
@@ -16,7 +15,8 @@ export interface Config {
   databaseUrl: string;
   paperEditorUrl: string;
   files: string;
-  secureCookie: boolean;
+  /** Null when logging in isn't set up. */
+  access: AccessSettings | null;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -26,6 +26,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: parsed.JOURNAL_DATABASE_URL,
     paperEditorUrl: parsed.JOURNAL_PAPER_EDITOR_URL.replace(/\/$/, ""),
     files: parsed.JOURNAL_FILES,
-    secureCookie: parsed.JOURNAL_SECURE_COOKIE === "true",
+    access: readAccessSettings("JOURNAL", "JOURNAL_OWNER_ID", env),
   };
 }

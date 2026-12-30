@@ -8,7 +8,6 @@
     "dev": "prisma generate && tsx watch --conditions=development src/main.ts",
     "build": "prisma generate && tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "set-password": "tsx --conditions=development src/set-password.ts",
     "typecheck": "prisma generate && tsc --noEmit -p tsconfig.json",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
@@ -17,6 +16,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@thecontraction/auth": "*",
     "@thecontraction/file-store": "*",
     "@thecontraction/journal-contracts": "*",
     "@thecontraction/paper-contracts": "*",

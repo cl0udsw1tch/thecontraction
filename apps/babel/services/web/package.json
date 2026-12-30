@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@auth0/nextjs-auth0": "^4.35.0",
+    "@thecontraction/auth": "*",
     "@thecontraction/babel-contracts": "*",
     "@thecontraction/paper-contracts": "*",
     "@thecontraction/paper-editor-ui": "*",

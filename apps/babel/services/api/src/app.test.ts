@@ -1,3 +1,4 @@
+import type { IdentifyCaller } from "@thecontraction/auth/api";
 import { createDatabaseClient, type PrismaClient } from "@thecontraction/babel-db";
 import { paperSchema, type Paper } from "@thecontraction/paper-contracts";
 import express from "express";
@@ -9,6 +10,10 @@ import { PaperEditorClient } from "./paper-editor-client.js";
 
 // Needs a migrated Postgres, and empties it: BABEL_TEST_DATABASE_URL=postgresql://... npm test -w babel-api
 const databaseUrl = process.env.BABEL_TEST_DATABASE_URL;
+
+/** Stands in for the check of the access token, which packages/auth tests. */
+const identify: IdentifyCaller = async (authorization) => (authorization === "Bearer user" ? "allowed" : authorization === "Bearer other" ? "stranger" : "nobody");
+const AS_USER = { authorization: "Bearer user" };
 
 const listen = (app: express.Express) =>
   new Promise<{ server: Server; url: string }>((resolve) => {
@@ -61,7 +66,7 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
   beforeAll(async () => {
     database = createDatabaseClient(databaseUrl!);
     editor = await listen(fakePaperEditor());
-    api = await listen(createApp(database, new PaperEditorClient(editor.url)));
+    api = await listen(createApp(database, new PaperEditorClient(editor.url), identify));
   });
   afterAll(async () => {
     api.server.close();
@@ -75,8 +80,8 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
     await database.$executeRaw`TRUNCATE "Folder" CASCADE`;
   });
 
-  const call = async (method: string, path: string, body?: unknown) => {
-    const response = await fetch(`${api.url}/api${path}`, { method, ...(body !== undefined && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
+  const call = async (method: string, path: string, body?: unknown, as = "user") => {
+    const response = await fetch(`${api.url}/api${path}`, { method, headers: { authorization: `Bearer ${as}`, ...(body !== undefined && { "content-type": "application/json" }) }, ...(body !== undefined && { body: JSON.stringify(body) }) });
     const text = await response.text();
     return { status: response.status, body: text === "" ? null : JSON.parse(text) };
   };
@@ -88,6 +93,15 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
   const newFolder = async (name: string, parentId: string | null = null): Promise<string> => (await call("POST", "/folders", { name, parentId })).body.id;
   const papers = async () => (await call("GET", "/papers")).body.papers;
   const search = async (q: string) => (await call("GET", `/papers/search?${new URLSearchParams({ q })}`)).body.results;
+
+  it("is closed to everybody who isn't on the list", async () => {
+    const id = await newPaper();
+    const attempts: [string, string, unknown?][] = [["GET", "/papers"], ["POST", "/papers", {}], ["GET", "/papers/search?q=a"], ["GET", `/papers/${id}`], ["PUT", `/papers/${id}`, {}], ["PATCH", `/papers/${id}`, {}], ["DELETE", `/papers/${id}`], ["GET", `/papers/${id}/images/a.png`], ["POST", `/papers/${id}/images?name=a.png`, {}], ["GET", "/folders"], ["POST", "/folders", {}], ["GET", "/no-such-thing"]];
+    for (const [as, status] of [["made-up", 401], ["other", 403]] as const) {
+      for (const [method, path, body] of attempts) expect([method, path, (await call(method, path, body, as)).status]).toEqual([method, path, status]);
+    }
+    expect((await call("GET", "/health", undefined, "")).status).toBe(200);
+  });
 
   it("reports health", async () => {
     expect(await call("GET", "/health")).toEqual({ status: 200, body: { status: "ok", checks: { database: "ok", paperEditor: "ok" } } });
@@ -177,9 +191,9 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
     const id = await newPaper();
     const { paper } = (await call("GET", `/papers/${id}`)).body;
     expect(await call("PUT", `/papers/${id}`, { revision: 9, paper })).toEqual({ status: 409, body: { error: "revision_conflict", revision: 1 } });
-    const upload = await fetch(`${api.url}/api/papers/${id}/images?name=a%26b.png`, { method: "POST", headers: { "content-type": "image/png" }, body: new Uint8Array(5) });
+    const upload = await fetch(`${api.url}/api/papers/${id}/images?name=a%26b.png`, { method: "POST", headers: { ...AS_USER, "content-type": "image/png" }, body: new Uint8Array(5) });
     expect(await upload.json()).toEqual({ file: "a&b.png:5" });
-    const image = await fetch(`${api.url}/api/papers/${id}/images/a.png`);
+    const image = await fetch(`${api.url}/api/papers/${id}/images/a.png`, { headers: AS_USER });
     expect(image.headers.get("content-type")).toBe("image/png");
     expect(image.headers.get("content-security-policy")).toBe("sandbox");
     expect((await image.arrayBuffer()).byteLength).toBe(3);
@@ -190,10 +204,10 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
     expect((await call("GET", "/nope")).status).toBe(404);
     expect((await call("POST", "/folders", { name: " ", parentId: null })).status).toBe(400);
     // What another web page could send without being asked first
-    const simple = await fetch(`${api.url}/api/folders`, { method: "POST", body: JSON.stringify({ name: "x", parentId: null }) });
+    const simple = await fetch(`${api.url}/api/folders`, { method: "POST", headers: AS_USER, body: JSON.stringify({ name: "x", parentId: null }) });
     expect(simple.status).toBe(400);
-    const down = await listen(createApp(database, new PaperEditorClient("http://127.0.0.1:1")));
-    const answer = await fetch(`${down.url}/api/papers`);
+    const down = await listen(createApp(database, new PaperEditorClient("http://127.0.0.1:1"), identify));
+    const answer = await fetch(`${down.url}/api/papers`, { headers: AS_USER });
     expect([answer.status, await answer.json()]).toEqual([502, { error: "paper_editor_unavailable" }]);
     expect((await fetch(`${down.url}/api/health`)).status).toBe(503);
     down.server.close();

@@ -28,6 +28,10 @@ services:
       BABEL_API_PORT: "5101"
       BABEL_DATABASE_URL: postgresql://babel:${BABEL_DB_PASSWORD:-babel}@babel-postgres:5432/babel
       BABEL_PAPER_EDITOR_URL: http://paper-editor-api:5110
+      # Logging in: see packages/auth. Without these it runs, and nobody can log in
+      BABEL_AUTH0_DOMAIN: ${BABEL_AUTH0_DOMAIN:-}
+      BABEL_AUTH0_AUDIENCE: ${BABEL_AUTH0_AUDIENCE:-https://babel.thecontraction}
+      BABEL_USER_IDS: ${BABEL_USER_IDS:-}
     networks: [default, paper-editor]
     ports:
       - "127.0.0.1:${BABEL_API_PORT:-5101}:5101"
@@ -42,6 +46,13 @@ services:
       dockerfile: apps/babel/services/web/Dockerfile
     environment:
       BABEL_API_URL: http://babel-api:5101
+      # The address in the browser
+      BABEL_WEB_URL: ${BABEL_WEB_URL:-http://localhost:${BABEL_WEB_PORT:-5100}}
+      BABEL_AUTH0_DOMAIN: ${BABEL_AUTH0_DOMAIN:-}
+      BABEL_AUTH0_AUDIENCE: ${BABEL_AUTH0_AUDIENCE:-https://babel.thecontraction}
+      BABEL_AUTH0_CLIENT_ID: ${BABEL_AUTH0_CLIENT_ID:-}
+      BABEL_AUTH0_CLIENT_SECRET: ${BABEL_AUTH0_CLIENT_SECRET:-}
+      BABEL_SESSION_SECRET: ${BABEL_SESSION_SECRET:-}
     ports:
       - "127.0.0.1:${BABEL_WEB_PORT:-5100}:5100"
     depends_on:

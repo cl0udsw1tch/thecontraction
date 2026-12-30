@@ -9,7 +9,9 @@ A place to write, keep and read academic papers, day to day, for one person. It 
 
 The papers and their images are kept by the [paper editor](../paper-editor/README.md), a separate app babel calls over HTTP. Babel shows those marked for it, and adds the folders and the search.
 
-Not built yet: version history, PDF, import from Overleaf. There is no login, so babel must stay on this machine until it has one.
+Not built yet: version history, PDF, import from Overleaf. 
+
+Babel is only for the users listed in `BABEL_USER_IDS`, who log in with Auth0. Copy `.env.example` to `.env` and fill in the Auth0 settings ([packages/auth](../../packages/auth/README.md) says what to set up in Auth0), then run `npm start -- --restart babel`. Without them nobody gets in. The login is shared with journal.
 
 ## Layout
 

@@ -24,9 +24,8 @@ Editing and displaying articles come from `packages/paper-editor-ui` and `packag
 ## Run it
 
 ```sh
-npm install                          # in the repository root, once
-npm start journal                    # also starts the paper API
-npm run set-password -w journal-api  # once: the password you log in with
+npm install        # in the repository root, once
+npm start journal  # also starts the paper API
 ```
 
 | What | Where |
@@ -36,13 +35,15 @@ npm run set-password -w journal-api  # once: the password you log in with
 | Postgres | localhost:4002 (user `journal`, database `journal`) |
 | Paper API | http://localhost:5110 |
 
-The API applies pending migrations when it starts. Its data is in the `journal-postgres-data` volume, and PDFs are in `data/files`. Setting the password again logs out everywhere.
+The API applies pending migrations when it starts. Its data is in the `journal-postgres-data` volume, and PDFs are in `data/files`.
+
+To log in, copy `.env.example` to `.env` and fill in the Auth0 settings ([packages/auth](../../packages/auth/README.md) says what to set up in Auth0), then run `npm start -- --restart journal`. Without them journal runs for readers only. The login is shared with babel.
 
 ## Develop
 
-`npm start` runs the code in the repository in Docker: an edit in the app or a package shows up by itself. Two changes need `npm start -- --restart journal`: a dependency (after `npm install`) and a database migration.
+`npm start` runs the code in the repository in Docker: an edit in the app or a package shows up by itself. Three changes need `npm start -- --restart journal`: a dependency (after `npm install`), a database migration and `.env`.
 
-Development servers read the packages from their source. Type checks and builds read their `dist/`, so after changing one: `npm run build -w @thecontraction/paper-contracts -w @thecontraction/file-store -w @thecontraction/journal-contracts`.
+Development servers read the packages from their source. Type checks and builds read their `dist/`, so after changing one: `npm run build -w @thecontraction/paper-contracts -w @thecontraction/auth -w @thecontraction/file-store -w @thecontraction/journal-contracts`.
 
 Tests: `npm test -w <package>`. Those of `journal-api` need Postgres and are skipped unless `JOURNAL_TEST_DATABASE_URL` points at a migrated database; **they empty it**. Schema changes: edit `services/api/prisma/schema.prisma`, then `npm run migrate:dev -w journal-api -- --name <what>`.
 

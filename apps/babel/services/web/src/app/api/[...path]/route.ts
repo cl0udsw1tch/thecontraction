@@ -1,16 +1,17 @@
 import type { NextRequest } from "next/server";
+import { authorization } from "@/lib/login";
 import { babelApiUrl } from "@/lib/server-api";
 
 const HEADERS = ["content-type", "cache-control", "content-security-policy", "x-content-type-options"];
 
-/** Passes requests from the browser on to babel-api, which isn't reachable from it. A login check belongs here. */
+/** Passes requests from the browser on to babel-api, which isn't reachable from it. That checks who is asking. */
 async function forward(request: NextRequest): Promise<Response> {
   const { pathname, search } = request.nextUrl;
   const contentType = request.headers.get("content-type");
   try {
     const answer = await fetch(babelApiUrl() + pathname + search, {
       method: request.method,
-      headers: contentType === null ? {} : { "content-type": contentType },
+      headers: { ...(await authorization()), ...(contentType !== null && { "content-type": contentType }) },
       body: request.method === "GET" ? null : await request.arrayBuffer(),
       cache: "no-store",
       signal: AbortSignal.timeout(60_000),

@@ -1,10 +1,9 @@
+import type { IdentifyCaller } from "@thecontraction/auth/api";
 import type { FileStore } from "@thecontraction/file-store";
 import express from "express";
 import type { Database } from "./database.js";
 import { handleError, notFound } from "./errors.js";
 import { accessEndpoints } from "./modules/access/access-endpoints.js";
-import { AccessRepository } from "./modules/access/access-repository.js";
-import { AccessService } from "./modules/access/access-service.js";
 import { articlesEndpoints } from "./modules/articles/articles-endpoints.js";
 import { ArticlesRepository } from "./modules/articles/articles-repository.js";
 import { ArticlesService } from "./modules/articles/articles-service.js";
@@ -21,24 +20,23 @@ export interface Dependencies {
   database: Database;
   paperEditor: PaperEditorClient;
   files: FileStore;
-  secureCookie: boolean;
+  identify: IdentifyCaller;
 }
 
 /**
  * Anybody may read. What only the owner may do is behind `requireOwner`, route by route.
  * There is no CORS header: browsers reach this API only through journal-web, on its own address.
  */
-export function createApp({ database, paperEditor, files, secureCookie }: Dependencies) {
+export function createApp({ database, paperEditor, files, identify }: Dependencies) {
   const app = express();
   app.disable("x-powered-by");
-  const access = new AccessService(new AccessRepository(database));
   app.use(
     "/api",
     healthEndpoints(database, paperEditor),
-    accessEndpoints(access, secureCookie),
+    accessEndpoints(identify),
     articlesEndpoints(new ArticlesService(new ArticlesRepository(database), paperEditor, files)),
-    solutionsEndpoints(new SolutionsService(new SolutionsRepository(database)), access),
-    writingEndpoints(new WritingService(new WritingRepository(database), paperEditor, files), access),
+    solutionsEndpoints(new SolutionsService(new SolutionsRepository(database)), identify),
+    writingEndpoints(new WritingService(new WritingRepository(database), paperEditor, files), identify),
   );
   app.use(() => {
     throw notFound();

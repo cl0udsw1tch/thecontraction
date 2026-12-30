@@ -3,20 +3,24 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Caller } from "@thecontraction/auth/api";
 import { LocalFileStore } from "@thecontraction/file-store";
 import type { SolutionInput } from "@thecontraction/journal-contracts";
 import type { Paper } from "@thecontraction/paper-contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import { createDatabase, type Database } from "./database.js";
-import { AccessRepository } from "./modules/access/access-repository.js";
-import { AccessService } from "./modules/access/access-service.js";
 import { PaperEditorClient } from "./paper-editor-client.js";
 import { startPaperApi } from "./test-paper-api.js";
 
 // Needs a migrated Postgres it may empty: JOURNAL_TEST_DATABASE_URL=postgresql://... npm test -w journal-api
 const databaseUrl = process.env.JOURNAL_TEST_DATABASE_URL;
-const PASSWORD = "a long enough password";
+/** Stands in for the check of the access token, which packages/auth tests. */
+const CALLERS: Record<string, Caller> = { "Bearer owner": "allowed", "Bearer other": "stranger" };
+const identify = async (authorization?: string) => {
+  if (authorization === "Bearer unknowable") throw new Error("Auth0 can't be reached");
+  return CALLERS[authorization ?? ""] ?? "nobody";
+};
 
 const solution = (changes: Partial<SolutionInput> = {}): SolutionInput => ({
   title: "Two Sum",
@@ -37,24 +41,19 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
   let folder: string;
   let server: Server;
   let baseUrl: string;
-  let cookie = "";
 
-  const request = (method: string, path: string, body?: unknown, as = cookie) =>
+  const request = (method: string, path: string, body?: unknown, as = "owner") =>
     fetch(`${baseUrl}/api${path}`, {
       method,
-      headers: { ...(as !== "" && { cookie: as }), ...(body !== undefined && { "content-type": "application/json" }) },
+      headers: { ...(as !== "" && { authorization: `Bearer ${as}` }), ...(body !== undefined && { "content-type": "application/json" }) },
       ...(body !== undefined && { body: JSON.stringify(body) }),
     });
-  const send = async (method: string, path: string, body?: unknown, as = cookie) => {
+  const send = async (method: string, path: string, body?: unknown, as = "owner") => {
     const response = await request(method, path, body, as);
     const text = await response.text();
     return { status: response.status, body: text === "" ? undefined : JSON.parse(text) };
   };
   const read = (path: string) => send("GET", path, undefined, "");
-  const logIn = async (password = PASSWORD) => {
-    const response = await request("POST", "/session", { password }, "");
-    return { status: response.status, cookie: response.headers.get("set-cookie") ?? "" };
-  };
   const write = async (title: string, tags: string[] = [], details = { summary: "", formula: "" }) => (await send("POST", "/writing", { title, authors: ["Ann"], tags, ...details })).body.id as string;
   const edit = async (id: string, change: (paper: Paper) => Paper) => {
     const { revision, paper } = (await send("GET", `/writing/${id}/paper`)).body;
@@ -71,14 +70,12 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
   });
   beforeEach(async () => {
     server?.close();
-    await Promise.all([database.article.deleteMany(), database.solution.deleteMany(), database.session.deleteMany(), database.owner.deleteMany()]);
+    await Promise.all([database.article.deleteMany(), database.solution.deleteMany()]);
     paperApi.papers.clear();
-    await new AccessService(new AccessRepository(database)).setPassword(PASSWORD);
     await new Promise<void>((resolve) => {
-      server = createApp({ database, paperEditor: new PaperEditorClient(paperApi.url), files, secureCookie: false }).listen(0, () => resolve());
+      server = createApp({ database, paperEditor: new PaperEditorClient(paperApi.url), files, identify }).listen(0, () => resolve());
     });
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    cookie = (await logIn()).cookie.split(";")[0]!;
   });
   afterAll(async () => {
     server.close();
@@ -87,26 +84,9 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
     await rm(folder, { recursive: true });
   });
 
-  it("logs in and out with a cookie scripts can't read", async () => {
-    const session = await logIn();
-    expect(session).toMatchObject({ status: 204, cookie: expect.stringMatching(/^journal_session=[\w-]{43}; .*HttpOnly; SameSite=Lax$/) });
-    const as = session.cookie.split(";")[0]!;
-    expect((await send("GET", "/session", undefined, as)).body).toEqual({ isOwner: true });
-    await send("DELETE", "/session", undefined, as);
-    expect((await send("GET", "/session", undefined, as)).body).toEqual({ isOwner: false });
+  it("tells the owner from everybody else", async () => {
     expect((await send("GET", "/session")).body).toEqual({ isOwner: true });
-  });
-
-  it("slows down wrong passwords, also for the right one", async () => {
-    for (let attempt = 0; attempt < 5; attempt++) expect((await logIn("wrong")).status).toBe(401);
-    expect((await logIn()).status).toBe(429);
-    await new Promise((resolve) => setTimeout(resolve, 1100));
-    expect((await logIn()).status).toBe(204);
-  });
-
-  it("logs out everywhere when the password changes", async () => {
-    await new AccessService(new AccessRepository(database)).setPassword("another long password");
-    expect((await send("GET", "/writing")).status).toBe(401);
+    for (const as of ["", "other", "made-up", "unknowable"]) expect(await send("GET", "/session", undefined, as)).toEqual({ status: 200, body: { isOwner: false } });
   });
 
   it("lets nobody but the owner write", async () => {
@@ -128,8 +108,8 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
       ["PUT", `/solutions/${solved}`, solution()],
       ["DELETE", `/solutions/${solved}`],
     ];
-    for (const as of ["", "journal_session=made-up"]) {
-      for (const [method, path, body] of attempts) expect([method, path, (await send(method, path, body, as)).status]).toEqual([method, path, 401]);
+    for (const [as, status] of [["", 401], ["made-up", 401], ["other", 403], ["unknowable", 503]] as const) {
+      for (const [method, path, body] of attempts) expect([method, path, (await send(method, path, body, as)).status]).toEqual([method, path, status]);
     }
   });
 

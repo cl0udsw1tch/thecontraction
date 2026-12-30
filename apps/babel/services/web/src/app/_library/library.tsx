@@ -79,6 +79,10 @@ export function Library({ papers, folders }: { papers: PaperListing[]; folders: 
     <>
       <TopBar>
         <h1 className="flex-1 text-[17px] font-semibold">Babel</h1>
+        {/* Not a Link: this leads to Auth0 */}
+        <a href="/auth/logout" className={buttonVariants({ variant: "ghost" })}>
+          Log out
+        </a>
         <Link href={openFolder ? `/new?folder=${openFolder.id}` : "/new"} className={buttonVariants()}>
           New paper
         </Link>

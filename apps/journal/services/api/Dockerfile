@@ -12,12 +12,13 @@ FROM node:22-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo
 COPY --from=manifests /repo ./
-RUN npm ci --workspace=journal-api --workspace=@thecontraction/paper-contracts --workspace=@thecontraction/file-store --workspace=@thecontraction/journal-contracts --include-workspace-root
+RUN npm ci --workspace=journal-api --workspace=@thecontraction/paper-contracts --workspace=@thecontraction/auth --workspace=@thecontraction/file-store --workspace=@thecontraction/journal-contracts --include-workspace-root
 COPY packages/paper-contracts ./packages/paper-contracts
+COPY packages/auth ./packages/auth
 COPY packages/file-store ./packages/file-store
 COPY apps/journal/contracts ./apps/journal/contracts
 COPY apps/journal/services/api ./apps/journal/services/api
-RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/file-store -w @thecontraction/journal-contracts -w journal-api
+RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/auth -w @thecontraction/file-store -w @thecontraction/journal-contracts -w journal-api
 
 ENV NODE_ENV=production
 EXPOSE 4001

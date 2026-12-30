@@ -1,21 +1,13 @@
 "use client";
 
 import { cn } from "@thecontraction/ui-components/cn";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { logOut } from "@/lib/browser-api";
+import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/site";
 
 const LINK = "flex min-h-11 cursor-pointer items-center hover:text-fg";
 
 export function SiteFooter({ isOwner }: { isOwner: boolean }) {
   const path = usePathname();
-  const router = useRouter();
-  const leave = async () => {
-    await logOut();
-    router.push("/");
-    router.refresh();
-  };
   return (
     <footer className="mt-5 border-t border-border text-sm text-fg-muted">
       <div className={cn("flex min-h-13 flex-wrap items-center gap-x-5.5", path === "/" || path.startsWith("/articles") ? "px-reading" : "px-tool")}>
@@ -23,15 +15,10 @@ export function SiteFooter({ isOwner }: { isOwner: boolean }) {
         <a href={`mailto:${SITE.email}`} className={LINK}>
           Email
         </a>
-        {isOwner ? (
-          <button type="button" className={LINK} onClick={() => void leave()}>
-            Log out
-          </button>
-        ) : (
-          <Link href="/login" className={LINK}>
-            Log in
-          </Link>
-        )}
+        {/* Not a Link: these lead to Auth0 */}
+        <a href={isOwner ? "/auth/logout" : "/auth/login"} className={LINK}>
+          {isOwner ? "Log out" : "Log in"}
+        </a>
       </div>
     </footer>
   );

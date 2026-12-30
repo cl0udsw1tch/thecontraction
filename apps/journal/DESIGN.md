@@ -12,7 +12,7 @@ browser -> journal-web (/api/* is passed on) -> journal-api -> paper API, Postgr
 ```
 
 - The browser only talks to journal-web, at its own address. Neither API sends CORS headers.
-- journal-api decides who may do what, route by route, with `requireOwner`. Pages for the owner lead to the login page when it answers 401; hiding a link is never the protection.
+- journal-api decides who may do what, route by route, with `requireOwner`. `proxy.ts` leads whoever opens a page for the owner to the login; hiding a link is never the protection.
 
 ## Publishing
 
@@ -24,15 +24,16 @@ browser -> journal-web (/api/* is passed on) -> journal-api -> paper API, Postgr
 
 ## Logging in
 
-- One account, no sign-up. The password is set from the command line and stored as a scrypt hash. A session is a random token in an `HttpOnly`, `SameSite=Lax` cookie for 30 days; the database holds only its hash.
-- After five wrong passwords each further one makes everybody wait longer, up to a minute. Somebody who keeps guessing can therefore also keep the owner from logging in; existing sessions go on working. The count is in memory: it assumes one API process.
+- Auth0 does it, through [packages/auth](../../packages/auth/README.md): journal-web keeps the tokens in its cookie and sends the access token to journal-api, which checks it.
+- Only one user may write: the one whose Auth0 ID is `JOURNAL_OWNER_ID`. Another valid login gets 403.
+- Readers never touch Auth0, and the public pages go on working when it is down.
 
 ## journal-api structure
 
 Module-first: `src/modules/<feature>/<feature>-{endpoints,service,repository}.ts`.
 
 1. Within a module, calls go one layer down: endpoints, service, repository. A layer with nothing to do is omitted.
-2. Modules: `access` (login), `writing` (the owner's side of articles), `articles` (the readers' side; its repository only finds what is published), `solutions`, `health`. Other modules use `access` only through `requireOwner`.
+2. Modules: `access` (who is asking), `writing` (the owner's side of articles), `articles` (the readers' side; its repository only finds what is published), `solutions`, `health`. Other modules use `access` only through `requireOwner`.
 3. Request and response shapes come from `@thecontraction/journal-contracts`, imported directly.
 4. `app.ts` builds the app from its dependencies; `main.ts` is the only place that reads configuration.
 5. PDFs and their page images are in the [file store](../../packages/file-store/README.md) under the article's id.
