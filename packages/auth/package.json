@@ -1,0 +1,36 @@
+{
+  "name": "@thecontraction/auth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logging in with Auth0: one part for the web apps, one for their APIs",
+  "type": "module",
+  "exports": {
+    "./web": "./src/web.ts",
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "development": "./src/api.ts",
+      "default": "./dist/api.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "peerDependencies": {
+    "@auth0/nextjs-auth0": "^4.35.0",
+    "next": "^16"
+  },
+  "peerDependenciesMeta": {
+    "@auth0/nextjs-auth0": { "optional": true },
+    "next": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^3"
+  }
+}

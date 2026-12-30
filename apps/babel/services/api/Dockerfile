@@ -15,12 +15,13 @@ FROM node:22-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo
 COPY --from=manifests /repo ./
-RUN npm ci --workspace=babel-api --workspace=@thecontraction/paper-contracts --include-workspace-root
+RUN npm ci --workspace=babel-api --workspace=@thecontraction/paper-contracts --workspace=@thecontraction/auth --include-workspace-root
 COPY packages/paper-contracts ./packages/paper-contracts
+COPY packages/auth ./packages/auth
 COPY apps/babel/contracts ./apps/babel/contracts
 COPY apps/babel/packages ./apps/babel/packages
 COPY apps/babel/services/api ./apps/babel/services/api
-RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/babel-contracts -w @thecontraction/babel-db -w babel-api
+RUN npm run build -w @thecontraction/paper-contracts -w @thecontraction/auth -w @thecontraction/babel-contracts -w @thecontraction/babel-db -w babel-api
 
 ENV NODE_ENV=production
 EXPOSE 5101

@@ -65,13 +65,3 @@ model Solution {
 }
 
 /// The one account. `id` is always 1.
-model Owner {
-  id           Int    @id @default(1)
-  passwordHash String
-}
-
-model Session {
-  /// Hash of the token in the cookie, so that the database alone doesn't let anybody in.
-  tokenHash String   @id
-  expiresAt DateTime
-}

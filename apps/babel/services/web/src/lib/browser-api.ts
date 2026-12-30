@@ -21,6 +21,9 @@ export class CallFailed extends Error {
 
 const NOT_RUNNING = "Babel can't be reached right now. Is it running? Try again.";
 const MESSAGES: Record<string, string> = {
+  not_logged_in: "You are logged out. Log in again in another tab, then try again here.",
+  not_allowed: "This account can't open Babel.",
+  login_unavailable: "Your login can't be checked right now. Try again.",
   not_found: "This paper no longer exists.",
   folder_not_found: "This folder no longer exists.",
   folder_name_taken: "There is already a folder with that name there.",

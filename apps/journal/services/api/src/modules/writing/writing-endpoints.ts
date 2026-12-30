@@ -1,14 +1,14 @@
+import type { IdentifyCaller } from "@thecontraction/auth/api";
 import { articleDetailsSchema, createArticleSchema } from "@thecontraction/journal-contracts";
 import express, { Router, type Request, type Response } from "express";
 import { parse, pathId } from "../../errors.js";
 import { requireOwner } from "../access/access-endpoints.js";
-import type { AccessService } from "../access/access-service.js";
 import type { WritingService } from "./writing-service.js";
 
-export function writingEndpoints(service: WritingService, access: AccessService): Router {
+export function writingEndpoints(service: WritingService, identify: IdentifyCaller): Router {
   const router = Router();
   const json = express.json();
-  router.use("/writing", requireOwner(access));
+  router.use("/writing", requireOwner(identify));
 
   router.get("/writing", async (_request, response) => {
     response.json({ articles: await service.list() });

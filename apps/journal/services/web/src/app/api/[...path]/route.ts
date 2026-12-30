@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { authorization } from "@/lib/login";
 import { journalApiUrl } from "@/lib/server-api";
 
 const HEADERS = ["content-type", "cache-control", "content-security-policy", "x-content-type-options"];
@@ -6,11 +7,9 @@ const HEADERS = ["content-type", "cache-control", "content-security-policy", "x-
 /** Passes requests from the browser on to journal-api, which isn't reachable from it. That checks who may do what. */
 async function forward(request: NextRequest): Promise<Response> {
   const { pathname, search } = request.nextUrl;
-  const passed = new Headers();
-  for (const name of ["content-type", "cookie"]) {
-    const value = request.headers.get(name);
-    if (value !== null) passed.set(name, value);
-  }
+  const passed = new Headers(await authorization());
+  const contentType = request.headers.get("content-type");
+  if (contentType !== null) passed.set("content-type", contentType);
   try {
     const answer = await fetch(journalApiUrl() + pathname + search, {
       method: request.method,
@@ -24,7 +23,6 @@ async function forward(request: NextRequest): Promise<Response> {
       const value = answer.headers.get(name);
       if (value !== null) headers.set(name, value);
     }
-    for (const cookie of answer.headers.getSetCookie()) headers.append("set-cookie", cookie);
     return new Response(answer.body, { status: answer.status, headers });
   } catch (error) {
     console.error(error);

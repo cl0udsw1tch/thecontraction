@@ -1,3 +1,4 @@
+import { createIdentifyCaller } from "@thecontraction/auth/api";
 import { createFileStore } from "@thecontraction/file-store";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
@@ -10,7 +11,7 @@ const app = createApp({
   database,
   paperEditor: new PaperEditorClient(config.paperEditorUrl),
   files: createFileStore(config.files),
-  secureCookie: config.secureCookie,
+  identify: createIdentifyCaller(config.access),
 });
 const server = app.listen(config.port, () => {
   console.log(`journal-api listening on :${config.port}`);

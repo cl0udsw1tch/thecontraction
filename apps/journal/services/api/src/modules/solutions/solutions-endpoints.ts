@@ -1,13 +1,13 @@
+import type { IdentifyCaller } from "@thecontraction/auth/api";
 import { solutionInputSchema } from "@thecontraction/journal-contracts";
 import express, { Router } from "express";
 import { parse, pathId } from "../../errors.js";
 import { requireOwner } from "../access/access-endpoints.js";
-import type { AccessService } from "../access/access-service.js";
 import type { SolutionsService } from "./solutions-service.js";
 
-export function solutionsEndpoints(service: SolutionsService, access: AccessService): Router {
+export function solutionsEndpoints(service: SolutionsService, identify: IdentifyCaller): Router {
   const router = Router();
-  const owner = requireOwner(access);
+  const owner = requireOwner(identify);
   const json = express.json({ limit: "1mb" });
 
   router.get("/solutions", async (_request, response) => {

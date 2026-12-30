@@ -26,9 +26,8 @@ const MESSAGES: Record<string, string> = {
   not_found: "This no longer exists.",
   invalid_request: "Something filled in here can't be used. Check it and try again.",
   not_logged_in: "You are logged out. Log in again in another tab, then try again here.",
-  wrong_password: "That isn't the password.",
-  too_many_attempts: "Too many wrong passwords. Wait a minute, then try again.",
-  no_password_set: "No password has been set yet: run npm run set-password -w journal-api.",
+  not_allowed: "This account can't write here.",
+  login_unavailable: "Your login can't be checked right now. Try again.",
   article_is_published: "Take the article down before deleting it.",
   too_large: "This is too large: the limit is 10 MB.",
   unsupported_image: "This kind of image can't be used.",
@@ -47,9 +46,6 @@ async function call(path: string, options: RequestInit = {}): Promise<Response> 
   throw new CallFailed(response.status, typeof body === "object" && body !== null && "error" in body ? String(body.error) : "");
 }
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-
-export const logIn = (password: string) => call("/session", json("POST", { password }));
-export const logOut = () => call("/session", { method: "DELETE" });
 
 export const searchArticles = async (query: string, signal: AbortSignal) =>
   articleListSchema.parse(await (await call(`/articles?${new URLSearchParams({ q: query })}`, { signal })).json()).articles;

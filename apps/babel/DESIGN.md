@@ -13,7 +13,8 @@ browser -> babel-web (/api/* is passed on) -> babel-api -> paper-editor-api
 ```
 
 - The browser only talks to babel-web, at its own address. Neither API sends CORS headers, and every request that changes something needs a method or content type that another web page can't send without them.
-- There is no login. When there is one, the check goes in babel-web's `src/app/api/[...path]/route.ts` and `src/lib/server-api.ts`, the only two places that call babel-api.
+- Logging in is Auth0's work, through [packages/auth](../../packages/auth/README.md): babel-web keeps the tokens in its cookie and sends the access token to babel-api. That refuses everybody who isn't in `BABEL_USER_IDS`, on every address but the health check. `src/proxy.ts` only leads people to the login.
+- Everybody on the list sees the same papers: they have no owner yet.
 - Opening and saving a paper and its images pass through babel-api unchanged, status codes included: the paper editor checks them.
 
 ## babel-api structure

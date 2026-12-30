@@ -30,8 +30,10 @@ services:
       JOURNAL_PAPER_EDITOR_URL: http://paper-editor-api:5110
       # The folder below, or s3://bucket. See packages/file-store
       JOURNAL_FILES: ${JOURNAL_FILES:-/data/files}
-      # Browsers accept the login cookie on localhost without https. Set it to true anywhere else
-      JOURNAL_SECURE_COOKIE: ${JOURNAL_SECURE_COOKIE:-false}
+      # Logging in: see packages/auth. Without these it runs, and nobody can log in
+      JOURNAL_AUTH0_DOMAIN: ${JOURNAL_AUTH0_DOMAIN:-}
+      JOURNAL_AUTH0_AUDIENCE: ${JOURNAL_AUTH0_AUDIENCE:-https://journal.thecontraction}
+      JOURNAL_OWNER_ID: ${JOURNAL_OWNER_ID:-}
     volumes:
       - ./data/files:/data/files
     networks: [default, paper-editor]
@@ -48,6 +50,13 @@ services:
       dockerfile: apps/journal/services/web/Dockerfile
     environment:
       JOURNAL_API_URL: http://journal-api:4001
+      # The address in the browser
+      JOURNAL_WEB_URL: ${JOURNAL_WEB_URL:-http://localhost:${JOURNAL_WEB_PORT:-4000}}
+      JOURNAL_AUTH0_DOMAIN: ${JOURNAL_AUTH0_DOMAIN:-}
+      JOURNAL_AUTH0_AUDIENCE: ${JOURNAL_AUTH0_AUDIENCE:-https://journal.thecontraction}
+      JOURNAL_AUTH0_CLIENT_ID: ${JOURNAL_AUTH0_CLIENT_ID:-}
+      JOURNAL_AUTH0_CLIENT_SECRET: ${JOURNAL_AUTH0_CLIENT_SECRET:-}
+      JOURNAL_SESSION_SECRET: ${JOURNAL_SESSION_SECRET:-}
     ports:
       - "127.0.0.1:${JOURNAL_WEB_PORT:-4000}:4000"
     depends_on:
