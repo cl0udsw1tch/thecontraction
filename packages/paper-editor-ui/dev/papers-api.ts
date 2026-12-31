@@ -22,7 +22,9 @@ const json = (method: string, body: unknown): RequestInit => ({
 
 export const listPapers = async (): Promise<PaperListing[]> => (await (await call("/papers")).json()).papers;
 
-export const createPaper = async (apps: string[]): Promise<string> => (await (await call("/papers", json("POST", { apps }))).json()).id;
+/** Nobody logs in here, so what this page makes belongs to no user of an app. */
+const DEV_OWNER = "dev";
+export const createPaper = async (apps: string[]): Promise<string> => (await (await call("/papers", json("POST", { owner: DEV_OWNER, apps }))).json()).id;
 
 export async function openPaper(id: string): Promise<{ revision: number; paper: Paper }> {
   const { revision, paper } = await (await call(`/papers/${id}`)).json();

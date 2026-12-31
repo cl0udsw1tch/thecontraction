@@ -4,7 +4,7 @@ import type { Paper } from "@thecontraction/paper-contracts";
 
 /** The part of paper-editor-api that journal uses, in memory. For tests. */
 export async function startPaperApi() {
-  const papers = new Map<string, { revision: number; apps: string[]; paper: Paper; updatedAt: string }>();
+  const papers = new Map<string, { owner: string; revision: number; apps: string[]; paper: Paper; updatedAt: string; published?: { revision: number; paper: Paper } }>();
   const images = new Map<string, Buffer>();
   const server: Server = createServer(async (request, response) => {
     const url = new URL(request.url!, "http://paper-api");
@@ -18,13 +18,13 @@ export async function startPaperApi() {
     if (url.pathname === "/health") return answer(200, {});
     if (id === "" && request.method === "GET") {
       const app = url.searchParams.get("app")!;
-      const listed = [...papers].filter(([, { apps }]) => apps.includes(app));
-      return answer(200, { papers: listed.map(([key, { paper, revision, updatedAt }]) => ({ id: key, revision, title: paper.title, authors: paper.authors, tags: paper.tags, createdAt: updatedAt, updatedAt })) });
+      const listed = [...papers].filter(([, { apps, owner }]) => apps.includes(app) && owner === url.searchParams.get("owner"));
+      return answer(200, { papers: listed.map(([key, { paper, revision, updatedAt, published }]) => ({ id: key, revision, publishedRevision: published?.revision ?? null, title: paper.title, authors: paper.authors, tags: paper.tags, createdAt: updatedAt, updatedAt })) });
     }
     if (id === "") {
-      const { apps, paper } = JSON.parse(body.toString()) as { apps: string[]; paper: Paper };
+      const { owner, apps, paper } = JSON.parse(body.toString()) as { owner: string; apps: string[]; paper: Paper };
       const key = crypto.randomUUID();
-      papers.set(key, { revision: 1, apps, paper, updatedAt: new Date().toISOString() });
+      papers.set(key, { owner, revision: 1, apps, paper, updatedAt: new Date().toISOString() });
       return answer(201, { id: key });
     }
     const found = papers.get(id);
@@ -37,6 +37,13 @@ export async function startPaperApi() {
       const image = images.get(`${id}/${file}`);
       return image ? void response.writeHead(200, { "content-type": "image/png", "x-content-type-options": "nosniff" }).end(image) : answer(404, { error: "not_found" });
     }
+    if (kind === "published" && request.method === "PUT") {
+      const { revision } = JSON.parse(body.toString()) as { revision: number };
+      if (revision !== found.revision) return answer(409, { error: "revision_conflict" });
+      found.published = { revision, paper: found.paper };
+      return answer(200, { publishedRevision: revision });
+    }
+    if (kind === "published") return found.published ? answer(200, found.published) : answer(404, { error: "not_found" });
     if (request.method === "DELETE") {
       papers.delete(id);
       return answer(204);

@@ -1,4 +1,4 @@
-import type { IdentifyCaller } from "@thecontraction/auth/api";
+import type { Caller, IdentifyCaller } from "@thecontraction/auth/api";
 import { createDatabaseClient, type PrismaClient } from "@thecontraction/babel-db";
 import { paperSchema, type Paper } from "@thecontraction/paper-contracts";
 import express from "express";
@@ -12,7 +12,12 @@ import { PaperEditorClient } from "./paper-editor-client.js";
 const databaseUrl = process.env.BABEL_TEST_DATABASE_URL;
 
 /** Stands in for the check of the access token, which packages/auth tests. */
-const identify: IdentifyCaller = async (authorization) => (authorization === "Bearer user" ? "allowed" : authorization === "Bearer other" ? "stranger" : "nobody");
+const CALLERS: Record<string, Caller> = {
+  "Bearer user": { status: "allowed", userId: "auth0|ann" },
+  "Bearer second": { status: "allowed", userId: "auth0|bob" },
+  "Bearer other": { status: "stranger" },
+};
+const identify: IdentifyCaller = async (authorization) => CALLERS[authorization ?? ""] ?? { status: "nobody" };
 const AS_USER = { authorization: "Bearer user" };
 
 const listen = (app: express.Express) =>
@@ -21,7 +26,7 @@ const listen = (app: express.Express) =>
   });
 
 /** Stands in for paper-editor-api, as its README documents it. */
-interface Stored { id: string; revision: number; apps: string[]; paper: Paper }
+interface Stored { id: string; owner: string; revision: number; apps: string[]; paper: Paper }
 const stored = new Map<string, Stored>();
 let reads = 0;
 function fakePaperEditor() {
@@ -30,15 +35,15 @@ function fakePaperEditor() {
   app.use(express.json());
   app.get("/health", (_request, response) => void response.json({ status: "ok" }));
   app.get("/papers", (request, response) => {
-    const papers = [...stored.values()].filter(({ apps }) => apps.includes(String(request.query.app)));
+    const papers = [...stored.values()].filter(({ apps, owner }) => apps.includes(String(request.query.app)) && owner === request.query.owner);
     response.json({ papers: papers.map(({ id, revision, apps, paper: { title, authors, tags } }) => ({ id, revision, apps, title, authors, tags, createdAt: now, updatedAt: now })) });
   });
   app.post("/papers", (request, response) => {
     const id = crypto.randomUUID();
-    stored.set(id, { id, revision: 1, apps: request.body.apps, paper: paperSchema.parse(request.body.paper) });
+    stored.set(id, { id, owner: request.body.owner, revision: 1, apps: request.body.apps, paper: paperSchema.parse(request.body.paper) });
     response.status(201).json({ id });
   });
-  app.use("/papers/:id", (request, response, next) => (stored.has(request.params.id) ? next() : void response.status(404).json({ error: "not_found" })));
+  app.use("/papers/:id", (request, response, next) => (stored.get(request.params.id)?.owner === request.query.owner ? next() : void response.status(404).json({ error: "not_found" })));
   app.get("/papers/:id", (request, response) => {
     reads++;
     response.json(stored.get(request.params.id));
@@ -92,7 +97,7 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
   };
   const newFolder = async (name: string, parentId: string | null = null): Promise<string> => (await call("POST", "/folders", { name, parentId })).body.id;
   const papers = async () => (await call("GET", "/papers")).body.papers;
-  const search = async (q: string) => (await call("GET", `/papers/search?${new URLSearchParams({ q })}`)).body.results;
+  const search = async (q: string, as = "user") => (await call("GET", `/papers/search?${new URLSearchParams({ q })}`, undefined, as)).body.results;
 
   it("is closed to everybody who isn't on the list", async () => {
     const id = await newPaper();
@@ -101,6 +106,26 @@ describe.skipIf(!databaseUrl)("babel-api", () => {
       for (const [method, path, body] of attempts) expect([method, path, (await call(method, path, body, as)).status]).toEqual([method, path, status]);
     }
     expect((await call("GET", "/health", undefined, "")).status).toBe(200);
+  });
+
+  it("keeps users out of each other's library", async () => {
+    const folderId = await newFolder("Analysis");
+    const id = await newPaper({ folder: { id: folderId } });
+    expect(await search("fixed")).toHaveLength(1);
+    const { paper } = (await call("GET", `/papers/${id}`)).body;
+    const attempts: [string, string, unknown?][] = [["GET", `/papers/${id}`], ["PUT", `/papers/${id}`, { revision: 1, paper }], ["PATCH", `/papers/${id}`, { folderId: null }], ["DELETE", `/papers/${id}`], ["GET", `/papers/${id}/images/a.png`], ["POST", `/papers/${id}/images?name=a.png`, {}], ["PATCH", `/folders/${folderId}`, { name: "Theirs", parentId: null }], ["DELETE", `/folders/${folderId}`], ["POST", "/folders", { name: "Inside", parentId: folderId }], ["POST", "/papers", { title: "", authors: [], tags: [], folder: { id: folderId } }]];
+    for (const [method, path, body] of attempts) expect([method, path, (await call(method, path, body, "second")).status]).toEqual([method, path, 404]);
+    expect((await call("GET", "/papers", undefined, "second")).body).toEqual({ papers: [] });
+    expect((await call("GET", "/folders", undefined, "second")).body).toEqual({ folders: [] });
+    expect(await search("fixed", "second")).toEqual([]);
+    // Their folder can have the same name, and mine and my search copy are untouched
+    const theirs = (await call("POST", "/folders", { name: "Analysis", parentId: null }, "second")).body.id;
+    expect((await call("PATCH", `/folders/${folderId}`, { name: "Analysis", parentId: theirs })).status).toBe(404);
+    expect((await call("GET", "/folders")).body.folders).toEqual([{ id: folderId, name: "Analysis", parentId: null }]);
+    expect(await papers()).toMatchObject([{ id, folderId }]);
+    const readsSoFar = reads;
+    expect(await search("fixed")).toHaveLength(1);
+    expect(reads).toBe(readsSoFar);
   });
 
   it("reports health", async () => {

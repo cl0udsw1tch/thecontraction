@@ -19,9 +19,9 @@ async function get(path: string, headers: Record<string, string> = {}): Promise<
 /** As whoever is looking at the page. */
 const getAsVisitor = async (path: string) => get(path, await authorization());
 
-export const isOwner = cache(async () => {
+export const canWrite = cache(async () => {
   const headers = await authorization();
-  return "authorization" in headers && sessionSchema.parse(await get("/session", headers)).isOwner;
+  return "authorization" in headers && sessionSchema.parse(await get("/session", headers)).canWrite;
 });
 
 export const getArticles = async () => articleListSchema.parse(await get("/articles")).articles;
@@ -34,5 +34,5 @@ export const getSolution = cache(async (slug: string) => solutionSchema.nullable
 export const getWriting = async () => writingListSchema.parse(await getAsVisitor("/writing")).articles;
 export const getWritingOf = async (id: string) => writingSchema.nullable().parse(await getAsVisitor(`/writing/${encodeURIComponent(id)}`));
 export async function mustBeOwner(): Promise<void> {
-  if (!(await isOwner())) redirect(loginProblemPath("not_allowed"));
+  if (!(await canWrite())) redirect(loginProblemPath("not_allowed"));
 }

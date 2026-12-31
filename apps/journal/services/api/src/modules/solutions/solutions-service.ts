@@ -18,26 +18,26 @@ export class SolutionsService {
     return toSolution(row);
   }
 
-  async create(solution: SolutionInput): Promise<Solution> {
+  async create(owner: string, solution: SolutionInput): Promise<Solution> {
     const slug = freeSlug(slugOf(solution.title, "solution"), await this.solutions.slugs());
-    return toSolution(await this.solutions.create(slug, tidy(solution)));
+    return toSolution(await this.solutions.create(owner, slug, tidy(solution)));
   }
 
   /** Its address stays the same. */
-  async change(id: string, solution: SolutionInput): Promise<Solution> {
-    const row = await this.solutions.change(id, tidy(solution));
+  async change(owner: string, id: string, solution: SolutionInput): Promise<Solution> {
+    const row = await this.solutions.change(owner, id, tidy(solution));
     if (!row) throw notFound();
     return toSolution(row);
   }
 
-  async delete(id: string): Promise<void> {
-    if (!(await this.solutions.delete(id))) throw notFound();
+  async delete(owner: string, id: string): Promise<void> {
+    if (!(await this.solutions.delete(owner, id))) throw notFound();
   }
 }
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const tidy = (solution: SolutionInput): SolutionInput => ({ ...solution, explanation: solution.explanation.filter((paragraph) => paragraph.length > 0) });
 
-function toSolution({ createdAt: _, ...row }: Row): Solution {
+function toSolution(row: Row): Solution {
   return { ...row, solvedOn: day(row.solvedOn), explanation: row.explanation as Solution["explanation"], code: row.code as Solution["code"] };
 }

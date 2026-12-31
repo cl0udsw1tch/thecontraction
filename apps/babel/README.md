@@ -11,7 +11,7 @@ The papers and their images are kept by the [paper editor](../paper-editor/READM
 
 Not built yet: version history, PDF, import from Overleaf. 
 
-Babel is only for the users listed in `BABEL_USER_IDS`, who log in with Auth0. Copy `.env.example` to `.env` and fill in the Auth0 settings ([packages/auth](../../packages/auth/README.md) says what to set up in Auth0), then run `npm start -- --restart babel`. Without them nobody gets in. The login is shared with journal.
+Babel is only for the users listed in `BABEL_USER_IDS`, who log in with Auth0 and see only their own papers and folders. Copy `.env.example` to `.env` and fill in the Auth0 settings ([packages/auth](../../packages/auth/README.md) says what to set up in Auth0), then run `npm start -- --restart babel`. Without them nobody gets in. The login is shared with journal.
 
 ## Layout
 

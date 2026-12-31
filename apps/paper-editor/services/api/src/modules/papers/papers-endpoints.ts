@@ -13,9 +13,12 @@ const appsSchema = z
   .max(20)
   .refine((apps) => new Set(apps).size === apps.length, "Apps must not repeat");
 
-const listQuery = z.object({ app: appSchema.optional(), tag: z.string().max(100).optional() });
-const createBody = z.strictObject({ apps: appsSchema, paper: z.unknown().optional() });
+const ownerSchema = z.string().min(1).max(200);
+const ownerQuery = z.object({ owner: ownerSchema.optional() });
+const listQuery = ownerQuery.extend({ app: appSchema.optional(), tag: z.string().max(100).optional() });
+const createBody = z.strictObject({ id: z.uuid().optional(), owner: ownerSchema, apps: appsSchema, paper: z.unknown().optional() });
 const saveBody = z.strictObject({ revision: z.int().positive(), paper: z.unknown() });
+const publishBody = z.strictObject({ revision: z.int().positive() });
 const changeBody = z.strictObject({ apps: appsSchema });
 const parsePaper = (value: unknown) => parse(paperSchema, value, "invalid_paper");
 
@@ -23,13 +26,21 @@ export function papersEndpoints(service: PapersService): Router {
   const router = Router();
   const json = express.json({ limit: "10mb" });
 
+  // `?owner=` on any address of a paper, its images included: somebody else's paper is then not found
+  router.use("/papers/:id", async (request, _response, next) => {
+    const { owner } = parse(ownerQuery, request.query);
+    if (owner !== undefined) await service.mustBelongTo(paperId(request.params.id), owner);
+    next();
+  });
+
   router.get("/papers", async (request, response) => {
     response.json({ papers: await service.list(parse(listQuery, request.query)) });
   });
 
   router.post("/papers", json, async (request, response) => {
-    const { apps, paper } = parse(createBody, request.body);
-    response.status(201).json(await service.create(apps, paper === undefined ? undefined : parsePaper(paper)));
+    const { paper, ...details } = parse(createBody, request.body);
+    const { isNew, created } = await service.create(details, paper === undefined ? undefined : parsePaper(paper));
+    response.status(isNew ? 201 : 200).json(created);
   });
 
   router.get("/papers/:id", async (request, response) => {
@@ -40,6 +51,15 @@ export function papersEndpoints(service: PapersService): Router {
     const id = paperId(request.params.id);
     const { revision, paper } = parse(saveBody, request.body);
     response.json(await service.save(id, revision, parsePaper(paper)));
+  });
+
+  router.get("/papers/:id/published", async (request, response) => {
+    response.json(await service.getPublished(paperId(request.params.id)));
+  });
+
+  router.put("/papers/:id/published", json, async (request, response) => {
+    const id = paperId(request.params.id);
+    response.json(await service.publish(id, parse(publishBody, request.body).revision));
   });
 
   router.patch("/papers/:id", json, async (request, response) => {

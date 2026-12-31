@@ -14,7 +14,7 @@ export class ArticlesRepository {
   }
 
   find(slug: string) {
-    return this.database.article.findFirst({ where: { slug, isPublished: true }, select: { ...LISTING, document: true } });
+    return this.database.article.findFirst({ where: { slug, isPublished: true }, select: { ...LISTING, paperId: true } });
   }
 
   files(slug: string) {

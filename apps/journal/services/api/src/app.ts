@@ -24,7 +24,7 @@ export interface Dependencies {
 }
 
 /**
- * Anybody may read. What only the owner may do is behind `requireOwner`, route by route.
+ * Anybody may read. What only writers may do is behind `requireWriter`, route by route.
  * There is no CORS header: browsers reach this API only through journal-web, on its own address.
  */
 export function createApp({ database, paperEditor, files, identify }: Dependencies) {

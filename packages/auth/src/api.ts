@@ -9,8 +9,8 @@ export interface AccessSettings {
   userIds: string[];
 }
 
-/** `nobody`: no token, or not a valid one. `stranger`: a valid login of somebody who isn't let in. */
-export type Caller = "nobody" | "stranger" | "allowed";
+/** `nobody`: no token, or not a valid one. `stranger`: a valid login of somebody who isn't let in. `userId` is the Auth0 id. */
+export type Caller = { status: "nobody" } | { status: "stranger" } | { status: "allowed"; userId: string };
 
 /** Tells who sent a request, from its `Authorization` header. */
 export type IdentifyCaller = (authorization: string | undefined) => Promise<Caller>;
@@ -30,20 +30,23 @@ export function readAccessSettings(app: string, usersVariable: string, env: Node
   return { domain, audience, userIds };
 }
 
+const NOBODY: Caller = { status: "nobody" };
+
 /** Without settings nobody is ever let in. Throws when Auth0's keys can't be fetched. `keys` is for tests. */
 export function createIdentifyCaller(settings: AccessSettings | null, keys?: JWTVerifyGetKey): IdentifyCaller {
-  if (settings === null) return async () => "nobody";
+  if (settings === null) return async () => NOBODY;
   const issuer = `https://${settings.domain}/`;
   const getKey = keys ?? createRemoteJWKSet(new URL(".well-known/jwks.json", issuer));
   return async (authorization) => {
     const token = /^Bearer (\S+)$/i.exec(authorization ?? "")?.[1];
-    if (token === undefined) return "nobody";
+    if (token === undefined) return NOBODY;
     try {
       const { payload } = await jwtVerify(token, getKey, { issuer, audience: settings.audience, algorithms: ["RS256"], requiredClaims: ["sub", "exp"] });
-      return settings.userIds.includes(payload.sub!) ? "allowed" : "stranger";
+      const userId = payload.sub!;
+      return settings.userIds.includes(userId) ? { status: "allowed", userId } : { status: "stranger" };
     } catch (error) {
       const isTokenAtFault = error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout) && error.code !== "ERR_JOSE_GENERIC";
-      if (isTokenAtFault) return "nobody";
+      if (isTokenAtFault) return NOBODY;
       throw error;
     }
   };

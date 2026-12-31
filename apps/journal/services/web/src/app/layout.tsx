@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, STIX_Two_Text } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
-import { isOwner } from "@/lib/server-api";
+import { canWrite } from "@/lib/server-api";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -18,7 +18,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${stix.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <SiteHeader isOwner={await isOwner()} />
+        <SiteHeader canWrite={await canWrite()} />
         {children}
       </body>
     </html>

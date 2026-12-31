@@ -27,6 +27,10 @@ export interface Forwarded {
 }
 const FORWARDED_HEADERS = ["content-type", "cache-control", "content-security-policy", "x-content-type-options"];
 
+/** Makes the paper editor answer 404 when the paper is somebody else's. */
+const ownedBy = (owner: string, path: string) => `${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams({ owner })}`;
+
+/** Every call is for one user, and only finds their papers. */
 export class PaperEditorClient {
   constructor(
     private readonly baseUrl: string,
@@ -41,25 +45,25 @@ export class PaperEditorClient {
     );
   }
 
-  async list(app: string): Promise<ListedPaper[]> {
-    return listSchema.parse(await this.json(`/papers?${new URLSearchParams({ app })}`)).papers;
+  async list(owner: string, app: string): Promise<ListedPaper[]> {
+    return listSchema.parse(await this.json(`/papers?${new URLSearchParams({ app, owner })}`)).papers;
   }
 
-  async get(id: string) {
-    return paperAnswer.parse(await this.json(`/papers/${id}`));
+  async get(owner: string, id: string) {
+    return paperAnswer.parse(await this.json(ownedBy(owner, `/papers/${id}`)));
   }
 
-  async create(apps: string[], paper: Paper): Promise<string> {
-    return createdAnswer.parse(await this.json("/papers", "POST", { apps, paper })).id;
+  async create(owner: string, apps: string[], paper: Paper): Promise<string> {
+    return createdAnswer.parse(await this.json("/papers", "POST", { owner, apps, paper })).id;
   }
 
-  async delete(id: string): Promise<void> {
-    await this.answer(`/papers/${id}`, { method: "DELETE" });
+  async delete(owner: string, id: string): Promise<void> {
+    await this.answer(ownedBy(owner, `/papers/${id}`), { method: "DELETE" });
   }
 
-  /** Passes a request on as it is and gives back the answer, whatever it is. */
-  async forward(path: string, method = "GET", contentType?: string, body?: Uint8Array<ArrayBuffer>): Promise<Forwarded> {
-    const response = await this.fetch(path, { method, ...(contentType && { headers: { "content-type": contentType } }), ...(body && { body }) });
+  /** Passes a request about a paper on as it is and gives back the answer, whatever it is. */
+  async forward(owner: string, path: string, method = "GET", contentType?: string, body?: Uint8Array<ArrayBuffer>): Promise<Forwarded> {
+    const response = await this.fetch(ownedBy(owner, path), { method, ...(contentType && { headers: { "content-type": contentType } }), ...(body && { body }) });
     const headers = FORWARDED_HEADERS.flatMap((name) => {
       const value = response.headers.get(name);
       return value === null ? [] : [[name, value]];

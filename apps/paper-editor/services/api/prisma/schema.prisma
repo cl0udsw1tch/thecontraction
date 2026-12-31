@@ -13,6 +13,8 @@ datasource db {
 model Paper {
   /// Made by the API. Not the id inside the document, which is only unique within that paper.
   id        String   @id @default(uuid()) @db.Uuid
+  /// The id of the user it belongs to, as the apps know them. Never changes.
+  owner     String
   /// Goes up by one with every save of the document.
   revision  Int      @default(1)
   /// Names of the apps that show this paper. Beside the document: changing it is not an edit.
@@ -20,6 +22,9 @@ model Paper {
   /// The paper in the format of paper-contracts. `json`, not `jsonb`: it is only ever read whole, and
   /// `jsonb` refuses some text that a paper may hold.
   document  Json     @db.Json
+  /// The version readers see: a copy of the document, made when it is published, and its revision then.
+  publishedDocument Json? @db.Json
+  publishedRevision Int?
   /// Copied from the document on every save, so listing papers doesn't read documents.
   title     Json     @db.Json
   authors   String[]
@@ -30,6 +35,7 @@ model Paper {
   images    Image[]
 
   @@index([updatedAt])
+  @@index([owner])
 }
 
 /// The file is in the file store, as `<paperId>/<name>`.
