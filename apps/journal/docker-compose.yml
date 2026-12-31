@@ -33,7 +33,7 @@ services:
       # Logging in: see packages/auth. Without these it runs, and nobody can log in
       JOURNAL_AUTH0_DOMAIN: ${JOURNAL_AUTH0_DOMAIN:-}
       JOURNAL_AUTH0_AUDIENCE: ${JOURNAL_AUTH0_AUDIENCE:-https://journal.thecontraction}
-      JOURNAL_OWNER_ID: ${JOURNAL_OWNER_ID:-}
+      JOURNAL_USER_IDS: ${JOURNAL_USER_IDS:-}
     volumes:
       - ./data/files:/data/files
     networks: [default, paper-editor]

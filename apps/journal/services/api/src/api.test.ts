@@ -16,10 +16,14 @@ import { startPaperApi } from "./test-paper-api.js";
 // Needs a migrated Postgres it may empty: JOURNAL_TEST_DATABASE_URL=postgresql://... npm test -w journal-api
 const databaseUrl = process.env.JOURNAL_TEST_DATABASE_URL;
 /** Stands in for the check of the access token, which packages/auth tests. */
-const CALLERS: Record<string, Caller> = { "Bearer owner": "allowed", "Bearer other": "stranger" };
+const CALLERS: Record<string, Caller> = {
+  "Bearer owner": { status: "allowed", userId: "auth0|ann" },
+  "Bearer second": { status: "allowed", userId: "auth0|bob" },
+  "Bearer other": { status: "stranger" },
+};
 const identify = async (authorization?: string) => {
   if (authorization === "Bearer unknowable") throw new Error("Auth0 can't be reached");
-  return CALLERS[authorization ?? ""] ?? "nobody";
+  return CALLERS[authorization ?? ""] ?? { status: "nobody" as const };
 };
 
 const solution = (changes: Partial<SolutionInput> = {}): SolutionInput => ({
@@ -84,12 +88,12 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
     await rm(folder, { recursive: true });
   });
 
-  it("tells the owner from everybody else", async () => {
-    expect((await send("GET", "/session")).body).toEqual({ isOwner: true });
-    for (const as of ["", "other", "made-up", "unknowable"]) expect(await send("GET", "/session", undefined, as)).toEqual({ status: 200, body: { isOwner: false } });
+  it("tells writers from everybody else", async () => {
+    expect((await send("GET", "/session")).body).toEqual({ canWrite: true });
+    for (const as of ["", "other", "made-up", "unknowable"]) expect(await send("GET", "/session", undefined, as)).toEqual({ status: 200, body: { canWrite: false } });
   });
 
-  it("lets nobody but the owner write", async () => {
+  it("lets nobody but writers write", async () => {
     const id = await write("Private");
     const { id: solved } = (await send("POST", "/solutions", solution())).body;
     const attempts: [string, string, unknown?][] = [
@@ -111,6 +115,39 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
     for (const [as, status] of [["", 401], ["made-up", 401], ["other", 403], ["unknowable", 503]] as const) {
       for (const [method, path, body] of attempts) expect([method, path, (await send(method, path, body, as)).status]).toEqual([method, path, status]);
     }
+  });
+
+  it("keeps writers out of each other's work", async () => {
+    const id = await write("Mine");
+    const { id: solved } = (await send("POST", "/solutions", solution())).body;
+    expect([...paperApi.papers.values()].map(({ owner }) => owner)).toEqual(["auth0|ann"]);
+    expect((await send("GET", "/writing", undefined, "second")).body).toEqual({ articles: [] });
+    const attempts: [string, string, unknown?][] = [
+      ["GET", `/writing/${id}`],
+      ["PATCH", `/writing/${id}`, { summary: "theirs", formula: "" }],
+      ["DELETE", `/writing/${id}`],
+      ["PUT", `/writing/${id}/published`],
+      ["DELETE", `/writing/${id}/published`],
+      ["GET", `/writing/${id}/paper`],
+      ["PUT", `/writing/${id}/paper`, { revision: 1, paper: {} }],
+      ["GET", `/writing/${id}/images/a.png`],
+      ["POST", `/writing/${id}/images?name=a.png`, {}],
+      ["PUT", `/solutions/${solved}`, solution({ title: "Theirs" })],
+      ["DELETE", `/solutions/${solved}`],
+    ];
+    for (const [method, path, body] of attempts) expect([method, path, (await send(method, path, body, "second")).status]).toEqual([method, path, 404]);
+    expect((await send("GET", `/writing/${id}`)).body).toMatchObject({ isPublished: false, summary: "" });
+    expect((await read("/solutions/two-sum")).body.title).toBe("Two Sum");
+    expect(JSON.stringify((await read("/solutions/two-sum")).body)).not.toContain("auth0");
+  });
+
+  it("gives an address once, whoever writes", async () => {
+    await publish(await write("Same"));
+    const { id } = (await send("POST", "/writing", { title: "Same", authors: ["Bob"], tags: [], summary: "", formula: "" }, "second")).body;
+    expect((await send("GET", `/writing/${id}`, undefined, "second")).body.slug).toBe("same-2");
+    expect((await send("PUT", `/writing/${id}/published`, undefined, "second")).status).toBe(204);
+    expect((await read("/articles")).body.articles.map(({ slug }: { slug: string }) => slug).sort()).toEqual(["same", "same-2"]);
+    expect(JSON.stringify((await read("/articles/same")).body)).not.toContain("auth0");
   });
 
   it("shows readers an article only once it is published, and changes only when they are", async () => {
@@ -185,7 +222,7 @@ describe.skipIf(!databaseUrl)("journal-api", () => {
   });
 
   it("shows an article that is a PDF", async () => {
-    const { id } = await database.article.create({ data: { slug: "SIMPLE", pdfPages: 2, title: text("Fluids"), tags: ["Physics"], figures: ["cover.jpg"], search: "fluids" } });
+    const { id } = await database.article.create({ data: { owner: "auth0|ann", slug: "SIMPLE", pdfPages: 2, title: text("Fluids"), tags: ["Physics"], figures: ["cover.jpg"], search: "fluids" } });
     for (const name of ["paper.pdf", "page-01.jpg", "page-02.jpg", "cover.jpg"]) await files.put(`${id}/${name}`, Buffer.from(name), "");
     expect((await read("/articles/SIMPLE")).status).toBe(404);
     expect((await read("/articles/SIMPLE/files/paper.pdf")).status).toBe(404);

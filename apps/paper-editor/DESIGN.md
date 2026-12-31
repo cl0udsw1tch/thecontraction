@@ -28,9 +28,11 @@ src/modules/<feature>/<feature>-repository.ts    the database, and nothing else
 
 - Within a module, calls go one layer down. Modules are `health` (endpoints only), `papers` and `images`.
 - **Saving.** A save names the revision it started from and is one `UPDATE ... WHERE revision = ?`, so it can never overwrite a newer one. `apps` is beside the document, and changing it leaves the revision alone.
+- **Owners.** A paper has one owner, which never changes. The API trusts the app that calls it: `?owner=` on any address of a paper is checked in one place, in front of all of them.
+- **Publishing** copies the document to `publishedDocument` in one statement, so edits never show to readers and there is one home for both versions. Which papers are public is up to the app.
 - The document is stored whole, as `json`. `title`, `authors` and `tags` are copied into columns on every save so that listing doesn't read documents; the document is the truth.
 - A paper with broken references or missing images still saves. Only one that breaks the schema is refused.
-- A new `schemaVersion` needs an upgrade in `PapersService.get`.
+- A new `schemaVersion` needs an upgrade in `PapersService.get` and `getPublished`.
 - **Images** are files, as `<paperId>/<name>` in the [file store](../../packages/file-store/README.md): a folder locally, S3 on AWS. Postgres has a row for each, with its type. The file is written before its row and deleted after it, so a row always has its file; a failure in between only leaves an unused file. Their names hold a hash of the content, so a name never means another image and can be cached for good. Unused ones stay until the paper is deleted, because undo can bring them back.
 - **Access.** There is no login, so the API is only bound to 127.0.0.1 and browsers never call it: an app's server does, after its own login check. It sends no CORS headers, and every request that changes something needs a content type or method that a web page can't send without them. This must be revisited before it is deployed.
 - SVGs are served with a policy that stops scripts in them.

@@ -46,7 +46,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     const text = await response.text();
     return { status: response.status, body: text === "" ? undefined : JSON.parse(text) };
   };
-  const create = async (apps: string[] = ["babel"], content?: Paper) => (await send("POST", "/papers", { apps, paper: content })).body.id as string;
+  const create = async (apps: string[] = ["babel"], content?: Paper, owner = "ann") => (await send("POST", "/papers", { owner, apps, paper: content })).body.id as string;
   const list = async (query = "") => ((await send("GET", `/papers${query}`)).body.papers as { id: string }[]).map(({ id }) => id);
   const upload = (id: string, content: BodyInit, type = "image/png", name = "plot.png") =>
     fetch(`${baseUrl}/papers/${id}/images?name=${encodeURIComponent(name)}`, { method: "POST", headers: { "content-type": type }, body: content });
@@ -71,8 +71,8 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
   });
 
   it("creates an empty paper that opens", async () => {
-    const created = await send("POST", "/papers", { apps: ["babel"] });
-    expect(created).toMatchObject({ status: 201, body: { revision: 1, apps: ["babel"] } });
+    const created = await send("POST", "/papers", { owner: "ann", apps: ["babel"] });
+    expect(created).toMatchObject({ status: 201, body: { revision: 1, publishedRevision: null, apps: ["babel"] } });
     const opened = await send("GET", `/papers/${created.body.id}`);
     expect(opened).toMatchObject({ status: 200, body: { ...created.body, paper: { title: [], sections: [{ type: "section" }] } } });
     expect(opened.body).not.toHaveProperty("document");
@@ -90,7 +90,7 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     expect(saved).toMatchObject({ status: 200, body: { revision: 2 } });
     const { papers } = (await send("GET", "/papers")).body;
     expect(papers).toEqual([
-      { id, revision: 2, apps: ["babel"], createdAt: expect.any(String), updatedAt: saved.body.updatedAt, title: paper().title, authors: ["A. Author"], tags: ["draft"] },
+      { id, revision: 2, publishedRevision: null, apps: ["babel"], createdAt: expect.any(String), updatedAt: saved.body.updatedAt, title: paper().title, authors: ["A. Author"], tags: ["draft"] },
     ]);
   });
 
@@ -127,12 +127,48 @@ describe.skipIf(!databaseUrl)("paper-editor-api", () => {
     expect((await send("PUT", `/papers/${id}`, { revision: 1, paper: paper() })).status).toBe(200);
   });
 
+  it("keeps the published version apart from the edits", async () => {
+    const id = await create(["journal"], paper({ authors: ["First"] }));
+    expect(await send("GET", `/papers/${id}/published`)).toEqual({ status: 404, body: { error: "not_found" } });
+    expect(await send("PUT", `/papers/${id}/published`, { revision: 1 })).toEqual({ status: 200, body: { publishedRevision: 1 } });
+    await send("PUT", `/papers/${id}`, { revision: 1, paper: paper({ authors: ["Second"] }) });
+    expect((await send("GET", `/papers/${id}/published`)).body).toEqual({ revision: 1, paper: paper({ authors: ["First"] }) });
+    expect((await send("GET", `/papers/${id}`)).body).toMatchObject({ revision: 2, publishedRevision: 1, paper: { authors: ["Second"] } });
+    // Somebody saved after the caller looked
+    expect(await send("PUT", `/papers/${id}/published`, { revision: 1 })).toEqual({ status: 409, body: { error: "revision_conflict", revision: 2 } });
+    await send("PUT", `/papers/${id}/published`, { revision: 2 });
+    expect((await send("GET", `/papers/${id}/published`)).body).toMatchObject({ revision: 2, paper: { authors: ["Second"] } });
+    expect((await send("PUT", `/papers/${crypto.randomUUID()}/published`, { revision: 1 })).status).toBe(404);
+  });
+
+  it("shows somebody else's paper to nobody who says who they are", async () => {
+    const id = await create();
+    const { file } = (await (await upload(id, "x")).json()) as { file: string };
+    await send("PUT", `/papers/${id}/published`, { revision: 1 });
+    const attempts: [string, string, unknown?][] = [["GET", ""], ["PUT", "", { revision: 1, paper: paper() }], ["PATCH", "", { apps: [] }], ["GET", "/published"], ["PUT", "/published", { revision: 1 }], ["GET", `/images/${file}`], ["POST", "/images"], ["DELETE", ""]];
+    for (const [method, path, body] of attempts) expect([method, path, await send(method, `/papers/${id}${path}?owner=bob`, body)]).toEqual([method, path, { status: 404, body: { error: "not_found" } }]);
+    for (const query of ["owner=", "owner=ann&owner=bob"]) expect((await send("GET", `/papers/${id}?${query}`)).status).toBe(400);
+    expect((await send("GET", `/papers/${id}?owner=ann`)).body).toMatchObject({ id, revision: 1 });
+    expect([await list("?owner=bob"), await list("?owner=ann")]).toEqual([[], [id]]);
+  });
+
+  it("makes one paper of a request sent twice", async () => {
+    const id = crypto.randomUUID();
+    const body = { id, owner: "ann", apps: ["babel"], paper: paper() };
+    expect(await send("POST", "/papers", body)).toMatchObject({ status: 201, body: { id, revision: 1 } });
+    await send("PUT", `/papers/${id}`, { revision: 1, paper: paper({ authors: ["Newer"] }) });
+    expect(await send("POST", "/papers", body)).toMatchObject({ status: 200, body: { id, revision: 2 } });
+    expect((await send("GET", `/papers/${id}`)).body.paper.authors).toEqual(["Newer"]);
+    expect(await send("POST", "/papers", { ...body, owner: "bob" })).toEqual({ status: 409, body: { error: "id_taken" } });
+    expect(await list()).toEqual([id]);
+  });
+
   it("refuses what breaks the format", async () => {
     const id = await create();
     const invalid = await send("PUT", `/papers/${id}`, { revision: 1, paper: { ...paper(), sections: [] } });
     expect(invalid).toMatchObject({ status: 400, body: { error: "invalid_paper", issues: [{ path: ["sections"] }] } });
-    for (const body of [{}, { apps: "babel" }, { apps: ["Babel!"] }, { apps: ["a", "a"] }, { apps: [], extra: 1 }])
-      expect(await send("POST", "/papers", body)).toMatchObject({ status: 400, body: { error: "invalid_request" } });
+    for (const body of [{}, { apps: "babel" }, { apps: ["Babel!"] }, { apps: ["a", "a"] }, { apps: [], extra: 1 }, { apps: [], owner: "" }, { apps: [], id: "mine" }])
+      expect(await send("POST", "/papers", { owner: "ann", ...body })).toMatchObject({ status: 400, body: { error: "invalid_request" } });
     // A web page can send this one without asking first
     expect((await fetch(`${baseUrl}/papers`, { method: "POST", body: '{"apps":[]}' })).status).toBe(400);
     expect((await fetch(`${baseUrl}/papers`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" })).status).toBe(400);

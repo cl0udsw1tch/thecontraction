@@ -1,13 +1,22 @@
 import type { Paper } from "@thecontraction/paper-contracts";
 import type { Database } from "../../database.js";
-import type { Prisma } from "../../generated/client.js";
+import { Prisma } from "../../generated/client.js";
 
 export interface PaperFilter {
+  owner?: string | undefined;
   app?: string | undefined;
   tag?: string | undefined;
 }
 
-const DETAILS = { id: true, revision: true, apps: true, createdAt: true, updatedAt: true } as const;
+export interface NewPaper {
+  /** Made by the database when left out. */
+  id?: string | undefined;
+  owner: string;
+  apps: string[];
+}
+
+const ALREADY_THERE = "P2002";
+const DETAILS = { id: true, revision: true, publishedRevision: true, apps: true, createdAt: true, updatedAt: true } as const;
 
 /** Postgres can't hold a NUL character in a text column. The document itself keeps it. */
 const toColumn = (values: string[]) => values.map((value) => value.replaceAll("\0", ""));
@@ -22,16 +31,37 @@ const toColumns = (paper: Paper) => ({
 export class PapersRepository {
   constructor(private readonly database: Database) {}
 
-  list({ app, tag }: PaperFilter) {
+  list({ owner, app, tag }: PaperFilter) {
     return this.database.paper.findMany({
-      where: { ...(app !== undefined && { apps: { has: app } }), ...(tag !== undefined && { tags: { has: tag } }) },
+      where: { ...(owner !== undefined && { owner }), ...(app !== undefined && { apps: { has: app } }), ...(tag !== undefined && { tags: { has: tag } }) },
       select: { ...DETAILS, title: true, authors: true, tags: true },
       orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     });
   }
 
-  create(apps: string[], paper: Paper) {
-    return this.database.paper.create({ data: { apps, ...toColumns(paper) }, select: DETAILS });
+  /** Null when there is a paper with that id already. */
+  async create({ id, owner, apps }: NewPaper, paper: Paper) {
+    try {
+      return await this.database.paper.create({ data: { ...(id !== undefined && { id }), owner, apps, ...toColumns(paper) }, select: DETAILS });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === ALREADY_THERE) return null;
+      throw error;
+    }
+  }
+
+  findOwned(id: string, owner: string) {
+    return this.database.paper.findUnique({ where: { id, owner }, select: DETAILS });
+  }
+
+  findPublished(id: string) {
+    return this.database.paper.findUnique({ where: { id }, select: { publishedDocument: true, publishedRevision: true } });
+  }
+
+  /** False when there is no such paper at that revision. One statement, so a save can't come in between. */
+  async publish(id: string, revision: number): Promise<boolean> {
+    const count = await this.database.$executeRaw`
+      UPDATE "Paper" SET "publishedDocument" = "document", "publishedRevision" = "revision" WHERE "id" = ${id}::uuid AND "revision" = ${revision}`;
+    return count > 0;
   }
 
   find(id: string) {

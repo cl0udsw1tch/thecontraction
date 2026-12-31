@@ -13,31 +13,31 @@ const orNameTaken = (error: unknown): never => {
 export class FoldersRepository {
   constructor(private readonly database: PrismaClient) {}
 
-  list(): Promise<Folder[]> {
-    return this.database.folder.findMany({ select: FOLDER, orderBy: [{ name: "asc" }, { id: "asc" }] });
+  list(owner: string): Promise<Folder[]> {
+    return this.database.folder.findMany({ where: { owner }, select: FOLDER, orderBy: [{ name: "asc" }, { id: "asc" }] });
   }
 
-  create(name: string, parentId: string | null): Promise<Folder> {
-    return this.database.folder.create({ data: { name, parentId }, select: FOLDER }).catch(orNameTaken);
+  create(owner: string, name: string, parentId: string | null): Promise<Folder> {
+    return this.database.folder.create({ data: { owner, name, parentId }, select: FOLDER }).catch(orNameTaken);
   }
 
-  /** `check` gets every folder and may throw. Nothing else changes folders in the meantime. */
-  change(id: string, change: { name: string; parentId: string | null }, check: (folders: Folder[]) => void): Promise<Folder> {
+  /** `check` gets every folder of the owner and may throw: it must when `id` isn't one of them. Nothing else changes folders in the meantime. */
+  change(owner: string, id: string, change: { name: string; parentId: string | null }, check: (folders: Folder[]) => void): Promise<Folder> {
     return this.database
       .$transaction(async (transaction) => {
         await transaction.$executeRaw`LOCK TABLE "Folder" IN SHARE ROW EXCLUSIVE MODE`;
-        check(await transaction.folder.findMany({ select: FOLDER }));
+        check(await transaction.folder.findMany({ where: { owner }, select: FOLDER }));
         return transaction.folder.update({ where: { id }, data: change, select: FOLDER });
       })
       .catch(orNameTaken);
   }
 
-  /** Folders inside it move up to where it was, and its papers are then in no folder. False when there is no such folder. */
-  delete(id: string): Promise<boolean> {
+  /** Folders inside it move up to where it was, and its papers are then in no folder. False when the owner has no such folder. */
+  delete(owner: string, id: string): Promise<boolean> {
     return this.database
       .$transaction(async (transaction) => {
         await transaction.$executeRaw`LOCK TABLE "Folder" IN SHARE ROW EXCLUSIVE MODE`;
-        const folder = await transaction.folder.findUnique({ where: { id } });
+        const folder = await transaction.folder.findUnique({ where: { id, owner } });
         if (!folder) return false;
         // Out of the way, in case a folder inside it has the same name
         await transaction.folder.update({ where: { id }, data: { name: id } });

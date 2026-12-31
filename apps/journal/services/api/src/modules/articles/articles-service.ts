@@ -1,6 +1,6 @@
 import type { FileStore } from "@thecontraction/file-store";
 import { PDF_FILE, pageFile, searchWords, type Article, type ArticleListing } from "@thecontraction/journal-contracts";
-import { paperSchema, type Flow, type Inline } from "@thecontraction/paper-contracts";
+import type { Flow, Inline } from "@thecontraction/paper-contracts";
 import { notFound } from "../../errors.js";
 import type { Forwarded, PaperEditorClient } from "../../paper-editor-client.js";
 import type { ArticlesRepository } from "./articles-repository.js";
@@ -22,7 +22,7 @@ export class ArticlesService {
   async get(slug: string): Promise<Article> {
     const row = await this.articles.find(slug);
     if (!row) throw notFound();
-    const content = row.pdfPages !== null ? { type: "pdf" as const, pages: row.pdfPages } : { type: "paper" as const, paper: paperSchema.parse(row.document) };
+    const content = row.paperId === null ? { type: "pdf" as const, pages: row.pdfPages ?? 0 } : { type: "paper" as const, paper: (await this.paperEditor.getPublished(row.paperId)).paper };
     return { ...toListing(row), id: row.id, content };
   }
 

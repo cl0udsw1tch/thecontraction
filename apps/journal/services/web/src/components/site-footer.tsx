@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 
 const LINK = "flex min-h-11 cursor-pointer items-center hover:text-fg";
 
-export function SiteFooter({ isOwner }: { isOwner: boolean }) {
+export function SiteFooter({ canWrite }: { canWrite: boolean }) {
   const path = usePathname();
   return (
     <footer className="mt-5 border-t border-border text-sm text-fg-muted">
@@ -16,8 +16,8 @@ export function SiteFooter({ isOwner }: { isOwner: boolean }) {
           Email
         </a>
         {/* Not a Link: these lead to Auth0 */}
-        <a href={isOwner ? "/auth/logout" : "/auth/login"} className={LINK}>
-          {isOwner ? "Log out" : "Log in"}
+        <a href={canWrite ? "/auth/logout" : "/auth/login"} className={LINK}>
+          {canWrite ? "Log out" : "Log in"}
         </a>
       </div>
     </footer>

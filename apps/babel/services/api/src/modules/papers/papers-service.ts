@@ -14,8 +14,8 @@ export class PapersService {
     private readonly folders: FoldersService,
   ) {}
 
-  async list(): Promise<PaperListing[]> {
-    const [papers, folders] = await Promise.all([this.paperEditor.list(BABEL), this.papers.folders()]);
+  async list(owner: string): Promise<PaperListing[]> {
+    const [papers, folders] = await Promise.all([this.paperEditor.list(owner, BABEL), this.papers.folders()]);
     return papers.map(({ id, title, authors, tags, createdAt, updatedAt }) => ({
       id,
       title,
@@ -27,27 +27,27 @@ export class PapersService {
     }));
   }
 
-  async create({ title, authors, tags, folder }: CreatePaper): Promise<{ id: string }> {
+  async create(owner: string, { title, authors, tags, folder }: CreatePaper): Promise<{ id: string }> {
     // The folder comes first, so that a wrong one leaves no paper behind
     let folderId: string | null = null;
-    if (folder && "name" in folder) folderId = (await this.folders.findOrCreateAtTop(folder.name)).id;
+    if (folder && "name" in folder) folderId = (await this.folders.findOrCreateAtTop(owner, folder.name)).id;
     else if (folder) {
-      await this.folders.mustExist(folder.id);
+      await this.folders.mustExist(owner, folder.id);
       folderId = folder.id;
     }
-    const id = await this.paperEditor.create([BABEL], newPaper(title, authors, tags));
+    const id = await this.paperEditor.create(owner, [BABEL], newPaper(title, authors, tags));
     if (folderId !== null) await this.papers.setFolder(id, folderId);
     return { id };
   }
 
-  async change(id: string, { folderId }: ChangePaper): Promise<void> {
-    if (folderId !== null) await this.folders.mustExist(folderId);
-    await this.paperEditor.get(id); // answers 404 when there is no such paper
+  async change(owner: string, id: string, { folderId }: ChangePaper): Promise<void> {
+    if (folderId !== null) await this.folders.mustExist(owner, folderId);
+    await this.paperEditor.get(owner, id); // answers 404 when they have no such paper
     await this.papers.setFolder(id, folderId);
   }
 
-  async delete(id: string): Promise<void> {
-    await this.paperEditor.delete(id);
+  async delete(owner: string, id: string): Promise<void> {
+    await this.paperEditor.delete(owner, id);
     await this.papers.setFolder(id, null);
   }
 }

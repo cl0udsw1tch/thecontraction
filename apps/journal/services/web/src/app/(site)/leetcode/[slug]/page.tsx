@@ -7,7 +7,7 @@ import { Difficulty } from "@/components/difficulty";
 import { Meta, Tag } from "@/components/meta";
 import { PageTitle } from "@/components/page-title";
 import { showDay } from "@/lib/dates";
-import { getSolution, isOwner } from "@/lib/server-api";
+import { getSolution, canWrite } from "@/lib/server-api";
 import { SolutionCode } from "./solution-code";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,7 +43,7 @@ export default async function SolutionPage({ params }: Props) {
               <FormattedText paragraphs={solution.explanation} />
             </FitEquations>
           )}
-          {(await isOwner()) && (
+          {(await canWrite()) && (
             <Link href={`/write/solutions/${solution.slug}`} className={buttonVariants({ variant: "secondary", className: "self-start" })}>
               {solution.explanation.length > 0 ? "Edit" : "Edit or add an explanation"}
             </Link>

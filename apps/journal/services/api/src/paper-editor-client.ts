@@ -8,6 +8,7 @@ const listSchema = z.object({
     z.object({
       id: z.uuid(),
       revision: z.int(),
+      publishedRevision: z.int().nullable(),
       title: z.array(inlineSchema),
       authors: z.array(z.string()),
       tags: z.array(z.string()),
@@ -44,16 +45,26 @@ export class PaperEditorClient {
     );
   }
 
-  async list(): Promise<ListedPaper[]> {
-    return listSchema.parse(await this.json(`/papers?${new URLSearchParams({ app: JOURNAL })}`)).papers;
+  async list(owner: string): Promise<ListedPaper[]> {
+    return listSchema.parse(await this.json(`/papers?${new URLSearchParams({ app: JOURNAL, owner })}`)).papers;
   }
 
   async get(id: string) {
     return paperAnswer.parse(await this.json(`/papers/${id}`));
   }
 
-  async create(paper: Paper): Promise<string> {
-    return createdAnswer.parse(await this.json("/papers", "POST", { apps: [JOURNAL], paper })).id;
+  /** The version readers see. */
+  async getPublished(id: string) {
+    return paperAnswer.parse(await this.json(`/papers/${id}/published`));
+  }
+
+  /** Answers 409 when the paper was saved again after `revision`. */
+  async publish(id: string, revision: number): Promise<void> {
+    await this.json(`/papers/${id}/published`, "PUT", { revision });
+  }
+
+  async create(owner: string, paper: Paper): Promise<string> {
+    return createdAnswer.parse(await this.json("/papers", "POST", { owner, apps: [JOURNAL], paper })).id;
   }
 
   async delete(id: string): Promise<void> {
@@ -78,6 +89,7 @@ export class PaperEditorClient {
   private async answer(path: string, options: RequestInit): Promise<Response> {
     const response = await this.fetch(path, options);
     if (response.status === 404) throw notFound();
+    if (response.status === 409) throw new ApiError(409, "revision_conflict");
     if (!response.ok) throw new Error(`paper-editor-api answered ${response.status} to ${options.method ?? "GET"} ${path}`);
     return response;
   }

@@ -26,6 +26,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: parsed.JOURNAL_DATABASE_URL,
     paperEditorUrl: parsed.JOURNAL_PAPER_EDITOR_URL.replace(/\/$/, ""),
     files: parsed.JOURNAL_FILES,
-    access: readAccessSettings("JOURNAL", "JOURNAL_OWNER_ID", env),
+    access: readAccessSettings("JOURNAL", "JOURNAL_USER_IDS", env),
   };
 }

@@ -1,6 +1,6 @@
 # Journal
 
-A personal site for articles and Leetcode solutions. Anybody can read it; only the owner writes.
+A personal site for articles and Leetcode solutions. Anybody can read it; only the users listed in `JOURNAL_USER_IDS` write, each their own.
 
 - **Articles**: the newest one large, then the others, filtered by tags (any of the selected ones) and by a search in titles, authors, tags and text. An open article shows one section at a time, with the contents beside it. An article can also be a PDF, shown as its pages.
 - **Leetcode**: solutions filtered by difficulty and topic, each with its code and an optional explanation, and a link to the problem.

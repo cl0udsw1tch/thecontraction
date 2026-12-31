@@ -20,18 +20,18 @@ describe("identifyCaller", () => {
   });
 
   it("lets in only the listed users", async () => {
-    expect(await as(sign())).toBe("allowed");
-    expect(await as(sign({ sub: "auth0|somebody" }))).toBe("stranger");
+    expect(await as(sign())).toEqual({ status: "allowed", userId: "auth0|me" });
+    expect(await as(sign({ sub: "auth0|somebody" }))).toEqual({ status: "stranger" });
   });
 
   it("refuses tokens that aren't for this API, are old or are signed by somebody else", async () => {
-    expect(await as(sign({ aud: "https://babel.example" }))).toBe("nobody");
-    expect(await as(sign({ iss: "https://other.example/" }))).toBe("nobody");
-    expect(await as(sign({ exp: Math.floor(Date.now() / 1000) - 60 }))).toBe("nobody");
-    expect(await as(sign({}, (await generateKeyPair("RS256")).privateKey))).toBe("nobody");
+    expect(await as(sign({ aud: "https://babel.example" }))).toEqual({ status: "nobody" });
+    expect(await as(sign({ iss: "https://other.example/" }))).toEqual({ status: "nobody" });
+    expect(await as(sign({ exp: Math.floor(Date.now() / 1000) - 60 }))).toEqual({ status: "nobody" });
+    expect(await as(sign({}, (await generateKeyPair("RS256")).privateKey))).toEqual({ status: "nobody" });
     const unsigned = [{ alg: "none" }, { sub: "auth0|me", iss: "https://tenant.example/", aud: settings.audience, exp: 9999999999 }];
-    expect(await identify(`Bearer ${unsigned.map((part) => Buffer.from(JSON.stringify(part)).toString("base64url")).join(".")}.`)).toBe("nobody");
-    for (const header of [undefined, "", "Bearer", "Bearer made-up", `Basic ${await sign()}`]) expect(await identify(header)).toBe("nobody");
+    expect(await identify(`Bearer ${unsigned.map((part) => Buffer.from(JSON.stringify(part)).toString("base64url")).join(".")}.`)).toEqual({ status: "nobody" });
+    for (const header of [undefined, "", "Bearer", "Bearer made-up", `Basic ${await sign()}`]) expect(await identify(header)).toEqual({ status: "nobody" });
   });
 
   it("doesn't call a token wrong when the keys can't be fetched", async () => {
@@ -40,7 +40,7 @@ describe("identifyCaller", () => {
   });
 
   it("lets nobody in without settings", async () => {
-    expect(await createIdentifyCaller(null)(`Bearer ${await sign()}`)).toBe("nobody");
+    expect(await createIdentifyCaller(null)(`Bearer ${await sign()}`)).toEqual({ status: "nobody" });
   });
 });
 

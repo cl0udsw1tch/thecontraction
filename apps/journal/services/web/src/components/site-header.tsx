@@ -5,13 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/site";
 
-export function SiteHeader({ isOwner }: { isOwner: boolean }) {
+export function SiteHeader({ canWrite }: { canWrite: boolean }) {
   const path = usePathname();
   const isArticles = path === "/" || path.startsWith("/articles");
   const places = [
     { href: "/", name: "Articles", isCurrent: isArticles },
     { href: "/leetcode", name: "Leetcode", isCurrent: path.startsWith("/leetcode") },
-    ...(isOwner ? [{ href: "/write", name: "Your writing", isCurrent: path.startsWith("/write") || path.startsWith("/edit") }] : []),
+    ...(canWrite ? [{ href: "/write", name: "Your writing", isCurrent: path.startsWith("/write") || path.startsWith("/edit") }] : []),
   ];
   return (
     <header className="border-b border-border">

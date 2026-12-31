@@ -28,6 +28,7 @@ const MESSAGES: Record<string, string> = {
   not_logged_in: "You are logged out. Log in again in another tab, then try again here.",
   not_allowed: "This account can't write here.",
   login_unavailable: "Your login can't be checked right now. Try again.",
+  revision_conflict: "The article changed while it was being published. Try again.",
   article_is_published: "Take the article down before deleting it.",
   too_large: "This is too large: the limit is 10 MB.",
   unsupported_image: "This kind of image can't be used.",

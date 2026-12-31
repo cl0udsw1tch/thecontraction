@@ -1,4 +1,4 @@
-// Journal's database. The text being written is kept by the paper editor's API; what readers see is here.
+// Journal's database. The text of articles, also as published, is kept by the paper editor's API.
 
 generator client {
   provider            = "prisma-client"
@@ -12,6 +12,8 @@ datasource db {
 
 model Article {
   id          String    @id @default(uuid()) @db.Uuid
+  /// The Auth0 id of who wrote it.
+  owner       String
   /// The paper it is written in. Null for a PDF.
   paperId     String?   @unique @db.Uuid
   /// For a PDF, how many pages. Its files are in the file store under `<id>/`.
@@ -26,10 +28,7 @@ model Article {
   /// When it was first published. Kept when it is taken down.
   publishedAt DateTime?
 
-  /// What follows is the version readers see: a copy, so that writing doesn't change it.
-  /// Revision of the paper that was published.
-  revision    Int?
-  document    Json?     @db.Json
+  /// What follows describes the version readers see, so that lists and searches don't need the paper. Set when publishing.
   title       Json      @default("[]") @db.Json
   tags        String[]
   /// How it begins, for the list.
@@ -50,6 +49,8 @@ enum Difficulty {
 
 model Solution {
   id          String     @id @default(uuid()) @db.Uuid
+  /// The Auth0 id of who wrote it.
+  owner       String
   slug        String     @unique
   title       String
   difficulty  Difficulty
@@ -63,5 +64,3 @@ model Solution {
 
   @@index([solvedOn])
 }
-
-/// The one account. `id` is always 1.

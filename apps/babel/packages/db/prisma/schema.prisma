@@ -12,6 +12,8 @@ datasource db {
 
 model Folder {
   id       String   @id @default(uuid()) @db.Uuid
+  /// The Auth0 id of whose it is. A folder inside it has the same owner.
+  owner    String
   name     String
   parentId String?  @db.Uuid
   parent   Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
@@ -19,7 +21,7 @@ model Folder {
   papers   PaperFolder[]
 
   // In the database it is NULLS NOT DISTINCT, so it also holds at the top level. Prisma can't say that here
-  @@unique([parentId, name])
+  @@unique([owner, parentId, name])
 }
 
 /// The folder a paper is in. A paper without a row is in none.
@@ -34,6 +36,8 @@ model PaperFolder {
 /// A copy of each paper's text to search in, made from `revision` of the paper. Can be emptied at any time.
 model PaperText {
   paperId  String @id @db.Uuid
+  /// Of the paper, so that a search only looks through one user's
+  owner    String
   revision Int
   /// The text of the paper, for showing where a match is
   text     String
